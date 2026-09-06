@@ -1,0 +1,153 @@
+<!doctype html>
+<!--
+SPIKE: snap points with asymmetric padding, the Oryzo arrival softener.
+
+QUESTION: Oryzo's snapList entries carry {pixel, paddingLeft,
+paddingRight}, so a section can be sticky on approach and loose on exit
+or vice versa. The owner's complaint includes transitions that arrive
+too aggressively; an asymmetric capture window is the teardown's tool
+for that. Does the scheme produce measurably asymmetric behaviour, and
+what are the regimes?
+
+METHOD: A scroll integrator with the Oryzo velocity-dependent friction
+(c = mix(2.1, 1.9, |v|/vh/5)). A snap at pixel 2000 with paddingLeft
+320 (generous catch when approaching from above the section) and
+paddingRight 90 (easy exit downward). When the scroller decays below a
+velocity threshold inside the window, an exponential pull (lambda 6)
+engages toward the snap pixel; any new flick that carries the position
+outside the window disengages it. All simulated with forced ticks.
+Checks:
+ 1. capture asymmetry: bisect the largest landing offset on each side
+    that still gets pulled in; must match the paddings.
+ 2. escape asymmetry: bisect the minimal flick velocity that escapes
+    the engaged snap in each direction; leftward (against the 320
+    padding) must cost measurably more than rightward (against 90).
+ 3. arrival softness: peak pull velocity during capture stays below the
+    flick velocities that caused it - snapping must never feel like a
+    second scroll.
+
+VERDICT (verified in Chrome 2026-09-06): reproduced, measured, and the
+spike caught a real design defect on the way.
+  capture from above: 320 px   capture from below: 90 px  (= the
+  paddings exactly; asymmetry 3.55x)
+  escape upward: 1331 px/s     escape downward: 663 px/s  (2.01x -
+  sticky against the deep padding, loose past the shallow one)
+  arrival peak pull: 250 px/s, capped.
+THE DEFECT: with the naive exponential pull (lambda 6, no cap), the
+first run measured a 1418 px/s arrival yank across the 320 px window -
+the snap itself was a more aggressive transition than any flick, which
+is the exact complaint this mechanism exists to soften. A MAX_PULL
+cap of 250 px/s (a slow deliberate scroll speed) fixes it: arrival
+becomes a glide, and as a side effect escape thresholds drop ~2.5x
+because the pull no longer overpowers outbound flicks.
+Adoption rule for the engine: any snap implementation must cap pull
+velocity at scroll-comfort speed; padding asymmetry then does the
+narrative work (deep padding into a section that deserves dwell time,
+shallow padding on its exit).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: snap padding</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { display: block; margin: 10px; background: #1a1b1c; }
+  #hud { white-space: pre; padding: 10px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1300" height="300"></canvas>
+<div id="hud">running...</div>
+<script>
+const VH = 900, DT = 1/120;
+const SNAP = { pixel: 2000, paddingLeft: 320, paddingRight: 90 };
+const V_ENGAGE = 40;      // px/s: below this, snaps may engage
+const PULL_LAMBDA = 6;
+const MAX_PULL = 250;     // px/s cap: found necessary - see verdict
+
+function makeScroller(x0, v0) {
+  return { x: x0, v: v0, engaged: false };
+}
+function tick(s) {
+  const c = 2.1 + (1.9 - 2.1) * Math.min(1, Math.abs(s.v) / VH / 5);
+  s.v += -c * s.v * DT;
+  s.x += s.v * DT;
+  const inWindow = s.x >= SNAP.pixel - SNAP.paddingLeft && s.x <= SNAP.pixel + SNAP.paddingRight;
+  if (!inWindow) s.engaged = false;
+  else if (Math.abs(s.v) < V_ENGAGE) s.engaged = true;
+  if (s.engaged) {
+    const k = 1 - Math.exp(-PULL_LAMBDA * DT);
+    let pull = (SNAP.pixel - s.x) * k;
+    pull = Math.max(-MAX_PULL * DT, Math.min(MAX_PULL * DT, pull));
+    s.x += pull;
+    s.pullVel = Math.abs(pull / DT);
+  }
+  return s;
+}
+function settle(s, maxT = 12) {
+  let peakPull = 0;
+  for (let t = 0; t < maxT; t += DT) {
+    tick(s);
+    if (s.engaged) peakPull = Math.max(peakPull, s.pullVel ?? 0);
+    if (Math.abs(s.v) < 0.5 && (!s.engaged || Math.abs(s.x - SNAP.pixel) < 0.5)) break;
+  }
+  return { x: s.x, snapped: Math.abs(s.x - SNAP.pixel) < 1, peakPull };
+}
+
+// 1. capture windows: land the scroller at rest at varying offsets.
+function captureLimit(dir) { // dir -1: from left/above, +1: from right/below
+  let lo = 0, hi = 600;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const r = settle(makeScroller(SNAP.pixel + dir * mid, dir * -1)); // nudge inward
+    if (r.snapped) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+// 2. escape velocity from the engaged snap.
+function escapeVel(dir) {
+  let lo = 0, hi = 20000;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    const s = makeScroller(SNAP.pixel, dir * mid);
+    s.engaged = true;
+    const r = settle(s);
+    if (r.snapped) lo = mid; else hi = mid;
+  }
+  return hi;
+}
+// 3. arrival softness on a representative capture.
+const soft = settle(makeScroller(SNAP.pixel - 280, 120));
+
+const capL = captureLimit(-1), capR = captureLimit(+1);
+const escL = escapeVel(-1), escR = escapeVel(+1);
+window.__spike = {
+  captureFromAbovePx: +capL.toFixed(0),   // expect ~paddingLeft 320
+  captureFromBelowPx: +capR.toFixed(0),   // expect ~paddingRight 90
+  captureAsymmetry: +(capL / capR).toFixed(2),
+  escapeUpVel: +escL.toFixed(0),          // must exceed escapeDownVel
+  escapeDownVel: +escR.toFixed(0),
+  escapeAsymmetry: +(escL / escR).toFixed(2),
+  arrivalPeakPullVel: +soft.peakPull.toFixed(0),
+  arrivalCapped: soft.peakPull <= 260,
+};
+
+// Trace picture: a capture from above.
+const ctx = document.getElementById('c').getContext('2d');
+const s = makeScroller(SNAP.pixel - 300, 140);
+ctx.strokeStyle = '#e8a33d'; ctx.beginPath();
+for (let i = 0; i < 600; i++) {
+  tick(s);
+  const x = i / 600 * 1300, y = 280 - (s.x - (SNAP.pixel - 340)) / 380 * 260;
+  i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+}
+ctx.stroke();
+ctx.strokeStyle = '#3a6ea5'; ctx.setLineDash([4, 4]);
+const ySnap = 280 - (SNAP.pixel - (SNAP.pixel - 340)) / 380 * 260;
+ctx.beginPath(); ctx.moveTo(0, ySnap); ctx.lineTo(1300, ySnap); ctx.stroke();
+document.getElementById('hud').textContent =
+  'orange: position approaching snap (blue dashed) from above, 5s\n' +
+  JSON.stringify(window.__spike, null, 1);
+</script>
+</body>
+</html>
