@@ -11,9 +11,10 @@
 //   2. THE ART IS DRAWN, NOT LOADED. A procedural dusk landscape
 //      parameterized by {palette, seed, horizon} keeps sixteen scenes
 //      varied inside one recognizable family with zero licence surface.
-//   3. DEPTH IS MODEST. Three layers, non-overlapping bands (flat-art
-//      throws otherwise), camera travel ~1.2 units at cameraZ 8: parallax
-//      you feel on scroll, not a carnival ride.
+//   3. DEPTH IS MODEST. Three layers, each with ITS OWN canvas (slicing
+//      one canvas into bands duplicates any feature near a slice line -
+//      measured, see drawProseArt), camera travel ~1.2 units at cameraZ 8:
+//      parallax you feel on scroll, not a carnival ride.
 //   4. GRAIN FUSES IT. The page shell owns the overlay; GRAIN exports the
 //      settled parameters so every prose scene uses the same medium.
 //
@@ -60,25 +61,36 @@ export function drawProseArt({
   // The canvas matches the plane's aspect - a square canvas stretched onto
   // a 16:9 plane turns the sun into an ellipse (found in the worked
   // example). Horizontal features use W, vertical use H, radii use H.
+  //
+  // EACH DEPTH LAYER GETS ITS OWN CANVAS. The inherited version drew one
+  // composite and sliced it into overlapping bands; verification found 12
+  // strong edges inside the far/mid overlap band - the mid ridge
+  // silhouette rendered on BOTH layers and separated into a ghost outline
+  // under parallax (visible in the frame captures at travel extremes).
+  // Slicing one artwork can never extend a far layer under a near one
+  // without duplicating the near feature; drawing per layer can, so:
+  //   deep: sky + sun + far ridge (opaque, fill runs to the bottom, so
+  //         parallax reveals fill, never background);
+  //   mid:  mid ridge only, transparent elsewhere;
+  //   near: near ridge only, transparent elsewhere.
+  // Dither is applied per layer with source-atop so the speckle field
+  // does not double up where layers overlap.
   const rnd = mulberry(seed * 7919 + 17);
   const W = size, H = Math.round(size / aspect);
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  const sky = x.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, palette.skyTop);
-  sky.addColorStop(horizon, palette.skyMid);
-  sky.addColorStop(Math.min(1, horizon + 0.2), palette.skyLow);
-  x.fillStyle = sky; x.fillRect(0, 0, W, H);
-
-  // Sun/glow lives in the ART column, well clear of the quiet one.
-  const sunU = side === 'left' ? columnW + (1 - columnW) * (0.35 + rnd() * 0.3)
-                               : (1 - columnW) * (0.35 + rnd() * 0.3);
-  x.fillStyle = palette.sun;
-  x.beginPath();
-  x.arc(sunU * W, H * (horizon - 0.04), H * (0.08 + rnd() * 0.05), 0, 7);
-  x.fill();
-
-  const ridge = (yBase, amp, color, f1, f2, ph) => {
+  const makeCanvas = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    return c;
+  };
+  const dither = (x) => {
+    x.save();
+    x.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < W * 20; i++) {
+      x.fillStyle = rnd() > 0.5 ? 'rgba(255,240,220,0.05)' : 'rgba(20,10,30,0.06)';
+      x.fillRect(rnd() * W, rnd() * H, 1.5, 1.5);
+    }
+    x.restore();
+  };
+  const ridge = (x, yBase, amp, color, f1, f2, ph) => {
     x.fillStyle = color; x.beginPath(); x.moveTo(0, H);
     for (let px = 0; px <= W; px += 8) {
       const u = px / W;
@@ -88,15 +100,51 @@ export function drawProseArt({
     }
     x.lineTo(W, H); x.fill();
   };
-  ridge(H * (horizon + 0.11), H * 0.055, palette.ridgeFar, 0.006, 0.017, rnd() * 9);
-  ridge(H * (horizon + 0.23), H * 0.075, palette.ridgeMid, 0.008, 0.021, rnd() * 9);
-  ridge(H * (horizon + 0.37), H * 0.065, palette.ridgeNear, 0.011, 0.027, rnd() * 9);
 
-  for (let i = 0; i < W * 20; i++) { // print dither
-    x.fillStyle = rnd() > 0.5 ? 'rgba(255,240,220,0.05)' : 'rgba(20,10,30,0.06)';
-    x.fillRect(rnd() * W, rnd() * H, 1.5, 1.5);
+  // Deep layer: sky, sun, far ridge.
+  const deep = makeCanvas();
+  {
+    const x = deep.getContext('2d');
+    const sky = x.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, palette.skyTop);
+    sky.addColorStop(horizon, palette.skyMid);
+    sky.addColorStop(Math.min(1, horizon + 0.2), palette.skyLow);
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
   }
-  return { canvas: c, sunU, horizon, columnW, side };
+  // Sun/glow lives in the ART column, well clear of the quiet one.
+  const sunU = side === 'left' ? columnW + (1 - columnW) * (0.35 + rnd() * 0.3)
+                               : (1 - columnW) * (0.35 + rnd() * 0.3);
+  {
+    const x = deep.getContext('2d');
+    x.fillStyle = palette.sun;
+    x.beginPath();
+    x.arc(sunU * W, H * (horizon - 0.04), H * (0.08 + rnd() * 0.05), 0, 7);
+    x.fill();
+    ridge(x, H * (horizon + 0.11), H * 0.055, palette.ridgeFar, 0.006, 0.017, rnd() * 9);
+    dither(x);
+  }
+
+  // Mid and near layers: one ridge each, transparent elsewhere.
+  const mid = makeCanvas();
+  {
+    const x = mid.getContext('2d');
+    ridge(x, H * (horizon + 0.23), H * 0.075, palette.ridgeMid, 0.008, 0.021, rnd() * 9);
+    dither(x);
+  }
+  const near = makeCanvas();
+  {
+    const x = near.getContext('2d');
+    ridge(x, H * (horizon + 0.37), H * 0.065, palette.ridgeNear, 0.011, 0.027, rnd() * 9);
+    dither(x);
+  }
+
+  // Composite kept for checks and thumbnails; never mapped onto geometry.
+  const c = makeCanvas();
+  {
+    const x = c.getContext('2d');
+    x.drawImage(deep, 0, 0); x.drawImage(mid, 0, 0); x.drawImage(near, 0, 0);
+  }
+  return { canvas: c, layerCanvases: [deep, mid, near], sunU, horizon, columnW, side };
 }
 
 export function createProseScene({
@@ -109,20 +157,29 @@ export function createProseScene({
   // up by their camera distance, so this single size covers every layer
   // (the spike found a fixed width 12 left the sky short at 16:9).
   const deepest = -6;
-  const height = 2 * cameraZ * Math.tan((fovDeg * Math.PI) / 360) * 1.05;
+  // Vertical margin 1.12, not 1.05: when the camera yaws (lookAt while
+  // travelling) the corner ray's distance to a deep plane grows by
+  // 1/cos-ish terms and the top corner needs ~1.08x - measured as a 131
+  // px background run along the top border row at travel extremes.
+  const height = 2 * cameraZ * Math.tan((fovDeg * Math.PI) / 360) * 1.12;
   const width = height * aspect;
-  // Bands: each nearer layer extends to the art's BOTTOM, overlapping the
-  // farther one only inside solid ridge fill, where duplication is
-  // invisible - that is the multiplane rule that kills depth seams. The
-  // overlap is deliberate, hence allowOverlap.
-  const hMid = horizon + 0.23, hNear = horizon + 0.37;
+  // One canvas PER LAYER, band [0,1] each - no slicing, so no feature can
+  // ever straddle a slice line (the duplication trap is gone by
+  // construction, not by careful band placement; the sliced-band version
+  // measurably ghosted the mid ridge silhouette). The deep canvas is
+  // opaque with ridge fill running to its bottom edge, so mid/near
+  // parallax reveals fill, never page background. overscan 1.6 covers the
+  // frustum widening when the caller yaws the camera (lookAt while
+  // travelling) - at 1.0, plane edges leaked into the frame corners at
+  // travel extremes.
+  const [deepArt, midArt, nearArt] = art.layerCanvases;
   const stack = createFlatArtStack({
-    art: art.canvas, width, height, cameraTravel, cameraZ,
+    width, height, cameraTravel, cameraZ, overscan: 1.6,
     layers: [
-      { z: deepest, band: [0, hMid + 0.06], allowOverlap: true }, // sky, sun, far ridge; overlap into mid fill covers travel gaps
-      { z: -3, band: [hMid - 0.01, 1], allowOverlap: true, segments: 24,
+      { z: deepest, art: deepArt },
+      { z: -3, art: midArt, segments: 24,
         relief: (x0, y0) => (y0 < 0 ? 0.9 * Math.abs(Math.sin(x0 * 0.9)) : 0) },
-      { z: 0, band: [hNear - 0.01, 1], allowOverlap: true, segments: 24,
+      { z: 0, art: nearArt, segments: 24,
         relief: (x0, y0) => (y0 < -1 ? 1.5 * Math.abs(Math.sin(x0 * 1.6)) : 0) },
     ],
   });
