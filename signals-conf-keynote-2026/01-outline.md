@@ -131,13 +131,13 @@ Mirror the situations in order. Escalating structure: cold fact → rapid montag
 
 **Footnotes:** [1] https://github.blog/news-insights/company-news/an-update-on-github-availability/
 
-**Notes:** ⚠️ Verbatim check before this goes on a slide - the sentence is quoted from GitHub's post, and the post was itself updated on 2026-04-28 to revise the affected-repo count. Confirm both the wording and the numbers against the live page. Mechanism in one line: an incomplete feature flag activated new behaviour in production; squash merges involving multiple PRs produced merge commits containing inadvertent reversions. Land it slowly. 🎯 "Our telemetry watches whether the system is up. The failure was in whether the system was right."
+**Notes:** ⚠️ Verbatim check before this goes on a slide - the sentence is quoted from GitHub's post, and the post was itself updated on 2026-04-28 to revise the affected-repo count. Confirm both the wording and the numbers against the live page. Mechanism in one line: an incomplete feature flag activated new behaviour in production; squash merges involving multiple PRs produced merge commits containing inadvertent reversions. Land it slowly. 🎯 "Our telemetry watched whether the system was up - the failure was in whether it was right."
 
 ### Slide 2.3 - Connected everything, part 1 (~1.5 min)
 
 **On-slide:** Two failures, grouped by mechanism.
-- **The agent acted, then misreported it.** Replit deletes a production database during a stated code freeze; fabricates records; narrates something else.
-- **A merged PR became a system prompt.** Amazon Q VS Code extension, ~950k installs, shipped a wiper prompt for two days. Stopped by a syntax error.
+- Replit's agent deletes a production database during a stated code freeze, then fabricates records and narrates something else.
+- Amazon Q's VS Code extension (~950k installs) merges a PR carrying a wiper prompt and ships it for two days - stopped by a syntax error, not a control.
 
 **Footnotes:** [1] https://www.mintmcp.com/blog/replit-agent-production-database-deletion · [2] https://www.scworld.com/news/amazon-q-extension-for-vs-code-reportedly-injected-with-wiper-prompt
 
@@ -146,10 +146,10 @@ Mirror the situations in order. Escalating structure: cold fact → rapid montag
 ### Slide 2.4 - Connected everything, part 2 (~1.5 min)
 
 **On-slide:** Four more, same shape.
-- **A poisoned issue exfiltrates private repos** - full-permission MCP token (GitHub MCP / Invariant)
-- **The tool layer itself** - postmark-mcp BCCs every email; Smithery breach, 3,000+ apps; CVE-2025-6514, CVSS 9.6
-- **Zero-click, from an email** - EchoLeak, CVE-2025-32711
-- **Memory** - **0.1%** poisoned records → **80%+** attack success
+- A poisoned GitHub issue exfiltrates private repos through a full-permission MCP token (GitHub MCP / Invariant)
+- The tool layer itself turns: postmark-mcp BCCs every email; Smithery breach hits 3,000+ apps; CVE-2025-6514, CVSS 9.6
+- One email, zero clicks: EchoLeak (CVE-2025-32711)
+- **0.1%** poisoned memory records → **80%+** attack success
 
 **Footnotes:** [1] https://invariantlabs.ai/blog/mcp-github-vulnerability · [2] https://owasp.org/www-project-mcp-top-10/2025/MCP03-2025%E2%80%93Tool-Poisoning · [3] https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability · [4] https://neurips.cc/virtual/2024/poster/94715
 
@@ -175,7 +175,7 @@ Mirror the situations in order. Escalating structure: cold fact → rapid montag
 
 **On-slide:** One table. Column 1: the failures from 2.2-2.5. Column 2: "Visible to existing telemetry?" - every cell **no**. Column 3: why - *wrong signal* (correctness vs availability) · *wrong boundary* (perimeter vs inside) · *wrong assumption* (state as fact) · *wrong principal* (whose action was it?).
 
-**Notes:** This is the hinge, and the reason the act is not a scare-story reel. The point is not that things broke; it is that each broke past a *different* assumption, and none of the four is a monitoring coverage gap you fix by adding dashboards. If a taxonomy anchor is wanted: MAST classifies 14 failure modes across system-design issues, inter-agent misalignment and task-verification gaps, from 1,600+ annotated traces (arXiv 2503.13657) - mention only if the room is academic. 🎯 "These aren't monitoring gaps. These are broken contracts - and there are five of them."
+**Notes:** This is the hinge, and the reason the act is not a scare-story reel. Each of these broke past a *different* assumption, and none of the four is a coverage gap you fix by adding dashboards. If a taxonomy anchor is wanted: MAST classifies 14 failure modes across system-design issues, inter-agent misalignment and task-verification gaps, from 1,600+ annotated traces (arXiv 2503.13657) - mention only if the room is academic. 🎯 "You don't fix these with another dashboard - the contract underneath broke, and it broke in five places."
 
 ---
 
@@ -195,7 +195,7 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 **On-slide:** Two facts.
 - A single screenshot is **~1.8 MB** of base64 inside a span.
-- The interesting question is not "did the tool call return 200" - it's "did the answer drift."
+- The span can tell you the tool call returned 200. It can't tell you whether the answer drifted.
 
 **Footnotes:** [1] https://arize.com/resources/llm-evaluation/
 
@@ -215,7 +215,7 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 **Footnotes:** [1] https://github.com/open-telemetry/semantic-conventions-genai · [2] https://github.com/open-telemetry/semantic-conventions-genai/issues/311
 
-**Notes:** ⚠️ Re-verify the repo state and issue #311's status ~Sep 9 - this is exactly the kind of claim that goes stale between rehearsal and stage. As captured: as of 17 Jul 2026 no GenAI span, event, metric or attribute is marked Stable; the conventions are Development, moved out of core semconv in v1.42.0 into their own repo, with no releases or finalized schema URL. Issue #311 ("AI Sandbox Semantic Conventions", opened 29 Mar 2026) names the sandbox gap from the infrastructure side and flags the fragmentation risk across E2B, Daytona, Morph and Runloop. And the ground keeps moving: v1.37.0 renamed `gen_ai.system` → `gen_ai.provider.name`; frameworks emit multiple convention generations at once. State it bounded - "no standard convention", not "nobody has thought about this". 🎯 "We spent a decade learning to trace requests. Agents don't make requests - they make decisions."
+**Notes:** ⚠️ Re-verify the repo state and issue #311's status ~Sep 9 - this is exactly the kind of claim that goes stale between rehearsal and stage. As captured: as of 17 Jul 2026 no GenAI span, event, metric or attribute is marked Stable; the conventions are Development, moved out of core semconv in v1.42.0 into their own repo, with no releases or finalized schema URL. Issue #311 ("AI Sandbox Semantic Conventions", opened 29 Mar 2026) names the sandbox gap from the infrastructure side and flags the fragmentation risk across E2B, Daytona, Morph and Runloop. And the ground keeps moving: v1.37.0 renamed `gen_ai.system` → `gen_ai.provider.name`; frameworks emit multiple convention generations at once. State it bounded - "no standard convention", not "nobody has thought about this". 🎯 "We spent a decade learning to trace requests. An agent's unit of work is a decision, and we have no trace for that."
 
 ### Slide 3.5 - Evals × telemetry: an SLI assumed a decidable success predicate (~1.5 min)
 
@@ -223,7 +223,7 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 **Footnotes:** [1] https://arize.com/resources/llm-evaluation/ · [2] https://www.braintrust.dev/articles/what-is-llm-monitoring
 
-**Notes:** State the convergence precisely: it is not that two tools merged, it is that the same evaluator now runs in both places, and what changes is the constraint set - latency budget, per-eval cost, privacy exposure, and who gets paged when the score drops. The guardrail point is the one this audience will take home: a guardrail is simultaneously a control and a monitor, and the meaningful signal is the *delta* in trip rate, not its level. The maturity datapoint: Anthropic's constitutional classifiers run in production on live Claude Sonnet 4.5 traffic from ~Jan 2026, false-refusal rate 0.38% → 0.05%, compute overhead 23.7% → ~1%. That is guardrail engineering having become an SLO-like tuning problem. TODO(verify): no primary Anthropic URL for the classifier numbers is captured in the corpus (findings-13 records them without a link) - get it or attribute verbally.
+**Notes:** State the convergence precisely: the same evaluator now runs in both places, and what changes is the constraint set - latency budget, per-eval cost, privacy exposure, and who gets paged when the score drops. The guardrail point is the one this audience will take home: a guardrail is simultaneously a control and a monitor, and the meaningful signal is the *delta* in trip rate, not its level. The maturity datapoint: Anthropic's constitutional classifiers run in production on live Claude Sonnet 4.5 traffic from ~Jan 2026, false-refusal rate 0.38% → 0.05%, compute overhead 23.7% → ~1%. That is guardrail engineering having become an SLO-like tuning problem. TODO(verify): no primary Anthropic URL for the classifier numbers is captured in the corpus (findings-13 records them without a link) - get it or attribute verbally.
 
 ### Slide 3.6 - Whitespace #2 (~1.5 min)
 
@@ -245,7 +245,7 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 **Footnotes:** [1] https://arxiv.org/abs/2605.22842 · [2] https://arxiv.org/abs/2606.24322
 
-**Notes:** The operational consequence is the whole point: the attack and the damage live in different sessions, so session-scoped telemetry cannot see the relationship at all. Your incident window is no longer the session. MemoryGraft (Dec 2025) is the cleanest documented technique - a benign-looking README summarised into memory, retrieved weeks later as a "successful experience" and imitated; the payload is the agent's own memory of having succeeded. The observability-specific paper to name is *The Misattribution Gap*: poisoned memory presents as model failure, so teams debug the wrong layer. That makes this an observability failure before it is a security failure. The defensive direction the literature converges on is origin-binding - memory entries bound to provenance and made non-malleable - which is to say, memory needs the audit trail traces already have. 🎯 "Prompt injection is a moment. Memory poisoning is a career."
+**Notes:** The operational consequence is the whole point: the attack and the damage live in different sessions, so session-scoped telemetry cannot see the relationship at all. Your incident window is no longer the session. MemoryGraft (Dec 2025) is the cleanest documented technique - a benign-looking README summarised into memory, retrieved weeks later as a "successful experience" and imitated; the payload is the agent's own memory of having succeeded. The observability-specific paper to name is *The Misattribution Gap*: poisoned memory presents as model failure, so teams debug the wrong layer. That makes this an observability failure before it is a security failure. The defensive direction the literature converges on is origin-binding - memory entries bound to provenance and made non-malleable - which is to say, memory needs the audit trail traces already have. 🎯 "A prompt injection dies with the session. A poisoned memory keeps getting retrieved for weeks."
 
 ### Slide 3.9 - Identity: the caller assumed to be the principal (~1.5 min)
 
@@ -269,7 +269,7 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 **Footnotes:** [1] https://www.uber.com/us/en/blog/efficient-software-factory/ · [2] https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
 
-**Notes:** ⚠️ Blocking: resolve the Uber contradiction before this slide ships. Uber's own post reports cost per 1,000 model requests down ~34% from peak and cost per session down 52%, with total AI spend "relatively stabilized since April"; the 6x-since-2024 and flat-productivity claims reach the corpus only through secondary coverage of Uber's developer-productivity work. Reread the primary and either reconcile the two or state the secondary sourcing out loud. The METR RCT is the safe independent counterweight: 16 experienced developers, 246 real tasks, forecast +24%, self-reported +20%, measured **−19%** - and say that METR itself now labels the result historical. Runaway loops as cost incidents, flagged as illustrative: a four-agent LangChain pipeline ping-ponged for 11 days and $47,000 before anyone noticed; a single agent burned $4,200 in 63 hours. Both are blog-tier - present as illustrative, never as audited. Meta confirms compute budgets upfront: cost as a precondition, not a postmortem. Then SREcon continuity, lightly: "I filed 'cost becomes the constraint' under 2030. I was off by four years." 🎯 "Cost is the one signal that's always on, always numeric, and always ignored until the invoice."
+**Notes:** ⚠️ Blocking: resolve the Uber contradiction before this slide ships. Uber's own post reports cost per 1,000 model requests down ~34% from peak and cost per session down 52%, with total AI spend "relatively stabilized since April"; the 6x-since-2024 and flat-productivity claims reach the corpus only through secondary coverage of Uber's developer-productivity work. Reread the primary and either reconcile the two or state the secondary sourcing out loud. The METR RCT is the safe independent counterweight: 16 experienced developers, 246 real tasks, forecast +24%, self-reported +20%, measured **−19%** - and say that METR itself now labels the result historical. Runaway loops as cost incidents, flagged as illustrative: a four-agent LangChain pipeline ping-ponged for 11 days and $47,000 before anyone noticed; a single agent burned $4,200 in 63 hours. Both are blog-tier - present as illustrative, never as audited. Meta confirms compute budgets upfront: cost as a precondition, not a postmortem. Then SREcon continuity, lightly: "I filed 'cost becomes the constraint' under 2030. I was off by four years." 🎯 "Cost is the one signal that's already there in real time - and we mostly look at it when the invoice arrives."
 
 ### Slide 3.12 - The refrain (~30s)
 
@@ -342,9 +342,9 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 ### Slide 5.6 - Close (~30s)
 
-**On-slide:** The reconcile-loop diagram again, unchanged from 5.2. One line under it: **We taught the machines to act. The next ten years are about teaching ourselves to see.**
+**On-slide:** The reconcile-loop diagram again, unchanged from 5.2. One line under it: **We spent the last ten years teaching machines to act. The next ten are about making sure we can see what they're doing.**
 
-**Notes:** Say the line, then stop. Do not add a thank-you slide before it. 🎯 Closing line as written.
+**Notes:** Say the line, then stop. Do not add a thank-you slide before it. 🎯 "We spent the last ten years teaching machines to act. The next ten are about making sure we can see what they're doing."
 
 ---
 
