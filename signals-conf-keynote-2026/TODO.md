@@ -26,6 +26,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [~] Sustained frame-time measurement across a full scroll, not just a static frame (blocked live: display dimmed and froze rAF mid-session; headless forced-tick benchmark instead shows 0.4-0.7 ms/frame per scene. Re-run live with the screen awake.)
 - [x] Console error capture wired into the verification loop
 
+- [ ] BUG, top priority: the page background renders mid-grey, not the near-black `#131414` the palette specifies. Caught by eye in the orchestrator's own browser pass, missed by the worker's checks. Everything sits washed out on top of it and it is the likely reason the metals read dull. First suspect is the studio environment leaking in as `scene.background` when it should only be `scene.environment`; second suspect is tone mapping applied to the clear colour.
 - [ ] Live-feel pass with the screen awake: scroll by hand, judge friction and spring weight, tune frictionLambdaRest/Fast and look.amount
 - [ ] Cross-fade scene roots at boundaries (currently a hard visibility cut hidden by the DOM ramp; grades already blend)
 - [ ] Hero material still reads dark for aluminum; push studio env further or add a RectAreaLight-style key card variant
