@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signals 2026 - engine spine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Geist:wght@300..600&family=Geist+Mono:wght@300..500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #131414; --panel: #171818; --inset: #0f100f;
+      --ink: #f4f2ee;
+      --ink-85: rgba(244,242,238,.85); --ink-66: rgba(244,242,238,.66);
+      --ink-48: rgba(244,242,238,.48); --ink-36: rgba(244,242,238,.36);
+      --ink-18: rgba(244,242,238,.18);
+      --accent: #5ee6a0; --amber: #e8b45c; --red: #ff5a6e;
+      --blue: #4ac7ff; --violet: #b694ff; --indigo: #7aa2ff;
+    }
+    * { margin: 0; box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { color: var(--ink-85); font-family: Geist, system-ui, sans-serif; }
+    #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    main { position: relative; z-index: 1; }
+    section { min-height: 100vh; }
+    .scene { height: 320vh; position: relative; }
+    .pin { position: sticky; top: 0; height: 100vh; display: flex;
+           flex-direction: column; justify-content: flex-end; padding: 6vh 7vw; pointer-events: none; }
+    .label { font-family: 'Geist Mono', monospace; font-size: 12px;
+             letter-spacing: .14em; text-transform: uppercase; color: var(--ink-36); }
+    .intro, .outro { display: grid; place-content: center; text-align: center; }
+    h1 { font-family: Newsreader, serif; font-weight: 400; font-size: clamp(40px, 6vw, 84px);
+         color: var(--ink); letter-spacing: -0.01em; }
+    .sub { margin-top: 1rem; color: var(--ink-48); font-size: 15px; }
+    .type-pin { justify-content: center; align-items: center; text-align: center; }
+    .headline { font-family: Newsreader, serif; font-weight: 400;
+                font-size: clamp(36px, 5vw, 72px); color: var(--ink);
+                opacity: 0; will-change: transform, opacity; }
+    .headline em { font-style: italic; color: var(--accent); }
+    .kicker { font-family: 'Geist Mono', monospace; font-size: 13px;
+              letter-spacing: .18em; text-transform: uppercase; color: var(--ink-48);
+              margin-top: 1.4rem; opacity: 0; will-change: transform, opacity; }
+  </style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>The engine spine</h1>
+        <p class="sub">Scroll. Slowly, then hard. It should feel like mass, not like slides.</p>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="lattice">
+      <div class="pin">
+        <div class="label">01 - lattice / git pushes 2020-2026</div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="hero">
+      <div class="pin">
+        <div class="label">02 - material study / studio light</div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="type">
+      <div class="pin type-pin">
+        <div>
+          <div class="headline">Software is <em>compounding</em> again</div>
+          <div class="kicker">act three - what we do about it</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="outro">
+      <div>
+        <p class="label">end of spine test</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+// The Experience singleton: one renderer, one canvas, one gsap ticker, one
+// Lenis scroller, one post stack. Scenes are modules with build / update /
+// dispose and never touch the renderer or the scroll position directly.
+
+import * as THREE from 'three';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { SpringInput, TUNINGS } from './spring.js';
+import { clamp01 } from './motion.js';
+import { createPost, NEUTRAL_GRADE } from './post.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+let instance = null;
+
+export class Experience {
+  static get() {
+    if (!instance) instance = new Experience();
+    return instance;
+  }
+
+  constructor() {
+    if (instance) throw new Error('Experience is a singleton; use Experience.get()');
+
+    // Renderer
+    this.canvas = document.querySelector('#gl');
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: false, // postprocessing owns the buffers; SMAA later if needed
+      powerPreference: 'high-performance',
+      stencil: false,
+      depth: true,
+    });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+
+    // One shared world; each scene owns a root group inside it.
+    this.world = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    this.camera.position.set(0, 0, 10);
+    this.world.add(this.camera);
+
+    this.post = createPost(this.renderer, this.world, this.camera);
+
+    // Scroller: Lenis. respectReducedMotion false on the presentation build,
+    // since Aug 2026 Lenis honours the OS setting and forces lerp 1, which
+    // would silently kill smooth scrolling on stage.
+    this.lenis = new Lenis({ lerp: 0.1, respectReducedMotion: false });
+    this.lenis.on('scroll', ScrollTrigger.update);
+
+    // Velocity-dependent friction, lifted from the oryzo teardown: at rest
+    // the follow is tight (high lambda), at speed it loosens so a hard flick
+    // coasts further than a gentle nudge. That is where the weight lives.
+    this.frictionLambdaRest = 9.0;
+    this.frictionLambdaFast = 5.0;
+    this.scrollVelNorm = 0; // viewport heights per second, smoothed by Lenis
+
+    // Pointer spring inputs with oryzo's three tunings pre-registered.
+    this.pointerX = new SpringInput(0);
+    this.pointerY = new SpringInput(0);
+    for (const [name, [f, z, r]] of Object.entries(TUNINGS)) {
+      this.pointerX.addTap(name, f, z, r);
+      this.pointerY.addTap(name, f, z, r);
+    }
+    window.addEventListener('pointermove', (e) => {
+      this.pointerX.set((e.clientX / innerWidth) * 2 - 1);
+      this.pointerY.set((e.clientY / innerHeight) * 2 - 1);
+    });
+
+    // Camera mouse-look, damping tightened by scroll velocity so the view
+    // never swims during fast travel (the oryzo one-liner).
+    this.look = { x: 0, y: 0, lambda: 5, amount: 0.02 };
+
+    this.scenes = [];
+    this.activeScene = null;
+
+    // Frame stats for verification: sustained frame time across a scroll.
+    this.stats = { frames: 0, totalMs: 0, worstMs: 0, samples: [] };
+    window.__frameStats = this.stats;
+
+    window.addEventListener('resize', () => this.resize());
+    this.resize();
+
+    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.add((time, deltaMS) => this.tick(time, deltaMS));
+  }
+
+  resize() {
+    const w = innerWidth, h = innerHeight;
+    const dpr = Math.min(devicePixelRatio, 1.5);
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h);
+    this.post.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  // Scene contract: { id, gradeProfile, build(ctx), update(progress, dt, ctx),
+  // dispose() }. One ScrollTrigger per scene, scrub 0.6 - never scrub: true.
+  register(mod) {
+    for (const k of ['id', 'build', 'update', 'dispose']) {
+      if (!mod[k]) throw new Error(`scene module missing "${k}"`);
+    }
+    const el = document.querySelector(`[data-scene="${mod.id}"]`);
+    if (!el) throw new Error(`no section element for scene "${mod.id}"`);
+
+    const root = new THREE.Group();
+    root.visible = false;
+    this.world.add(root);
+
+    const record = {
+      mod, el, root,
+      progress: 0,
+      weight: 0,
+      grade: mod.gradeProfile || NEUTRAL_GRADE,
+      built: false,
+    };
+
+    const ctx = {
+      root,
+      camera: this.camera,
+      renderer: this.renderer, // for env baking only; scenes must not render
+      pointerX: this.pointerX,
+      pointerY: this.pointerY,
+      scrollVel: () => this.scrollVelNorm,
+      el,
+    };
+    record.ctx = ctx;
+    mod.build(ctx);
+    record.built = true;
+
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 0.6,
+      onUpdate: (self) => { record.progress = self.progress; },
+    });
+
+    this.scenes.push(record);
+    return record;
+  }
+
+  // Compile everything ahead of the playhead so entering a scene never
+  // hitches. compile() ignores visibility, so hidden roots are covered.
+  async warm() {
+    for (const s of this.scenes) s.root.visible = true;
+    await this.renderer.compileAsync(this.world, this.camera);
+    for (const s of this.scenes) s.root.visible = false;
+  }
+
+  // Visibility weight from scroll progress: how much of the viewport this
+  // scene's section owns. Used for the grade cross-blend.
+  sceneWeight(record) {
+    const vh = innerHeight;
+    const sh = record.el.offsetHeight;
+    const ramp = vh / (sh + vh); // progress fraction spent entering/leaving
+    const p = record.progress;
+    return clamp01(Math.min(p / ramp, (1 - p) / ramp));
+  }
+
+  tick(time, deltaMS) {
+    const dt = Math.min(deltaMS / 1000, 0.1);
+    this.lenis.raf(time * 1000);
+
+    // Velocity-dependent friction on the scroller.
+    const velNorm = Math.abs(this.lenis.velocity || 0) / innerHeight; // vh per frame-ish
+    this.scrollVelNorm = velNorm;
+    const w = clamp01(velNorm / 0.05);
+    const lambda = this.frictionLambdaRest + (this.frictionLambdaFast - this.frictionLambdaRest) * w;
+    this.lenis.options.lerp = 1 - Math.exp(-lambda * dt);
+
+    // Springs
+    this.pointerX.update(dt);
+    this.pointerY.update(dt);
+
+    // Camera look: lazy at rest, snapped tight while scrolling fast.
+    let l = 1 - Math.exp(-dt * this.look.lambda);
+    l = clamp01(Math.max(velNorm * 10, l));
+    const lx = this.pointerX.tap('settle').value * this.look.amount;
+    const ly = this.pointerY.tap('settle').value * this.look.amount;
+    this.look.x += (lx - this.look.x) * l;
+    this.look.y += (ly - this.look.y) * l;
+    this.camera.rotation.y = -this.look.x;
+    this.camera.rotation.x = -this.look.y;
+
+    // Scenes: pick the dominant one to render, update near ones, blend grades.
+    let best = null, bestW = -1;
+    const gradeEntries = [];
+    for (const s of this.scenes) {
+      s.weight = this.sceneWeight(s);
+      if (s.weight > 0) gradeEntries.push({ profile: s.grade, weight: s.weight });
+      if (s.weight > bestW) { bestW = s.weight; best = s; }
+      const near = s.progress > 0 && s.progress < 1;
+      if (near || s.weight > 0) s.mod.update(s.progress, dt, s.ctx);
+    }
+    for (const s of this.scenes) s.root.visible = s === best && s.weight > 0;
+    this.activeScene = best;
+    this.post.blendGrades(gradeEntries);
+
+    const t0 = performance.now();
+    this.post.composer.render(dt);
+    const ms = performance.now() - t0;
+
+    // Sustained frame stats (JS-side; still catches hitches and GC spikes).
+    const st = this.stats;
+    st.frames++;
+    st.totalMs += deltaMS;
+    if (deltaMS > st.worstMs) st.worstMs = deltaMS;
+    if (st.samples.length < 4000) st.samples.push(+deltaMS.toFixed(2));
+    st.renderMs = +ms.toFixed(2);
+  }
+}
