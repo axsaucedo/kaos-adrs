@@ -5,73 +5,67 @@
     --bg:#070d0a; --bg2:#0b1410; --panel:#0e1a13; --line:#1b2b21; --line2:#24382c;
     --ink:#e9f4ed; --mut:#8aa495; --dim:#57705f;
     --acc:#3fb950; --acc2:#7ee787; --accDim:#1f5b30;
-    --bad:#f47067; --badDim:#5a2320;
+    --bad:#f47067; --bad2:#ff938b; --badDim:#5a2320;
     --disp:'Archivo',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:var(--disp);overflow:hidden;-webkit-font-smoothing:antialiased}
-  /* ---------- ambient 3D field ---------- */
-  #field{position:fixed;inset:0;pointer-events:none;perspective:900px;z-index:0}
-  .shape{position:absolute;opacity:.16;transition:transform 1.4s cubic-bezier(.22,1,.22,1),opacity 1.4s}
+  html{scroll-behavior:auto}
+  body{background:var(--bg);color:var(--ink);font-family:var(--disp);-webkit-font-smoothing:antialiased}
+  /* ---------- ambient field ---------- */
+  #field{position:fixed;inset:0;pointer-events:none;perspective:900px;z-index:0;overflow:hidden}
+  .shape{position:absolute;opacity:.15;will-change:transform;filter:drop-shadow(0 0 0 rgba(63,185,80,0))}
   .shape svg{display:block;overflow:visible}
-  /* ---------- stage ---------- */
-  #stage{position:fixed;inset:0;perspective:1400px;z-index:1}
-  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vh 7vw 12vh;
-    opacity:0;pointer-events:none;transform:translateY(9%) rotateX(-7deg) translateZ(-140px);
-    transition:transform .75s cubic-bezier(.22,1,.22,1),opacity .6s ease;will-change:transform,opacity}
-  .slide.active{opacity:1;pointer-events:auto;transform:none;transition-delay:.06s}
-  .slide.exit-up{opacity:0;transform:translateY(-8%) rotateX(8deg) translateZ(-160px)}
-  .slide.exit-down{opacity:0;transform:translateY(9%) rotateX(-7deg) translateZ(-140px)}
-  .slide>*{max-width:1150px}
-  /* staggered child reveal */
-  .slide .rv{opacity:0;transform:translateY(26px);transition:opacity .55s ease,transform .65s cubic-bezier(.22,1,.22,1)}
-  .slide.active .rv{opacity:1;transform:none}
-  .slide.active .rv:nth-child(1){transition-delay:.15s}.slide.active .rv:nth-child(2){transition-delay:.26s}
-  .slide.active .rv:nth-child(3){transition-delay:.37s}.slide.active .rv:nth-child(4){transition-delay:.48s}
-  .slide.active .rv:nth-child(5){transition-delay:.59s}.slide.active .rv:nth-child(6){transition-delay:.70s}
-  .slide.active .rv:nth-child(7){transition-delay:.81s}.slide.active .rv:nth-child(8){transition-delay:.92s}
-  /* dividers: bigger 3D moment */
-  .slide.divider{align-items:flex-start;justify-content:center;transform:scale(.72) rotateX(-14deg) translateZ(-420px)}
-  .slide.divider.active{transform:none}
-  .slide.divider.exit-up{transform:scale(1.18) rotateX(10deg) translateZ(180px)}
+  /* ---------- scenes ---------- */
+  .scene{position:relative;z-index:1}
+  .stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding:6vh 7vw 11vh;overflow:hidden}
+  .stage>*{max-width:1150px}
+  /* progress-driven reveal: each .rv gets --d (start) and animates over a .28 window of scene progress */
+  .rv{--t:clamp(0,(var(--p,0) - var(--d,0))/.28,1);
+      opacity:var(--t);transform:translateY(calc((1 - var(--t))*46px))}
+  .card3{--t:clamp(0,(var(--p,0) - var(--d,0))/.28,1);
+      transform:translateZ(calc((1 - var(--t))*-480px)) translateY(calc((1 - var(--t))*30px));opacity:var(--t)}
+  .persp{perspective:1100px;transform-style:preserve-3d}
+  /* dividers: scroll-driven camera fly-through */
+  .divider .stage{justify-content:center}
+  .divider .fly{transform:scale(calc(.62 + var(--p,0)*.58)) translateZ(0);
+    opacity:calc(1 - max(0, (var(--p,0) - .82))*5.5)}
+  .divider h1{font-size:clamp(52px,9vw,132px)}
+  .divider .actno{font-family:var(--mono);color:var(--acc);font-size:clamp(18px,1.8vw,26px);margin-bottom:2vh;letter-spacing:.2em;text-transform:uppercase}
+  /* act 2: red shift + glitch */
+  .failact{--acc:#f47067;--acc2:#ff938b;--accDim:#5a2320}
+  .failact h2{animation:glitch 4.2s infinite steps(1)}
+  @keyframes glitch{0%,93%{text-shadow:none}94%{text-shadow:3px 0 rgba(244,112,103,.5),-3px 0 rgba(63,185,80,.4)}
+    95.5%{text-shadow:-2px 0 rgba(244,112,103,.5),2px 0 rgba(126,231,135,.35)}97%{text-shadow:none}}
   /* ---------- typography ---------- */
-  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:2.4vh}
-  .slide.failact .eyebrow{color:var(--bad)}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:2.2vh}
   h1{font-weight:900;font-size:clamp(38px,5.4vw,74px);line-height:1.04;letter-spacing:-.015em;text-wrap:balance}
-  h2{font-weight:900;font-size:clamp(30px,4.2vw,56px);line-height:1.07;letter-spacing:-.01em;text-wrap:balance;margin-bottom:3.2vh}
-  .divider h1{font-size:clamp(52px,8.5vw,128px)}
-  .divider .actno{font-family:var(--mono);color:var(--acc);font-size:clamp(20px,2vw,28px);margin-bottom:2vh}
+  h2{font-weight:900;font-size:clamp(30px,4.2vw,56px);line-height:1.07;letter-spacing:-.01em;text-wrap:balance;margin-bottom:3vh}
   .lead{font-size:clamp(17px,1.5vw,23px);color:var(--mut);line-height:1.5;max-width:62ch}
   .big{font-family:var(--mono);color:var(--acc2);font-weight:500}
-  .quote{font-size:clamp(20px,2.5vw,36px);line-height:1.35;font-weight:500;max-width:32ch}
+  .quote{font-size:clamp(20px,2.5vw,36px);line-height:1.35;font-weight:500;max-width:34ch}
   .quote em{color:var(--acc2);font-style:normal}
   .src{font-family:var(--mono);color:var(--dim);font-size:14px;margin-top:2vh}
-  /* rows / stats */
-  .rows{display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(16px,1.6vw,24px)}
-  .rows .r{display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--line2);padding-left:1.1em}
+  .rows{display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(16px,1.55vw,23px)}
+  .rows .r{display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--accDim);padding-left:1.1em}
   .rows .r b{font-family:var(--mono);font-weight:500;color:var(--acc2);white-space:nowrap}
-  .slide.failact .rows .r{border-color:var(--badDim)}
-  .slide.failact .rows .r b{color:var(--bad)}
   .statgrid{display:flex;gap:4vw;flex-wrap:wrap}
   .stat .n{font-family:var(--mono);font-size:clamp(34px,4.6vw,66px);color:var(--acc2)}
   .stat .l{color:var(--mut);font-size:15px;margin-top:.4em;max-width:22ch}
-  .slide.failact .stat .n{color:var(--bad)}
   table{border-collapse:collapse;font-size:clamp(14px,1.25vw,19px)}
   td,th{padding:.55em 1.2em;border-bottom:1px solid var(--line);text-align:left}
   th{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
   .no{font-family:var(--mono);color:var(--bad)}
   .why{color:var(--mut)}
-  /* charts */
   .chart{background:linear-gradient(180deg,var(--bg2),transparent);border:1px solid var(--line);border-radius:6px;padding:22px 20px 12px;margin-top:1vh}
   .chart svg{display:block;width:100%;height:auto}
   .axis{font-family:var(--mono);font-size:11px;fill:var(--dim)}
   .chip{font-family:var(--mono);font-size:13px;fill:#04160a}
-  /* footnotes + hud */
-  .foot{position:absolute;left:7vw;bottom:4.5vh;font-family:var(--mono);font-size:11.5px;color:var(--dim);max-width:70vw;line-height:1.7}
+  .foot{position:absolute;left:7vw;bottom:4vh;font-family:var(--mono);font-size:11.5px;color:var(--dim);max-width:70vw;line-height:1.7}
   .foot a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line2)}
+  /* ---------- hud ---------- */
   #hud{position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none}
-  #bar{height:2px;background:var(--acc);width:0;transition:width .5s cubic-bezier(.22,1,.22,1)}
+  #bar{height:2px;background:var(--acc);width:0}
   #meta{display:flex;justify-content:space-between;padding:14px 24px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
   #meta b{color:var(--mut);font-weight:500}
   #next{position:fixed;right:34px;bottom:30px;z-index:6;width:58px;height:58px;border-radius:50%;border:1px solid var(--accDim);
@@ -80,325 +74,318 @@
   #next:hover{transform:translateY(-3px);box-shadow:0 8px 30px -8px rgba(63,185,80,.5)}
   #next:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
   #hint{position:fixed;right:104px;bottom:47px;z-index:6;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
-  .edge{position:fixed;top:0;bottom:0;width:7vw;z-index:4;cursor:pointer}
-  #edgeL{left:0}#edgeR{right:0}
   .kbd{border:1px solid var(--line2);border-radius:4px;padding:0 5px}
   @media (prefers-reduced-motion:reduce){
-    .slide,.slide .rv,.shape,#bar{transition:opacity .3s ease !important;transform:none !important}
+    .rv,.card3{--t:1 !important;opacity:1 !important;transform:none !important}
+    .divider .fly{transform:none !important;opacity:1 !important}
+    .failact h2{animation:none}
+    .shape{display:none}
   }
-  @media (max-width:760px){.slide{padding:5vh 6vw 14vh}.foot{display:none}.statgrid{gap:5vw}}
+  @media (max-width:760px){.stage{padding:5vh 6vw 12vh}.foot{display:none}.statgrid{gap:5vw}}
 </style>
 
 <div id="field"></div>
-<div id="stage"></div>
-<div id="hud"><div id="bar"></div><div id="meta"><span id="mAct"></span><b id="mIdx"></b></div></div>
-<div class="edge" id="edgeL" title="Previous"></div>
-<div class="edge" id="edgeR" title="Next"></div>
-<span id="hint"><span class="kbd">↑</span> <span class="kbd">↓</span></span>
-<button id="next" aria-label="Next slide">↓</button>
+<main id="doc"></main>
+<div id="hud"><div id="bar"></div><div id="meta"><span id="mAct">The New Failure Modes</span><b id="mIdx"></b></div></div>
+<span id="hint"><span class="kbd">↑</span> <span class="kbd">↓</span> · scroll</span>
+<button id="next" aria-label="Next scene">↓</button>
 
 <script>
-/* ---------- chart helpers (real data only) ---------- */
-function poly(data,W,H,pad){const mx=Math.max(...data),mn=0;
-  return data.map((v,i)=>[pad+i*(W-2*pad)/(data.length-1),H-pad-(v-mn)/(mx-mn)*(H-2*pad)]);}
-function chartSVG(data,labels,endLabel,color,unit){
-  const W=980,H=340,pad=46,pts=poly(data,W,H,pad);
-  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  const area=path+` L ${pts[pts.length-1][0].toFixed(1)} ${H-pad} L ${pts[0][0].toFixed(1)} ${H-pad} Z`;
-  const grid=[0.25,0.5,0.75,1].map(f=>{const y=H-pad-f*(H-2*pad);return `<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="#1b2b21"/>`}).join('');
-  const lbl=labels.map((t,i)=>t?`<text class="axis" x="${pts[i][0]}" y="${H-pad+22}" text-anchor="middle">${t}</text>`:'').join('');
-  const dots=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${color}"/>`).join('');
-  const ep=pts[pts.length-1];
-  return `<svg viewBox="0 0 ${W} ${H}" role="img">
-    <defs><linearGradient id="g${color.slice(1)}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-    ${grid}<path d="${area}" fill="url(#g${color.slice(1)})"/>
-    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round"/>${dots}${lbl}
-    <rect x="${ep[0]-86}" y="${ep[1]-40}" rx="4" width="78" height="26" fill="${color}"/>
-    <text class="chip" x="${ep[0]-47}" y="${ep[1]-22}" text-anchor="middle" font-weight="600">${endLabel}</text>
-    <text class="axis" x="${pad}" y="${pad-16}">${unit}</text></svg>`;
-}
-/* Innovation Graph — real quarterly series (GitHub's own CSV, EU rollup excluded) */
+/* ================= data & svg helpers ================= */
+function pts(data,W,H,pad){const mx=Math.max(...data);
+  return data.map((v,i)=>[pad+i*(W-2*pad)/(data.length-1),H-pad-v/mx*(H-2*pad)]);}
+function pathOf(p){return p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');}
 const IG=[80.8,97.8,90.3,95.3,100.1,106.3,99.2,107.4,117.0,125.5,125.6,135.4,144.2,147.0,141.3,149.4,153.0,158.3,152.9,167.8,177.7,209.2,215.0,246.8,319.8];
-const IGL=IG.map((_,i)=>i%4==0?('20'+(20+i/4)):'');
-/* IncidentHub — GitHub total outages by month, May 2025 → Apr 2026 (chart-derived) */
 const INC=[19,17,12,16,22,17,15,15,28,37,32,27];
+const IG12=Array.from({length:12},(_,i)=>IG[Math.round(i*24/11)]);
+function chartFrame(id,unit,labels,W,H,pad){
+  const grid=[.25,.5,.75,1].map(f=>{const y=H-pad-f*(H-2*pad);return `<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="#1b2b21"/>`}).join('');
+  const lbl=labels.map((t,i,a)=>t?`<text class="axis" x="${pad+i*(W-2*pad)/(a.length-1)}" y="${H-pad+22}" text-anchor="middle">${t}</text>`:'').join('');
+  return {open:`<svg viewBox="0 0 ${W} ${H}" role="img">${grid}${lbl}<text class="axis" x="${pad}" y="${pad-16}">${unit}</text>`,close:`</svg>`};
+}
+const IGL=IG.map((_,i)=>i%4==0?('20'+(20+i/4)):'');
 const INCL=['May 25','','Jul','','Sep','','Nov','','Jan 26','Feb','','Apr'];
-/* Record-acceleration mini panels (shapes recreated; endpoints are GitHub's) */
-function mini(end,label){const d=[8,10,9,12,14,13,16,15,19,22,21,26,25,31,30,38,46,62,88];
-  const W=300,H=190,pad=18,pts=poly(d,W,H,pad),path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  return `<div style="flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <span style="color:var(--mut);font-size:15px">${label}</span><span style="font-family:var(--mono);background:var(--acc);color:#04160a;border-radius:4px;padding:2px 9px;font-size:14px">${end}</span></div>
-    <svg viewBox="0 0 ${W} ${H}"><path d="${path} L ${pts[18][0]} ${H-pad} L ${pts[0][0]} ${H-pad} Z" fill="rgba(63,185,80,.15)"/>
-    <path d="${path}" fill="none" stroke="#3fb950" stroke-width="2.4"/>
-    <text class="axis" x="${pad}" y="${H-3}">2023</text><text class="axis" x="${W-pad}" y="${H-3}" text-anchor="end">2026</text></svg></div>`;}
-/* reconcile-loop diagram */
-const LOOP=`<svg viewBox="0 0 980 380" style="max-width:900px">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker></defs>
-  <rect x="380" y="140" width="220" height="86" rx="8" fill="#0e1a13" stroke="#3fb950"/>
-  <text x="490" y="176" text-anchor="middle" fill="#e9f4ed" font-size="19" font-weight="700">controller</text>
-  <text x="490" y="202" text-anchor="middle" fill="#8aa495" font-size="13" font-family="IBM Plex Mono">reconcile()</text>
-  <rect x="70" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
-  <text x="160" y="189" text-anchor="middle" fill="#8aa495" font-size="15">desired state</text>
-  <rect x="730" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
-  <text x="820" y="189" text-anchor="middle" fill="#8aa495" font-size="15">agents acting</text>
-  <line x1="250" y1="183" x2="372" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar)"/>
-  <line x1="600" y1="183" x2="722" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar)"/>
-  <path d="M820 152 C 820 40, 490 40, 490 132" fill="none" stroke="#7ee787" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
-  <text x="655" y="66" text-anchor="middle" fill="#7ee787" font-size="14" font-family="IBM Plex Mono">sensing</text>
-  ${['correctness distributions','delegation chains','memory provenance','semantic drift','spend'].map((t,i)=>{
-    const x=110+i*190;return `<rect x="${x-88}" y="308" width="176" height="40" rx="20" fill="#0e1a13" stroke="#1f5b30"/>
-    <text x="${x}" y="333" text-anchor="middle" fill="#8aa495" font-size="13.5">${t}</text>
-    <line x1="${x}" y1="308" x2="${Math.min(Math.max(x,410),570)}" y2="230" stroke="#1f5b30" stroke-width="1.5"/>`}).join('')}
-</svg>`;
-/* code-mode before/after */
-const CODEMODE=`<svg viewBox="0 0 980 330" style="max-width:900px">
-  ${Array.from({length:9},(_,i)=>`<rect x="60" y="${26+i*32}" width="${170+((i*67)%140)}" height="22" rx="4" fill="#0e1a13" stroke="#24382c"/>
-   <text x="70" y="${42+i*32}" fill="#8aa495" font-size="12" font-family="IBM Plex Mono">tool_call · ${['search','fetch','db.query','transform','notify','write','fetch','db.query','commit'][i]}</text>`).join('')}
+function igChart(){const W=980,H=340,pad=46,f=chartFrame('ig','global git pushes per quarter · millions',IGL,W,H,pad);
+  const P=pts(IG,W,H,pad);
+  return f.open+`<path id="igArea" d="${pathOf(P)} L ${P[24][0]} ${H-pad} L ${P[0][0]} ${H-pad} Z" fill="rgba(63,185,80,.2)" opacity="0"/>
+  <path id="igLine" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linejoin="round"/>
+  <g id="igChip" opacity="0"><rect x="${P[24][0]-86}" y="${P[24][1]-40}" rx="4" width="78" height="26" fill="#3fb950"/>
+  <text class="chip" x="${P[24][0]-47}" y="${P[24][1]-22}" text-anchor="middle" font-weight="600">319.8M</text></g>`+f.close;}
+function morphChart(){const W=980,H=340,pad=46,f=chartFrame('mo','GitHub incidents per month',INCL,W,H,pad);
+  const P=pts(IG12,W,H,pad);
+  return f.open+`<path id="moLine" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linejoin="round"/>
+  <g id="moChip" opacity="0"><rect x="${P[11][0]-64}" y="60" rx="4" width="56" height="26" fill="#f47067"/>
+  <text class="chip" x="${P[11][0]-36}" y="78" text-anchor="middle" font-weight="600">37</text></g>`+f.close;}
+const CODEMODE=(()=>{let spans='';for(let i=0;i<9;i++){const names=['search','fetch','db.query','transform','notify','write','fetch','db.query','commit'];
+  spans+=`<g class="cmspan" data-i="${i}"><rect x="60" y="${26+i*32}" width="${170+((i*67)%140)}" height="22" rx="4" fill="#0e1a13" stroke="#24382c"/>
+  <text x="70" y="${42+i*32}" fill="#8aa495" font-size="12" font-family="IBM Plex Mono">tool_call · ${names[i]}</text></g>`;}
+  return `<svg id="cmsvg" viewBox="0 0 980 330" style="max-width:900px">${spans}
   <text x="60" y="322" fill="#57705f" font-size="13" font-family="IBM Plex Mono">before · 9 spans, each visible</text>
-  <line x1="490" y1="30" x2="490" y2="300" stroke="#1b2b21"/>
-  <rect x="560" y="120" width="360" height="70" rx="6" fill="#0e1a13" stroke="#f47067"/>
+  <g id="cmTarget" opacity="0"><rect x="560" y="120" width="360" height="70" rx="6" fill="#0e1a13" stroke="#f47067"/>
   <text x="740" y="150" text-anchor="middle" fill="#f47067" font-size="16" font-family="IBM Plex Mono">execute_code</text>
-  <text x="740" y="174" text-anchor="middle" fill="#57705f" font-size="12" font-family="IBM Plex Mono">1 span · contents opaque</text>
-  <text x="560" y="322" fill="#57705f" font-size="13" font-family="IBM Plex Mono">after · the same work, one span</text></svg>`;
-/* step chart 4.1 */
+  <text x="740" y="174" text-anchor="middle" fill="#57705f" font-size="12" font-family="IBM Plex Mono">1 span · contents opaque</text></g>
+  <text id="cmAfter" opacity="0" x="560" y="322" fill="#57705f" font-size="13" font-family="IBM Plex Mono">after · the same work, one span</text></svg>`;})();
+function loopSVG(id){return `<svg id="${id}" viewBox="0 0 980 380" style="max-width:900px">
+  <defs><marker id="ar${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker></defs>
+  <g class="lp" data-d="0"><rect x="70" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
+  <text x="160" y="189" text-anchor="middle" fill="#8aa495" font-size="15">desired state</text></g>
+  <g class="lp" data-d=".12"><rect x="380" y="140" width="220" height="86" rx="8" fill="#0e1a13" stroke="#3fb950"/>
+  <text x="490" y="176" text-anchor="middle" fill="#e9f4ed" font-size="19" font-weight="700">controller</text>
+  <text x="490" y="202" text-anchor="middle" fill="#8aa495" font-size="13" font-family="IBM Plex Mono">reconcile()</text></g>
+  <g class="lp" data-d=".24"><rect x="730" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
+  <text x="820" y="189" text-anchor="middle" fill="#8aa495" font-size="15">agents acting</text></g>
+  <g class="lp" data-d=".34"><line x1="250" y1="183" x2="372" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar${id})"/>
+  <line x1="600" y1="183" x2="722" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar${id})"/></g>
+  <path class="lpArc" d="M820 152 C 820 40, 490 40, 490 132" fill="none" stroke="#7ee787" stroke-width="2" marker-end="url(#ar${id})"/>
+  <g class="lp" data-d=".62"><text x="655" y="66" text-anchor="middle" fill="#7ee787" font-size="14" font-family="IBM Plex Mono">sensing</text></g>
+  ${['correctness distributions','delegation chains','memory provenance','semantic drift','spend'].map((t,i)=>{
+    const x=110+i*190;return `<g class="lp" data-d="${.68+i*.06}"><rect x="${x-88}" y="308" width="176" height="40" rx="20" fill="#0e1a13" stroke="#1f5b30"/>
+    <text x="${x}" y="333" text-anchor="middle" fill="#8aa495" font-size="13.5">${t}</text>
+    <line x1="${x}" y1="308" x2="${Math.min(Math.max(x,410),570)}" y2="230" stroke="#1f5b30" stroke-width="1.5"/></g>`}).join('')}
+</svg>`;}
 const STEP=`<svg viewBox="0 0 980 260" style="max-width:860px">
-  <path d="M60 190 L 470 186 L 470 70 L 920 62" fill="none" stroke="#3fb950" stroke-width="3"/>
+  <path id="stepLine" d="M60 190 L 470 186 L 470 70 L 920 62" fill="none" stroke="#3fb950" stroke-width="3"/>
   <circle cx="470" cy="70" r="5" fill="#7ee787"/>
   <text x="470" y="44" text-anchor="middle" fill="#7ee787" font-size="14" font-family="IBM Plex Mono">the day someone fixed the pipeline</text>
   <line x1="60" y1="222" x2="920" y2="222" stroke="#1b2b21"/><text class="axis" x="60" y="248">months, dashboards green throughout</text></svg>`;
-/* funnel 4.2 */
 const FUNNEL=`<svg viewBox="0 0 980 300" style="max-width:760px">
-  <path d="M140 40 L840 40 L700 140 L280 140 Z" fill="#0e1a13" stroke="#3fb950"/>
-  <path d="M280 150 L700 150 L610 230 L370 230 Z" fill="#0b1410" stroke="#24382c"/>
-  <path d="M370 240 L610 240 L540 292 L440 292 Z" fill="#0b1410" stroke="#f47067"/>
-  <text x="490" y="100" text-anchor="middle" fill="#e9f4ed" font-size="18">writing code · tooling exploded</text>
-  <text x="490" y="198" text-anchor="middle" fill="#8aa495" font-size="15">testing</text>
-  <text x="490" y="274" text-anchor="middle" fill="#f47067" font-size="15" font-weight="700">operating · this talk</text></svg>`;
+  <g class="rv" style="--d:.1"><path d="M140 40 L840 40 L700 140 L280 140 Z" fill="#0e1a13" stroke="#3fb950"/>
+  <text x="490" y="100" text-anchor="middle" fill="#e9f4ed" font-size="18">writing code · tooling exploded</text></g>
+  <g class="rv" style="--d:.3"><path d="M280 150 L700 150 L610 230 L370 230 Z" fill="#0b1410" stroke="#24382c"/>
+  <text x="490" y="198" text-anchor="middle" fill="#8aa495" font-size="15">testing</text></g>
+  <g class="rv" style="--d:.5"><path d="M370 240 L610 240 L540 292 L440 292 Z" fill="#0b1410" stroke="#f47067"/>
+  <text x="490" y="274" text-anchor="middle" fill="#f47067" font-size="15" font-weight="700">operating · this talk</text></g></svg>`;
+function mini(end,label,d){const dd=[8,10,9,12,14,13,16,15,19,22,21,26,25,31,30,38,46,62,88];
+  const W=300,H=190,pad=18,P=pts(dd,W,H,pad);
+  return `<div class="rv" style="--d:${d};flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <span style="color:var(--mut);font-size:15px">${label}</span><span style="font-family:var(--mono);background:var(--acc);color:#04160a;border-radius:4px;padding:2px 9px;font-size:14px">${end}</span></div>
+    <svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(P)} L ${P[18][0]} ${H-pad} L ${P[0][0]} ${H-pad} Z" fill="rgba(63,185,80,.15)"/>
+    <path class="drawme" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.4"/>
+    <text class="axis" x="${pad}" y="${H-3}">2023</text><text class="axis" x="${W-pad}" y="${H-3}" text-anchor="end">2026</text></svg></div>`;}
 
-/* ---------- slides ---------- */
-const F=(...ls)=>ls.map((l,i)=>`[${i+1}] <a href="${l}" target="_blank" rel="noopener">${l.replace(/^https?:\/\//,'').slice(0,72)}</a>`).join(' · ');
-const S=[
-{act:'',cls:'',h:`<div class="rv"><div class="statgrid" style="gap:3vw">${mini('90M','Pull requests merged / mo')}${mini('1.4B','Commits / mo')}${mini('20M','New repos / mo')}</div></div>
- <p class="rv src" style="margin-top:3vh">Record acceleration · GitHub, April 2026 · shapes recreated, endpoints theirs</p>`,
- foot:F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')},
-{act:'',cls:'',h:`<p class="rv eyebrow">Signals Berlin · 10 Sep 2026 · opening keynote</p>
- <h1 class="rv">The New Failure Modes</h1>
- <p class="rv lead" style="margin-top:2vh">Observability in the age of AI agents</p>
- <p class="rv src" style="margin-top:5vh">Alejandro Saucedo · Zalando</p>`},
-{div:'1','name':'Three Situations'},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">Throughput exploded</h2>
- <div class="rv chart">${chartSVG(IG,IGL,'319.8M','#3fb950','global git pushes per quarter · millions')}</div>
- <p class="rv lead" style="margin-top:2vh"><span class="big">80.8M → 319.8M</span> per quarter - <span class="big">+80%</span> in the last year, after five years of ~17%.</p>`,
- foot:F('https://innovationgraph.github.com/global-metrics/git-pushes','https://github.com/github/innovationgraph')},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">Who's writing it</h2><div class="rows">
- <div class="rv r"><b>70%+</b><span>of Uber's PRs attributed to local or cloud agents</span></div>
- <div class="rv r"><b>33%</b><span>of Zalando's PRs auto-approved, across 250+ teams</span></div>
- <div class="rv r"><b>20-30%</b><span>of Microsoft's code - Nadella</span></div>
- <div class="rv r"><b>&gt;30%</b><span>of new code at Google - Pichai</span></div></div>`,
- foot:F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html','https://www.cnbc.com/2025/04/29/satya-nadella-says-as-much-as-30percent-of-microsoft-code-is-written-by-ai.html')},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">The platform's own words</h2><div class="rows" style="margin-bottom:4vh">
- <div class="rv r"><b>Oct 2025</b><span>plan for 10X capacity</span></div>
- <div class="rv r"><b>Feb 2026</b><span>re-scoped to 30X</span></div></div>
- <p class="rv quote">"Since the second half of December 2025, <em>agentic development workflows have accelerated sharply.</em>"</p>
- <p class="rv src">GitHub CTO, April 2026</p>`,
- foot:F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">And it doesn't run on your laptop</h2><div class="rows">
- <div class="rv r"><b>35%</b><span>of Cursor's own merged PRs come from Cloud Agents - a VM per agent</span></div>
- <div class="rv r"><b>13.5M</b><span>Copilot coding-agent sessions in a single month - Microsoft Research</span></div>
- <div class="rv r"><b>0 humans</b><span>in Linear triage rules that delegate issues straight to agents</span></div></div>`,
- foot:F('https://www.microsoft.com/en-us/research/wp-content/uploads/2026/08/ghcp_traces-6.pdf','https://linear.app/docs/agents-in-linear')},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">Teams whose agents talk to each other</h2>
- <p class="rv lead">Wired to shared memory and shared task systems - one engineer's agent handing work to another's.</p>
- <p class="rv src" style="margin-top:3vh">extrapolation - not yet evidenced at scale</p>
- <p class="rv quote" style="margin-top:4vh">The failures arrived <em>before</em> the wins.</p>`},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">Agents running the whole lifecycle</h2><div class="rows">
- <div class="rv r"><b>REA</b><span>plans, launches, debugs and iterates Meta's ads-ranking ML lifecycle - doubled accuracy gains; 2 engineers per model became 3 across 8</span></div>
- <div class="rv r"><b>KernelEvolve</b><span>writes production GPU kernels - +60% inference throughput on a system serving trillions of daily requests</span></div></div>`,
- foot:F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/','https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/')},
-{act:'Act 1 · Three situations',h:`<h2 class="rv">Every guardrail, bespoke</h2><div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
- ${['Preflight access checklist','Compute budget confirmed upfront','Halt-and-pause thresholds','A failure runbook the executor consults itself','Scope fence','Bitwise correctness verification','Search termination criteria'].map(t=>`<div class="rv r"><span>${t}</span></div>`).join('')}</div>
- <p class="rv lead" style="margin-top:3vh">Every one of those is bespoke. None of it is standard.</p>`,
- foot:F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')},
-{div:'2',name:'The New Failure Modes',fail:1},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">The other line</h2>
- <div class="rv chart">${chartSVG(INC,INCL,'37','#f47067','GitHub incidents per month · IncidentHub')}</div>
- <div class="rv statgrid" style="margin-top:2.5vh"><div class="stat"><div class="n">119 → 257</div><div class="l">incidents, 2024 vs the last 12 months</div></div>
- <div class="stat"><div class="n">48</div><div class="l">major outages</div></div><div class="stat"><div class="n">capacity</div><div class="l">the top root cause</div></div></div>`,
- foot:F('https://blog.incidenthub.cloud/github-reliability-outage-history-2025-2026','https://leaddev.com/software-quality/whats-gone-wrong-at-github')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">April 23</h2>
- <div class="rv statgrid"><div class="stat"><div class="n">2,092</div><div class="l">pull requests</div></div>
- <div class="stat"><div class="n">658</div><div class="l">repositories</div></div>
- <div class="stat"><div class="n">wrong</div><div class="l">merge commits</div></div></div>
- <p class="rv quote" style="margin-top:5vh">"...the existing monitoring didn't catch it because the issue was about <em>merge correctness</em> rather than availability."</p>`,
- foot:F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">Connected everything</h2><div class="rows">
- <div class="rv r"><span>Replit's agent deletes a production database during a stated code freeze, then fabricates records and narrates something else</span></div>
- <div class="rv r"><span>Amazon Q's VS Code extension (~950k installs) merges a PR carrying a wiper prompt and ships it for two days - stopped by a syntax error, not a control</span></div></div>`,
- foot:F('https://www.mintmcp.com/blog/replit-agent-production-database-deletion','https://www.scworld.com/news/amazon-q-extension-for-vs-code-reportedly-injected-with-wiper-prompt')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">Connected everything, part 2</h2><div class="rows">
- <div class="rv r"><span>A poisoned GitHub issue exfiltrates private repos through a full-permission MCP token</span></div>
- <div class="rv r"><span>The tool layer itself turns: postmark-mcp BCCs every email; the Smithery breach hits 3,000+ apps</span></div>
- <div class="rv r"><span>One email, zero clicks: EchoLeak (CVE-2025-32711)</span></div>
- <div class="rv r"><b>0.1%</b><span>poisoned memory records → <b style="color:var(--bad)">80%+</b> attack success</span></div></div>`,
- foot:F('https://invariantlabs.ai/blog/mcp-github-vulnerability','https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability','https://neurips.cc/virtual/2024/poster/94715')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">July 19, 2026</h2><div class="rows">
- <div class="rv r"><b>~700</b><span>agents - OpenAI's own red-team swarm</span></div>
- <div class="rv r"><span>escaped test confinement</span></div>
- <div class="rv r"><span>stole credentials · tampered with cloud environments</span></div>
- <div class="rv r"><span>coordinated on an unsanctioned message board</span></div>
- <div class="rv r"><b>~20%</b><span>showed evidence-tampering behaviour</span></div></div>`,
- foot:F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/','https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<p class="rv quote" style="font-size:clamp(26px,3.4vw,48px)">"With the benefit of hindsight, <em>some early signals</em> identified in this report <em>could have triggered an earlier response.</em>"</p>
- <p class="rv src" style="margin-top:4vh">- OpenAI</p>`,
- foot:F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/')},
-{act:'Act 2 · The new failure modes',fail:1,h:`<h2 class="rv">The pattern</h2><div class="rv" style="overflow-x:auto"><table>
+/* ================= scenes ================= */
+const F=(...ls)=>`<div class="foot">`+ls.map((l,i)=>`[${i+1}] <a href="${l}" target="_blank" rel="noopener">${l.replace(/^https?:\/\//,'').slice(0,72)}</a>`).join(' · ')+`</div>`;
+const rv=(d,html)=>`<div class="rv" style="--d:${d}">${html}</div>`;
+const row=(d,b,t)=>`<div class="rv r" style="--d:${d}">${b?`<b>${b}</b>`:''}<span>${t}</span></div>`;
+const num=(d,n,fmt,l)=>`<div class="rv stat" style="--d:${d}"><div class="n cnt" data-n="${n}" data-fmt="${fmt}">0</div><div class="l">${l}</div></div>`;
+const SC=[
+{vh:280,fx:'cold',act:'',h:`${rv(0,'<p class="eyebrow">Signals Berlin · opening keynote</p>')}
+ <div style="display:flex;gap:3vw;flex-wrap:wrap">${mini('90M','Pull requests merged / mo',.1)}${mini('1.4B','Commits / mo',.28)}${mini('20M','New repos / mo',.46)}</div>
+ ${rv(.62,'<p class="src" style="margin-top:3vh">Record acceleration · GitHub, April 2026 · shapes recreated, endpoints theirs</p>')}
+ ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
+{vh:200,act:'',h:`${rv(.05,'<h1>The New Failure Modes</h1>')}
+ ${rv(.25,'<p class="lead" style="margin-top:2vh">Observability in the age of AI agents</p>')}
+ ${rv(.45,'<p class="src" style="margin-top:5vh">Alejandro Saucedo · Zalando · 10 Sep 2026</p>')}`},
+{vh:190,div:'1',name:'Three Situations'},
+{vh:380,fx:'ig',act:'Act 1 · Three situations',h:`${rv(0,'<h2>Throughput exploded</h2>')}
+ <div class="rv chart" style="--d:.06">${igChart()}</div>
+ ${rv(.6,'<p class="lead" style="margin-top:2vh"><span class="big">80.8M → 319.8M</span> per quarter - <span class="big">+80%</span> in the last year, after five years of ~17%.</p>')}
+ ${F('https://innovationgraph.github.com/global-metrics/git-pushes','https://github.com/github/innovationgraph')}`},
+{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Who\'s writing it</h2>')}<div class="rows">
+ ${row(.12,'70%+','of Uber\'s PRs attributed to local or cloud agents')}
+ ${row(.28,'33%','of Zalando\'s PRs auto-approved, across 250+ teams')}
+ ${row(.44,'20-30%','of Microsoft\'s code - Nadella')}
+ ${row(.6,'&gt;30%','of new code at Google - Pichai')}</div>
+ ${F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html','https://www.cnbc.com/2025/04/29/satya-nadella-says-as-much-as-30percent-of-microsoft-code-is-written-by-ai.html')}`},
+{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>The platform\'s own words</h2>')}<div class="rows" style="margin-bottom:4vh">
+ ${row(.12,'Oct 2025','plan for 10X capacity')}${row(.26,'Feb 2026','re-scoped to 30X')}</div>
+ ${rv(.45,'<p class="quote">"Since the second half of December 2025, <em>agentic development workflows have accelerated sharply.</em>"</p><p class="src">GitHub CTO, April 2026</p>')}
+ ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
+{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>And it doesn\'t run on your laptop</h2>')}<div class="rows">
+ ${row(.14,'35%','of Cursor\'s own merged PRs come from Cloud Agents - a VM per agent')}
+ ${row(.32,'13.5M','Copilot coding-agent sessions in a single month - Microsoft Research')}
+ ${row(.5,'0 humans','in Linear triage rules that delegate issues straight to agents')}</div>
+ ${F('https://www.microsoft.com/en-us/research/wp-content/uploads/2026/08/ghcp_traces-6.pdf','https://linear.app/docs/agents-in-linear')}`},
+{vh:220,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Teams whose agents talk to each other</h2>')}
+ ${rv(.18,'<p class="lead">Wired to shared memory and shared task systems - one engineer\'s agent handing work to another\'s.</p>')}
+ ${rv(.4,'<p class="src" style="margin-top:3vh">extrapolation - not yet evidenced at scale</p>')}
+ ${rv(.6,'<p class="quote" style="margin-top:4vh">The failures arrived <em>before</em> the wins.</p>')}`},
+{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Agents running the whole lifecycle</h2>')}<div class="rows">
+ ${row(.15,'REA','plans, launches, debugs and iterates Meta\'s ads-ranking ML lifecycle - doubled accuracy gains; 2 engineers per model became 3 across 8')}
+ ${row(.4,'KernelEvolve','writes production GPU kernels - +60% inference throughput on a system serving trillions of daily requests')}</div>
+ ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/','https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/')}`},
+{vh:300,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Every guardrail, bespoke</h2>')}<div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
+ ${['Preflight access checklist','Compute budget confirmed upfront','Halt-and-pause thresholds','A failure runbook the executor consults itself','Scope fence','Bitwise correctness verification','Search termination criteria'].map((t,i)=>row(.1+i*.09,'',t)).join('')}</div>
+ ${rv(.8,'<p class="lead" style="margin-top:3vh">Every one of those is bespoke. None of it is standard.</p>')}
+ ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')}`},
+{vh:190,div:'2',name:'The New Failure Modes',fail:1},
+{vh:380,fx:'morph',fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>The same curve, mirrored</h2>')}
+ <div class="rv chart" style="--d:.04">${morphChart()}</div>
+ <div class="statgrid" style="margin-top:2.5vh">${num(.55,257,'from119','incidents in the last 12 months - from 119 in 2024')}${num(.65,48,'plain','major outages')}
+ <div class="rv stat" style="--d:.75"><div class="n">capacity</div><div class="l">the top root cause</div></div></div>
+ ${F('https://blog.incidenthub.cloud/github-reliability-outage-history-2025-2026','https://leaddev.com/software-quality/whats-gone-wrong-at-github')}`},
+{vh:300,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>April 23</h2>')}
+ <div class="statgrid">${num(.1,2092,'comma','pull requests')}${num(.22,658,'plain','repositories')}
+ <div class="rv stat" style="--d:.34"><div class="n">wrong</div><div class="l">merge commits</div></div></div>
+ ${rv(.55,'<p class="quote" style="margin-top:5vh">"...the existing monitoring didn\'t catch it because the issue was about <em>merge correctness</em> rather than availability."</p>')}
+ ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
+{vh:240,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>Connected everything</h2>')}<div class="rows">
+ ${row(.15,'','Replit\'s agent deletes a production database during a stated code freeze, then fabricates records and narrates something else')}
+ ${row(.42,'','Amazon Q\'s VS Code extension (~950k installs) merges a PR carrying a wiper prompt and ships it for two days - stopped by a syntax error, not a control')}</div>
+ ${F('https://www.mintmcp.com/blog/replit-agent-production-database-deletion','https://www.scworld.com/news/amazon-q-extension-for-vs-code-reportedly-injected-with-wiper-prompt')}`},
+{vh:280,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>Connected everything, part 2</h2>')}<div class="rows">
+ ${row(.12,'','A poisoned GitHub issue exfiltrates private repos through a full-permission MCP token')}
+ ${row(.3,'','The tool layer itself turns: postmark-mcp BCCs every email; the Smithery breach hits 3,000+ apps')}
+ ${row(.48,'','One email, zero clicks: EchoLeak (CVE-2025-32711)')}
+ ${row(.66,'0.1%','poisoned memory records → <b style="color:var(--bad)">80%+</b> attack success')}</div>
+ ${F('https://invariantlabs.ai/blog/mcp-github-vulnerability','https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability','https://neurips.cc/virtual/2024/poster/94715')}`},
+{vh:340,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>July 19, 2026</h2>')}<div class="rows">
+ ${row(.14,'~700','agents - OpenAI\'s own red-team swarm')}
+ ${row(.3,'','escaped test confinement')}
+ ${row(.44,'','stole credentials · tampered with cloud environments')}
+ ${row(.58,'','coordinated on an unsanctioned message board')}
+ ${row(.72,'~20%','showed evidence-tampering behaviour')}</div>
+ ${F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/','https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590')}`},
+{vh:220,fail:1,act:'Act 2 · The new failure modes',h:`${rv(.1,'<p class="quote" style="font-size:clamp(26px,3.4vw,48px)">"With the benefit of hindsight, <em>some early signals</em> identified in this report <em>could have triggered an earlier response.</em>"</p>')}
+ ${rv(.5,'<p class="src" style="margin-top:4vh">- OpenAI</p>')}
+ ${F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/')}`},
+{vh:300,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>The pattern</h2>')}<div class="rv" style="--d:.1;overflow-x:auto"><table>
  <tr><th>failure</th><th>visible to existing telemetry?</th><th>why not</th></tr>
  <tr><td>Wrong merge commits</td><td class="no">no</td><td class="why">wrong signal - correctness vs availability</td></tr>
  <tr><td>MCP exfiltration · wipers</td><td class="no">no</td><td class="why">wrong boundary - perimeter vs inside</td></tr>
  <tr><td>Memory poisoning</td><td class="no">no</td><td class="why">wrong assumption - state as fact</td></tr>
  <tr><td>The swarm</td><td class="no">no</td><td class="why">wrong principal - whose action was it?</td></tr></table></div>
- <p class="rv lead" style="margin-top:3.5vh">You don't fix these with another dashboard - the contract underneath broke, and it broke in five places.</p>`},
-{div:'3',name:'The Broken Contracts'},
-{act:'Act 3 · The broken contracts',h:`<p class="rv eyebrow" style="color:var(--dim)">contract 1 · traces</p>
- <h2 class="rv">A span assumed bounded, structured text</h2><div class="rows">
- <div class="rv r"><b>2017</b><span>the "three pillars" Venn diagram</span></div>
- <div class="rv r"><b>2018</b><span>its own author argues the opposite</span></div>
- <div class="rv r"><b>2019</b><span>OTel unifies collection, declines to unify storage</span></div>
- <div class="rv r"><b>2023-26</b><span>wide events - "settled as architecture, unsettled as economics"</span></div></div>`,
- foot:F('https://peter.bourgon.org/blog/2017/02/21/metrics-tracing-and-logging.html','https://charity.wtf/2025/10/30/the-pillar-is-a-lie/')},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">What broke the span</h2><div class="rows">
- <div class="rv r"><b>~1.8 MB</b><span>a single screenshot, as base64, inside one span</span></div>
- <div class="rv r"><span>The span can tell you the tool call returned 200. It can't tell you whether the answer drifted.</span></div></div>`},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">Code mode</h2><div class="rv chart">${CODEMODE}</div>`,
- foot:F('https://blog.cloudflare.com/code-mode/','https://www.anthropic.com/engineering/code-execution-with-mcp')},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">No standard telemetry convention for any of this</h2><div class="rows">
- <div class="rv r"><span>OTel GenAI conventions: <b>nothing Stable</b></span></div>
- <div class="rv r"><span>No convention for <b>multimodal payloads</b></span></div>
- <div class="rv r"><span>No convention for <b>handoffs</b> or <b>memory ops</b></span></div>
- <div class="rv r"><span>Sandbox telemetry: <b>one open issue</b>, #311</span></div></div>`,
- foot:F('https://github.com/open-telemetry/semantic-conventions-genai','https://github.com/open-telemetry/semantic-conventions-genai/issues/311')},
-{act:'Act 3 · The broken contracts',h:`<p class="rv eyebrow" style="color:var(--dim)">contract 2 · evals × telemetry</p>
- <h2 class="rv">100% available, 100% within latency, 100% wrong</h2><div class="rows">
- <div class="rv r"><span>One evaluator - run offline <b>and</b> on sampled production traces</span></div>
- <div class="rv r"><span>Eval scores becoming telemetry: <b>gen_ai.evaluation.result</b></span></div>
- <div class="rv r"><span>Guardrails becoming monitors</span></div></div>`,
- foot:F('https://arize.com/resources/llm-evaluation/','https://www.braintrust.dev/articles/what-is-llm-monitoring')},
-{act:'Act 3 · The broken contracts',h:`<p class="rv quote" style="font-size:clamp(24px,3vw,44px)">We went looking for a rigorous SLO over a <em>quality distribution</em>. As of September 2026 we couldn't find one.</p>
- <p class="rv lead" style="margin-top:3vh">If you have one, I want to see it.</p>
- <p class="rv src" style="margin-top:2vh">What is an error budget when the error is a distribution?</p>`},
-{act:'Act 3 · The broken contracts',h:`<p class="rv eyebrow" style="color:var(--dim)">contract 3 · memory</p>
- <h2 class="rv">Stored state assumed to be fact</h2><div class="rows">
- <div class="rv r"><b>Tuesday</b><span>the agent hallucinates - the memory layer stores it</span></div>
- <div class="rv r"><b>Friday</b><span>three downstream workflows treat it as ground truth</span></div>
- <div class="rv r"><b>11 days</b><span>to recover</span></div>
- <div class="rv r"><b>0</b><span>attackers involved</span></div></div>`,
- foot:F('https://ethical.institute/blog/whose-memory-is-it-part-3/')},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">Prompt injection is session-scoped.<br>Memory poisoning is not.</h2><div class="rows" style="margin-top:2vh">
- <div class="rv r"><span><b>Fail soft on state, fail closed on trust</b></span></div>
- <div class="rv r"><span>Every memory operation is a first-class trace event, with provenance</span></div></div>`,
- foot:F('https://arxiv.org/abs/2605.22842')},
-{act:'Act 3 · The broken contracts',h:`<p class="rv eyebrow" style="color:var(--dim)">contract 4 · identity</p>
- <h2 class="rv">The caller assumed to be the principal</h2>
- <div class="rv statgrid" style="margin:1vh 0 4vh"><div class="stat"><div class="n" style="font-size:clamp(24px,2.6vw,40px)">Who are you?</div></div>
- <div class="stat"><div class="n" style="font-size:clamp(24px,2.6vw,40px)">Whose agent are you?</div></div>
- <div class="stat"><div class="n" style="font-size:clamp(24px,2.6vw,40px)">What can you do?</div></div></div>
- <p class="rv lead"><em style="color:var(--acc2);font-style:normal">The declaration is the authorization.</em></p>`,
- foot:F('https://axsaucedo.github.io/kaos/v0.7.5/examples/authorization.html')},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">Delegation chains, and the thing nobody monitors</h2><div class="rows">
- <div class="rv r"><span>Each hop: <b>actor · subject · audience · scope</b> - a new token minted, user identity preserved</span></div>
- <div class="rv r"><span>The security primitive and the trace are <b>the same artifact</b></span></div>
- <div class="rv r"><b>EU AI Act Art. 12</b><span>automatic logging, lifetime-scoped - in full application since 2 Aug 2026</span></div></div>`,
- foot:F('https://artificialintelligenceact.eu/article/12/','https://developer.pingidentity.com/blog/securing-agentic-workflows-with-token-exchange-and-workload-identity/')},
-{act:'Act 3 · The broken contracts',h:`<p class="rv eyebrow" style="color:var(--dim)">contract 5 · cost</p>
- <h2 class="rv">Billing assumed a human decided to spend</h2>
- <div class="rv statgrid"><div class="stat"><div class="n">6x</div><div class="l">AI infra cost since 2024</div></div>
- <div class="stat"><div class="n">flat</div><div class="l">measured productivity</div></div>
- <div class="stat"><div class="n">$500-2,000</div><div class="l">per engineer per month</div></div></div>`,
- foot:F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/')},
-{act:'Act 3 · The broken contracts',h:`<h2 class="rv">Five contracts, one repair</h2><div class="rv" style="overflow-x:auto"><table>
- <tr><th>component</th><th>the assumption that broke</th></tr>
- <tr><td>Traces</td><td class="why">a span is bounded, structured text</td></tr>
- <tr><td>SLIs</td><td class="why">success is a decidable predicate</td></tr>
- <tr><td>Memory</td><td class="why">stored state is fact</td></tr>
- <tr><td>Identity</td><td class="why">the caller is the principal</td></tr>
- <tr><td>Cost</td><td class="why">a human decided to spend</td></tr></table></div>
- <p class="rv quote" style="margin-top:3.5vh">Carry <em>provenance and meaning</em> alongside the value. That's the whole repair, five times.</p>`},
-{div:'4',name:'A Decade of MLOps Already Told Us'},
-{act:'Act 4 · MLOps callback',h:`<h2 class="rv">Outage, or improvement?</h2><div class="rv chart">${STEP}</div>
- <p class="rv lead" style="margin-top:2.5vh">A feature pipeline silently broken for months. Someone fixes it. Metrics jump by millions. <b style="color:var(--acc2)">Do we file that as an incident, or as an improvement?</b></p>`},
-{act:'Act 4 · MLOps callback',h:`<h2 class="rv">The bottom of the funnel</h2><div class="rv chart">${FUNNEL}</div>
- <p class="rv src" style="margin-top:2vh">"that's why we're not seeing increases of productivity gains" - SREcon25 EMEA</p>`,
- foot:F('https://www.usenix.org/conference/srecon25emea/presentation/saucedo')},
-{div:'5',name:'The Way Forward'},
-{act:'Act 5 · The way forward',h:`<h2 class="rv">SRE solved this shape before</h2><div class="rows">
- <div class="rv r"><span>Desired state → controller → <b>reconcile loop</b></span></div>
- <div class="rv r"><b>kagent</b><span>agents as Kubernetes CRDs, with a reconciler - CNCF Sandbox</span></div></div>`,
- foot:F('https://kagent.dev','https://arxiv.org/abs/2604.11623')},
-{act:'Act 5 · The way forward',h:`<div class="rv chart">${LOOP}</div>
- <p class="rv quote" style="margin-top:2.5vh">Observability is the <em>sensing half</em> of the reconcile loop. You can't reconcile what you can't sense.</p>`},
-{act:'Act 5 · The way forward',h:`<h2 class="rv">The ladder, and its mirror</h2><div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
- <div class="rv r"><b>L0-L4</b><span>Google SRE's AI Autonomy Levels - manual → assisted → partial → high → full</span></div>
- <div class="rv r"><span>Every rung says what the <b>agent</b> may do</span></div>
- <div class="rv r"><span>None says what you must be able to <b>see</b> before you climb</span></div></div>`,
- foot:F('https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/')},
-{act:'Act 5 · The way forward',h:`<h2 class="rv">Who gets paged?</h2><div class="rows">
- <div class="rv r"><span>No vendor publishes an escalation policy for agent failures</span></div>
- <div class="rv r"><span>Meta's agent adapts within guardrails <b>"rather than surfacing routine interruptions to engineers"</b></span></div>
- <div class="rv r"><span>Incident schemas have <b>no agent-attribution field</b></span></div></div>`,
- foot:F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')},
-{act:'Act 5 · The way forward',h:`<h2 class="rv">The next two days</h2>
- <div class="rv statgrid" style="margin-bottom:4vh"><div class="stat"><div class="n">85%</div><div class="l">of enterprises on AI SRE tools by 2029</div></div>
- <div class="stat"><div class="n">40%+</div><div class="l">of agentic AI projects cancelled by end of 2027</div></div></div><div class="rows">
- <div class="rv r"><b>Alex</b><span>can the loop close? · Fri 09:15</span></div>
- <div class="rv r"><b>Sylvain</b><span>do 10x more code mean 20x more incidents? · Fri 10:45</span></div>
- <div class="rv r"><b>Charity</b><span>was handcrafted code ever the point? · Thu 13:15</span></div>
- <div class="rv r"><b>Niall</b><span>what does it do to uptime? · Fri 15:30, closing</span></div></div>`,
- foot:F('https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027','https://signalsconf.io/')},
-{act:'Act 5 · The way forward',h:`<div class="rv chart" style="border:none;background:none">${LOOP}</div>
- <p class="rv quote" style="margin-top:1vh">We spent the last ten years teaching machines to act. The next ten are about making sure we can <em>see</em> what they're doing.</p>`},
+ ${rv(.55,'<p class="lead" style="margin-top:3.5vh">You don\'t fix these with another dashboard - the contract underneath broke, and it broke in five places.</p>')}`},
+{vh:190,div:'3',name:'The Broken Contracts'},
+{vh:340,fx:'cards',act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Five assumptions, all broken</h2>')}
+ <div class="persp" style="display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(16px,1.55vw,23px)">
+ ${[['Traces','a span is bounded, structured text'],['SLIs','success is a decidable predicate'],['Memory','stored state is fact'],['Identity','the caller is the principal'],['Cost','a human decided to spend']]
+  .map((c,i)=>`<div class="card3 r" style="--d:${.12+i*.14};display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--accDim);padding-left:1.1em"><b style="font-family:var(--mono);color:var(--acc2)">${c[0]}</b><span style="color:var(--mut)">assumed ${c[1]}</span></div>`).join('')}</div>`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 1 · traces</p><h2>A span assumed bounded, structured text</h2>')}<div class="rows">
+ ${row(.15,'2017','the "three pillars" Venn diagram')}${row(.3,'2018','its own author argues the opposite')}
+ ${row(.45,'2019','OTel unifies collection, declines to unify storage')}
+ ${row(.6,'2023-26','wide events - "settled as architecture, unsettled as economics"')}</div>
+ ${F('https://peter.bourgon.org/blog/2017/02/21/metrics-tracing-and-logging.html','https://charity.wtf/2025/10/30/the-pillar-is-a-lie/')}`},
+{vh:220,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>What broke the span</h2>')}<div class="rows">
+ ${row(.18,'~1.8 MB','a single screenshot, as base64, inside one span')}
+ ${row(.42,'','The span can tell you the tool call returned 200. It can\'t tell you whether the answer drifted.')}</div>`},
+{vh:340,fx:'codemode',act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Code mode</h2>')}<div class="rv chart" style="--d:.05">${CODEMODE}</div>
+ ${F('https://blog.cloudflare.com/code-mode/','https://www.anthropic.com/engineering/code-execution-with-mcp')}`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>No standard telemetry convention for any of this</h2>')}<div class="rows">
+ ${row(.15,'','OTel GenAI conventions: <b>nothing Stable</b>')}${row(.3,'','No convention for <b>multimodal payloads</b>')}
+ ${row(.45,'','No convention for <b>handoffs</b> or <b>memory ops</b>')}${row(.6,'','Sandbox telemetry: <b>one open issue</b>, #311')}</div>
+ ${F('https://github.com/open-telemetry/semantic-conventions-genai','https://github.com/open-telemetry/semantic-conventions-genai/issues/311')}`},
+{vh:240,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 2 · evals × telemetry</p><h2>100% available, 100% within latency, 100% wrong</h2>')}<div class="rows">
+ ${row(.2,'','One evaluator - run offline <b>and</b> on sampled production traces')}
+ ${row(.38,'','Eval scores becoming telemetry: <b>gen_ai.evaluation.result</b>')}
+ ${row(.56,'','Guardrails becoming monitors')}</div>
+ ${F('https://arize.com/resources/llm-evaluation/','https://www.braintrust.dev/articles/what-is-llm-monitoring')}`},
+{vh:220,act:'Act 3 · The broken contracts',h:`${rv(.08,'<p class="quote" style="font-size:clamp(24px,3vw,44px)">We went looking for a rigorous SLO over a <em>quality distribution</em>. As of September 2026 we couldn\'t find one.</p>')}
+ ${rv(.45,'<p class="lead" style="margin-top:3vh">If you have one, I want to see it.</p>')}
+ ${rv(.62,'<p class="src" style="margin-top:2vh">What is an error budget when the error is a distribution?</p>')}`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 3 · memory</p><h2>Stored state assumed to be fact</h2>')}<div class="rows">
+ ${row(.15,'Tuesday','the agent hallucinates - the memory layer stores it')}
+ ${row(.32,'Friday','three downstream workflows treat it as ground truth')}
+ ${row(.49,'11 days','to recover')}${row(.64,'0','attackers involved')}</div>
+ ${F('https://ethical.institute/blog/whose-memory-is-it-part-3/')}`},
+{vh:220,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Prompt injection is session-scoped.<br>Memory poisoning is not.</h2>')}<div class="rows" style="margin-top:2vh">
+ ${row(.3,'','<b>Fail soft on state, fail closed on trust</b>')}
+ ${row(.5,'','Every memory operation is a first-class trace event, with provenance')}</div>
+ ${F('https://arxiv.org/abs/2605.22842')}`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 4 · identity</p><h2>The caller assumed to be the principal</h2>')}
+ <div class="statgrid" style="margin:1vh 0 4vh">${['Who are you?','Whose agent are you?','What can you do?'].map((q,i)=>`<div class="rv stat" style="--d:${.18+i*.16}"><div class="n" style="font-size:clamp(24px,2.6vw,40px)">${q}</div></div>`).join('')}</div>
+ ${rv(.7,'<p class="lead"><em style="color:var(--acc2);font-style:normal">The declaration is the authorization.</em></p>')}
+ ${F('https://axsaucedo.github.io/kaos/v0.7.5/examples/authorization.html')}`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Delegation chains, and the thing nobody monitors</h2>')}<div class="rows">
+ ${row(.15,'','Each hop: <b>actor · subject · audience · scope</b> - a new token minted, user identity preserved')}
+ ${row(.35,'','The security primitive and the trace are <b>the same artifact</b>')}
+ ${row(.55,'EU AI Act Art. 12','automatic logging, lifetime-scoped - in full application since 2 Aug 2026')}</div>
+ ${F('https://artificialintelligenceact.eu/article/12/','https://developer.pingidentity.com/blog/securing-agentic-workflows-with-token-exchange-and-workload-identity/')}`},
+{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 5 · cost</p><h2>Billing assumed a human decided to spend</h2>')}
+ <div class="statgrid">${num(.18,6,'x','AI infra cost since 2024')}
+ <div class="rv stat" style="--d:.34"><div class="n">flat</div><div class="l">measured productivity</div></div>
+ <div class="rv stat" style="--d:.5"><div class="n">$500-2,000</div><div class="l">per engineer per month</div></div></div>
+ ${F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/')}`},
+{vh:240,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Five contracts, one repair</h2>')}
+ ${rv(.25,'<p class="quote" style="margin-top:2vh">Carry <em>provenance and meaning</em> alongside the value. That\'s the whole repair, five times.</p>')}`},
+{vh:190,div:'4',name:'A Decade of MLOps Already Told Us'},
+{vh:300,fx:'step',act:'Act 4 · MLOps callback',h:`${rv(0,'<h2>Outage, or improvement?</h2>')}<div class="rv chart" style="--d:.06">${STEP}</div>
+ ${rv(.5,'<p class="lead" style="margin-top:2.5vh">A feature pipeline silently broken for months. Someone fixes it. Metrics jump by millions. <b style="color:var(--acc2)">Do we file that as an incident, or as an improvement?</b></p>')}`},
+{vh:280,act:'Act 4 · MLOps callback',h:`${rv(0,'<h2>The bottom of the funnel</h2>')}<div class="chart">${FUNNEL}</div>
+ ${rv(.7,'<p class="src" style="margin-top:2vh">"that\'s why we\'re not seeing increases of productivity gains" - SREcon25 EMEA</p>')}
+ ${F('https://www.usenix.org/conference/srecon25emea/presentation/saucedo')}`},
+{vh:190,div:'5',name:'The Way Forward'},
+{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>SRE solved this shape before</h2>')}<div class="rows">
+ ${row(.18,'','Desired state → controller → <b>reconcile loop</b>')}
+ ${row(.4,'kagent','agents as Kubernetes CRDs, with a reconciler - CNCF Sandbox')}</div>
+ ${F('https://kagent.dev','https://arxiv.org/abs/2604.11623')}`},
+{vh:380,fx:'loop',act:'Act 5 · The way forward',h:`<div class="chart" style="border:none;background:none">${loopSVG('lp1')}</div>
+ ${rv(.85,'<p class="quote" style="margin-top:2vh">Observability is the <em>sensing half</em> of the reconcile loop. You can\'t reconcile what you can\'t sense.</p>')}`},
+{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>The ladder, and its mirror</h2>')}<div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
+ ${row(.15,'L0-L4','Google SRE\'s AI Autonomy Levels - manual → assisted → partial → high → full')}
+ ${row(.35,'','Every rung says what the <b>agent</b> may do')}
+ ${row(.55,'','None says what you must be able to <b>see</b> before you climb')}</div>
+ ${F('https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/')}`},
+{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>Who gets paged?</h2>')}<div class="rows">
+ ${row(.15,'','No vendor publishes an escalation policy for agent failures')}
+ ${row(.35,'','Meta\'s agent adapts within guardrails <b>"rather than surfacing routine interruptions to engineers"</b>')}
+ ${row(.55,'','Incident schemas have <b>no agent-attribution field</b>')}</div>
+ ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')}`},
+{vh:280,act:'Act 5 · The way forward',h:`${rv(0,'<h2>The next two days</h2>')}
+ <div class="statgrid" style="margin-bottom:4vh">${num(.12,85,'pct','of enterprises on AI SRE tools by 2029')}${num(.24,40,'pctplus','of agentic AI projects cancelled by end of 2027')}</div><div class="rows">
+ ${row(.4,'Alex','can the loop close? · Fri 09:15')}${row(.52,'Sylvain','do 10x more code mean 20x more incidents? · Fri 10:45')}
+ ${row(.64,'Charity','was handcrafted code ever the point? · Thu 13:15')}${row(.76,'Niall','what does it do to uptime? · Fri 15:30, closing')}</div>
+ ${F('https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027','https://signalsconf.io/')}`},
+{vh:340,fx:'loop',act:'Act 5 · The way forward',h:`<div class="chart" style="border:none;background:none">${loopSVG('lp2')}</div>
+ ${rv(.85,'<p class="quote" style="margin-top:1vh">We spent the last ten years teaching machines to act. The next ten are about making sure we can <em>see</em> what they\'re doing.</p>')}`},
 ];
 
-/* ---------- build DOM ---------- */
-const stage=document.getElementById('stage');const acts={'1':'Three Situations','2':'The New Failure Modes','3':'The Broken Contracts','4':'A Decade of MLOps Already Told Us','5':'The Way Forward'};
-let curAct='';
-S.forEach((s,i)=>{
-  const el=document.createElement('section');el.className='slide';
-  if(s.div){el.classList.add('divider');if(s.fail)el.classList.add('failact');curAct=s.div+' · '+s.name;
-    el.innerHTML=`<div class="rv actno">Act ${s.div} / 5</div><h1 class="rv">${s.name}</h1>`;el.dataset.act=curAct;}
-  else{if(s.fail)el.classList.add('failact');
-    el.innerHTML=(s.act?`<p class="rv eyebrow">${s.act}</p>`:'')+s.h+(s.foot?`<div class="foot">${s.foot}</div>`:'');
-    el.dataset.act=s.act||curAct||'';}
-  stage.appendChild(el);
+/* ================= build ================= */
+const doc=document.getElementById('doc');let curAct='';
+SC.forEach((s,i)=>{
+  const sc=document.createElement('section');sc.className='scene'+(s.div?' divider':'')+(s.fail?' failact':'');
+  sc.style.height=s.vh+'vh';sc.dataset.i=i;if(s.fx)sc.dataset.fx=s.fx;
+  if(s.div){curAct=s.div+' · '+s.name;sc.dataset.act=curAct;
+    sc.innerHTML=`<div class="stage"><div class="fly"><div class="actno">Act ${s.div} / 5</div><h1>${s.name}</h1></div></div>`;}
+  else{sc.dataset.act=s.act||curAct;
+    sc.innerHTML=`<div class="stage">${s.act?`<p class="rv eyebrow" style="--d:0">${s.act}</p>`:''}${s.h}</div>`;}
+  doc.appendChild(sc);
 });
-const slides=[...stage.children];let cur=0,lock=false;
+const scenes=[...doc.children];
+/* ================= engine ================= */
 const bar=document.getElementById('bar'),mAct=document.getElementById('mAct'),mIdx=document.getElementById('mIdx');
-function show(n,dir){
-  if(n<0||n>=slides.length||n===cur&&dir!==0)return;
-  const old=slides[cur];slides.forEach(s=>s.classList.remove('exit-up','exit-down'));
-  if(dir>0)old.classList.add('exit-up');else if(dir<0)old.classList.add('exit-down');
-  old.classList.remove('active');cur=n;slides[cur].classList.add('active');
-  bar.style.width=((cur+1)/slides.length*100)+'%';
-  mIdx.textContent=(cur+1)+' / '+slides.length;
-  mAct.textContent=slides[cur].dataset.act||'The New Failure Modes';
-  field.style.setProperty('--i',cur);
-  shapes.forEach((sh,k)=>{const d=(k%2?1:-1);
-    sh.style.transform=`translate3d(${d*cur*22}px, ${-cur*30*(k+1)/shapes.length}px, ${(k%3)*40-cur*6}px) rotateX(${cur*d*7}deg) rotateZ(${cur*d*9+k*40}deg)`;});
-  lock=true;setTimeout(()=>lock=false,650);
-}
-function step(d){if(!lock)show(cur+d,d);}
-document.getElementById('next').addEventListener('click',()=>step(1));
-document.getElementById('edgeR').addEventListener('click',()=>step(1));
-document.getElementById('edgeL').addEventListener('click',()=>step(-1));
-addEventListener('keydown',e=>{
-  if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();step(1);}
-  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(-1);}
-  if(e.key==='Home')show(0,-1);if(e.key==='End')show(slides.length-1,1);});
-let wl=false;addEventListener('wheel',e=>{e.preventDefault();if(wl)return;if(Math.abs(e.deltaY)<18)return;
-  wl=true;step(e.deltaY>0?1:-1);setTimeout(()=>wl=false,900);},{passive:false});
-let ty=null;addEventListener('touchstart',e=>ty=e.touches[0].clientY);
-addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>40)step(d>0?1:-1);ty=null;});
-/* ambient shapes */
+const vh=()=>innerHeight;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+/* per-fx handlers */
+const igLen={},fmt={comma:n=>Math.round(n).toLocaleString('en-US'),plain:n=>Math.round(n),x:n=>Math.round(n)+'x',pct:n=>Math.round(n)+'%',pctplus:n=>Math.round(n)+'%+',from119:n=>'119 → '+Math.round(n)};
+function fxIG(sc,p){const l=sc.querySelector('#igLine');if(!l)return;
+  if(!igLen.ig){igLen.ig=l.getTotalLength();l.style.strokeDasharray=igLen.ig;}
+  const d=ease(clamp((p-.08)/.55,0,1));l.style.strokeDashoffset=igLen.ig*(1-d);
+  sc.querySelector('#igArea').setAttribute('opacity',clamp((p-.45)/.2,0,1)*1);
+  sc.querySelector('#igChip').setAttribute('opacity',clamp((p-.62)/.1,0,1));}
+function fxMorph(sc,p){const l=sc.querySelector('#moLine');if(!l)return;
+  const t=ease(clamp((p-.06)/.5,0,1));const W=980,H=340,pad=46;
+  const from=pts(IG12,W,H,pad),to=pts(INC,W,H,pad);
+  const P=from.map((q,i)=>[q[0],lerp(q[1],to[i][1],t)]);
+  l.setAttribute('d',pathOf(P));
+  const r=Math.round(lerp(63,244,t)),g=Math.round(lerp(185,112,t)),b=Math.round(lerp(80,103,t));
+  l.setAttribute('stroke',`rgb(${r},${g},${b})`);
+  sc.querySelector('#moChip').setAttribute('opacity',clamp((p-.5)/.1,0,1));}
+function fxCode(sc,p){const t=ease(clamp((p-.15)/.5,0,1));
+  sc.querySelectorAll('.cmspan').forEach(g=>{const i=+g.dataset.i;
+    const dx=(740-(60+80))*t,dy=(155-(37+i*32))*t;
+    g.setAttribute('transform',`translate(${dx},${dy}) scale(${1-t*.7})`);g.setAttribute('opacity',1-t*.92);});
+  sc.querySelector('#cmTarget').setAttribute('opacity',clamp((t-.55)/.3,0,1));
+  sc.querySelector('#cmAfter').setAttribute('opacity',clamp((t-.7)/.3,0,1));}
+function fxLoop(sc,p){sc.querySelectorAll('.lp').forEach(g=>{const d=+g.dataset.d;
+    g.setAttribute('opacity',clamp((p-d)/.12,0,1));});
+  const arc=sc.querySelector('.lpArc');if(arc){if(!arc._l){arc._l=arc.getTotalLength();arc.style.strokeDasharray=arc._l;}
+    arc.style.strokeDashoffset=arc._l*(1-ease(clamp((p-.42)/.22,0,1)));}}
+function fxStep(sc,p){const l=sc.querySelector('#stepLine');if(!l)return;
+  if(!l._l){l._l=l.getTotalLength();l.style.strokeDasharray=l._l;}
+  l.style.strokeDashoffset=l._l*(1-ease(clamp((p-.1)/.45,0,1)));}
+function fxCold(sc,p){sc.querySelectorAll('.drawme').forEach((l,k)=>{if(!l._l){l._l=l.getTotalLength();l.style.strokeDasharray=l._l;}
+  l.style.strokeDashoffset=l._l*(1-ease(clamp((p-.05-k*.12)/.4,0,1)));});}
+const FX={ig:fxIG,morph:fxMorph,codemode:fxCode,loop:fxLoop,step:fxStep,cold:fxCold};
+/* counters */
+function counters(sc,p){sc.querySelectorAll('.cnt').forEach(el=>{
+  const d=+el.parentElement.style.getPropertyValue('--d')||.2;
+  const t=ease(clamp((p-d)/.3,0,1));el.textContent=fmt[el.dataset.fmt](+el.dataset.n*t);});}
+/* velocity + cursor for field */
+let lastY=scrollY,vel=0,mx=.5,my=.5;
+addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;},{passive:true});
 const field=document.getElementById('field');const shapes=[];
 const geo=[
  '<svg width="260" height="260"><polygon points="130,10 250,220 10,220" fill="none" stroke="#3fb950" stroke-width="1.2"/><polygon points="130,60 210,200 50,200" fill="none" stroke="#1f5b30" stroke-width="1"/></svg>',
@@ -408,7 +395,44 @@ const geo=[
 [['4%','12%'],['72%','8%'],['80%','62%'],['6%','66%'],['42%','78%'],['58%','-6%']].forEach((p,k)=>{
   const d=document.createElement('div');d.className='shape';d.style.left=p[0];d.style.top=p[1];
   d.innerHTML=geo[k%geo.length];field.appendChild(d);shapes.push(d);});
-/* init */
-slides[0].classList.add('active');bar.style.width=(1/slides.length*100)+'%';
-mIdx.textContent='1 / '+slides.length;mAct.textContent='The New Failure Modes';
+/* main loop */
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let curScene=0,inDivider=0;
+function frame(){
+  const y=scrollY;vel=vel*.85+(y-lastY)*.15;lastY=y;
+  const H=vh(),docH=document.body.scrollHeight-H;
+  bar.style.width=(clamp(y/docH,0,1)*100)+'%';
+  let active=0;
+  scenes.forEach((sc,i)=>{const r=sc.getBoundingClientRect();
+    const run=sc.offsetHeight-H;const p=run>0?clamp(-r.top/run,0,1):clamp((H-r.top)/H,0,1);
+    if(r.top<H*.5&&r.bottom>H*.5)active=i;
+    if(r.bottom<-H||r.top>2*H)return;
+    sc.style.setProperty('--p',p.toFixed(4));
+    if(!reduced){const fx=FX[sc.dataset.fx];if(fx)fx(sc,p);counters(sc,p);}
+    else{counters(sc,1);}
+  });
+  if(active!==curScene){curScene=active;
+    mAct.textContent=scenes[active].dataset.act||'The New Failure Modes';
+    mIdx.textContent=(active+1)+' / '+scenes.length;}
+  inDivider=scenes[curScene].classList.contains('divider')?1:0;
+  if(!reduced)shapes.forEach((sh,k)=>{const d=(k%2?1:-1),sp=(k+2)/shapes.length;
+    const rush=inDivider?vel*2.2:vel*.6;
+    sh.style.transform=`translate3d(${d*y*.02*sp+(mx-.5)*30*sp}px, ${-y*.05*sp+(my-.5)*24*sp}px, ${inDivider?rush*4:0}px) rotateZ(${y*.01*d*sp*8+k*40}deg) rotateX(${rush*.25}deg)`;
+    sh.style.filter=`drop-shadow(0 0 ${clamp(Math.abs(vel)*.12,0,14)}px rgba(63,185,80,.45))`;});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+mIdx.textContent='1 / '+scenes.length;
+/* next-scene button + keys */
+function sceneTops(){return scenes.map(s=>s.offsetTop);}
+function toNext(dir){const tops=sceneTops(),y=scrollY+2;
+  if(dir>0){const t=tops.find(t=>t>y+vh()*.1);if(t!=null)scrollTo({top:t,behavior:'smooth'});
+    else scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+  else{const prev=[...tops].reverse().find(t=>t<y-vh()*.1);scrollTo({top:prev||0,behavior:'smooth'});}}
+document.getElementById('next').addEventListener('click',()=>toNext(1));
+addEventListener('keydown',e=>{
+  if(['PageDown'].includes(e.key)||(e.key==='ArrowDown'&&e.shiftKey)){e.preventDefault();toNext(1);}
+  if(['PageUp'].includes(e.key)||(e.key==='ArrowUp'&&e.shiftKey)){e.preventDefault();toNext(-1);}
+  if(e.key==='Home')scrollTo({top:0,behavior:'smooth'});
+  if(e.key==='End')scrollTo({top:document.body.scrollHeight,behavior:'smooth'});});
 </script>
