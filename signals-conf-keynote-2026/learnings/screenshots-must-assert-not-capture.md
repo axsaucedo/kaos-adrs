@@ -16,3 +16,10 @@ Rules for every future verification pass:
 - `drawImage`/`readPixels` of a WebGL canvas in a hidden tab returns stale compositor frames; only readPixels in the same JS task as an explicit render is trustworthy, and after touching raw GL state call `renderer.resetState()` or all subsequent probes lie.
 - Toggling `pass.enabled` on a postprocessing composer at runtime does not reassign renderToScreen; bisect by rebuilding the chain, not by flipping flags.
 - When a measurement contradicts the eye, distrust the measurement path before inventing an environmental explanation.
+
+
+## Addendum (phase 4): the silent no-op patch
+
+A python `str.replace` patch whose anchor string no longer matches does nothing and says nothing; the bar-chart variant shipped visually broken (uniform unit cubes) because the update-loop half of the patch anchored on text a previous edit had already rewritten. The verifier caught it ("frame looks empty"), but only because it runs per batch. Rule: every scripted patch asserts its anchor exists (`assert old in s`) before replacing - the same discipline Edit-tool uniqueness gives for free.
+
+Also two verifier calibrations from the ledger batch: presence checks must sample a band of rows, not one row (cube grids have gaps a single scanline falls into), and per-batch runs while Vite's watcher is settling can lose `window.__xp` to an HMR reload mid-suite - re-run once before believing a crash.
