@@ -39,6 +39,14 @@ function buildStudioScene({ keyTint = 0xffffff, keyIntensity = 20, ambient = 0x1
 
 const cache = new Map();
 
+// PMREM bakes are GPU-only render-target textures: after a context loss there
+// is no CPU-side image for three to re-upload, so they come back black. The
+// restore path clears this cache and lets the next family() call re-bake.
+export function clearEnvironmentCache() {
+  for (const tex of cache.values()) tex.dispose();
+  cache.clear();
+}
+
 // Bake (or return the cached) environment for an act. Call sparingly:
 // once per act, not per scene and never per frame.
 export function studioEnvironment(renderer, act = 'default', options) {

@@ -3,6 +3,7 @@
 // dispose and never touch the renderer or the scroll position directly.
 
 import * as THREE from 'three';
+import { clearEnvironmentCache } from './environment.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -46,8 +47,18 @@ export class Experience {
       console.warn('[xp] webgl context lost - awaiting restore');
     });
     this.canvas.addEventListener('webglcontextrestored', () => {
-      console.warn('[xp] webgl context restored - resuming');
-      this.post?.setSize?.(innerWidth, innerHeight);
+      // three re-uploads geometries and image-backed textures itself, but
+      // PMREM bakes and render-target contents are GPU-only: without a
+      // re-bake every MeshStandardMaterial comes back a black silhouette.
+      // Scenes are deterministic builds, so the honest restore is a rebuild.
+      console.warn('[xp] webgl context restored - rebuilding scenes');
+      clearEnvironmentCache();
+      for (const s of this.scenes) {
+        try { s.mod.dispose(); } catch { /* dead-context disposal noise */ }
+        s.root.clear();
+        s.mod.build(s.ctx);
+      }
+      this.post.composer.setSize(innerWidth, innerHeight);
       this.tick(performance.now() / 1000, 16.7);
     });
 
