@@ -1,0 +1,73 @@
+# TODO - site v4 autonomous build queue
+
+The work queue for the autonomous loop. Tasks are picked from the top of the first unfinished section. New tasks get appended as they are discovered. Every completed task gets a line in `learnings/` if it taught us anything, and a commit either way.
+
+Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the reason inline.
+
+## Phase 1 - engine spine
+
+- [ ] Scaffold the Vite project under `site-v4/` with three, gsap, lenis, postprocessing
+- [ ] `Experience` singleton: one renderer, one canvas, one `gsap.ticker`, resize and DPR handling
+- [ ] Scene module contract: each scene is a module taking a 0-1 progress scalar, with `build`, `update`, `dispose`
+- [ ] Scroll driver: one ScrollTrigger per scene, `scrub: 0.6`, never `scrub: true`
+- [ ] Multi-rate layer system: every animated thing declares scroll window, easing curve, lag constant, travel amplitude
+- [ ] Spring registry on second-order dynamics, so one input drives several followers at different tunings
+- [ ] Velocity-dependent scroll friction, so a hard flick coasts further than a gentle nudge
+- [ ] Studio environment: fork `RoomEnvironment`, rewrite the emissive box layout, re-bake PMREM per act
+- [ ] Post stack: EffectComposer with a per-scene grade profile that cross-blends between scenes
+- [ ] `renderer.compile()` ahead of the playhead so scene entry does not hitch
+- [ ] Lenis with `respectReducedMotion: false` for the presentation build
+- [ ] Frame-time HUD, toggleable, so we can see cost while building
+
+## Phase 1 verification
+
+- [ ] Dev server plus browser driving loop that scrolls and screenshots at fixed depths
+- [ ] Decide Playwright versus the Chrome extension for the sweep, and set the chosen one up
+- [ ] Sustained frame-time measurement across a full scroll, not just a static frame
+- [ ] Console error capture wired into the verification loop
+
+## Phase 2 - visual families
+
+- [ ] Define the four or five families and write them up in `learnings/`
+- [ ] Material set per family, built on the forked studio environment
+- [ ] Assign all 44 outline scenes to families
+- [ ] A family default treatment good enough that an unfinished scene still looks composed
+
+## Phase 3 - marquee scenes
+
+- [ ] Throughput lattice that grows on the real Innovation Graph series, then fails
+- [ ] The incident mirror: the same curve inverted into the outage series
+- [ ] Code-mode span collapse: nine spans becoming one opaque execute_code
+- [ ] Delegation chain with actor tokens stamped per hop
+- [ ] The reconcile loop assembling, observability drawn as its sensing half
+- [ ] One exploded assembly from Poly Haven `modular_fort_01` as the citadel
+
+## Spikes
+
+- [ ] Spike: exploded view, ~60 lines, with the `Object3D.attach()` parent-space trap handled
+- [ ] Spike: forked three.js and a bespoke engine, to test the claim that it is too much - the owner wants this verified rather than assumed
+- [ ] Spike: Gaussian splatting, to see how close we can get to the Oryzo hero feel
+- [ ] Spike: reproduce the Oryzo spring registry and velocity friction in isolation
+- [ ] Spike: reproduce the Sleep Well trick of UV-mapping flat art onto low-poly geometry
+- [ ] Spike: per-scene colour grading that cross-blends, in isolation
+
+## Assets
+
+- [ ] Pull `modular_fort_01` from Poly Haven and verify its 22 meshes survive import
+- [ ] Confirm no `gltf-transform optimize` anywhere in the pipeline, since join silently merges assemblies
+- [ ] Generate matcaps procedurally rather than downloading, to sidestep the licence problem
+- [ ] `monochrome_studio_02` HDRI as the fallback if the forked RoomEnvironment is not enough
+- [ ] Brushed and anodised metal from ambientCG, since Poly Haven has none
+
+## Presentation hardening
+
+- [ ] Sustained frame time validated on the actual presenting laptop
+- [ ] Reduce Motion checked on that machine
+- [ ] Fully offline, no network dependency during the talk
+- [ ] Static fallback export in case WebGL fails on stage
+
+## Content track - outranks the build
+
+- [ ] 11 verification items from the outline checklist
+- [ ] 4 claims with no source in the corpus
+- [ ] Speaker-supplied: stale-feature story for 4.1, SREcon deck for the funnel, authz war story comfort level, refreshed Zalando figures
