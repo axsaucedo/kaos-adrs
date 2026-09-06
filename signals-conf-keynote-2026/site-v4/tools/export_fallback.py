@@ -3,7 +3,7 @@
 
 Usage:
   python3 tools/export_fallback.py [--url http://localhost:5299] \
-      [--width 1920] [--height 1080] [--frames 0.2,0.5,0.85]
+      [--width 1920] [--height 1080] [--frames 0.5,0.85]
 
 Scrolls the REAL page (not forced scene ticks) to fixed depths inside
 every <section>, waits for the scrub to settle, and screenshots the
@@ -13,14 +13,22 @@ audience would have seen at that depth. Writes:
   fallback/NN-<scene>-<frame>.png   one per section per depth
   fallback/index.html               self-contained slideshow, works from
                                     file:// with zero network and zero JS
-                                    dependencies; arrows / space / click
-                                    advance, backspace goes back, F for
-                                    fullscreen
+                                    dependencies; right/space/click
+                                    advance, left goes back, UP/DOWN jump
+                                    a whole scene, F for fullscreen
 
-THE TEN-SECOND DRILL (practice it once before Thursday):
-  If the canvas goes black mid-talk: Cmd+O in the browser, pick
-  site-v4/fallback/index.html, press F, arrow to the current scene.
-  Or from a terminal: open site-v4/fallback/index.html
+Depths default to 0.5 and 0.85 - a rehearsal walk of the exported deck
+found every 0.2-depth frame lands mid-build (scene barely entered,
+near-empty) and wastes a keypress under stress. Two settled frames per
+scene tell the story; pass --frames to override.
+
+THE TEN-SECOND DRILL (rehearse once before Thursday):
+  BEFORE the talk: open fallback/index.html in a second tab of the same
+  browser, press F once to test, leave it on frame 1.
+  If the canvas dies mid-talk: Cmd+Tab is wrong (same browser) - it is
+  Cmd+` or Ctrl+Tab to the fallback tab, F, DOWN-arrow to the current
+  scene by its caption. That is the whole drill.
+  Backup if the tab is gone: Cmd+O, site-v4/fallback/index.html.
 
 Run this after every content change; stale fallback frames are worse
 than none, because nobody checks them until the moment they are needed.
@@ -36,7 +44,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--url', default='http://localhost:5299/')
 ap.add_argument('--width', type=int, default=1920)
 ap.add_argument('--height', type=int, default=1080)
-ap.add_argument('--frames', default='0.2,0.5,0.85')
+ap.add_argument('--frames', default='0.5,0.85')
 args = ap.parse_args()
 FRACS = [float(f) for f in args.frames.split(',')]
 
@@ -76,7 +84,8 @@ with sync_playwright() as p:
             slug = re.sub(r'[^a-z0-9-]', '-', sec['id'].lower())
             name = f"{n:02d}-{slug}-{int(f*100):02d}.png"
             pg.screenshot(path=os.path.join(OUT, name))
-            shots.append({'file': name, 'scene': sec['id'], 'frac': f})
+            shots.append({'file': name, 'scene': sec['id'], 'frac': f,
+                          'first': f == fracs[0]})
             n += 1
     b.close()
 
@@ -102,14 +111,27 @@ html = """<!doctype html>
     document.getElementById('n').textContent =
       (i + 1) + ' / ' + imgs.length + '  ' + imgs[i].alt;
   }
+  var starts = STARTS;  // first-frame index of every scene
+  function jumpScene(dir) {
+    if (dir > 0) {
+      for (var k = 0; k < starts.length; k++)
+        if (starts[k] > i) return show(starts[k]);
+      return show(imgs.length - 1);
+    }
+    for (var k = starts.length - 1; k >= 0; k--)
+      if (starts[k] < i) return show(starts[k]);
+    return show(0);
+  }
   addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown' ||
-        e.key === 'PageDown') show(i + 1);
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') show(i + 1);
     else if (e.key === 'ArrowLeft' || e.key === 'Backspace' ||
-             e.key === 'ArrowUp' || e.key === 'PageUp') show(i - 1);
+             e.key === 'PageUp') show(i - 1);
+    else if (e.key === 'ArrowDown') jumpScene(1);
+    else if (e.key === 'ArrowUp') jumpScene(-1);
     else if (e.key === 'f' || e.key === 'F')
       document.documentElement.requestFullscreen();
     else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(imgs.length - 1);
     else return;
     e.preventDefault();
   });
@@ -117,6 +139,8 @@ html = """<!doctype html>
   show(0);
 </script></body></html>
 """
+starts = [k for k, s2 in enumerate(shots) if s2['first']]
+html = html.replace('STARTS', json.dumps(starts))
 with open(os.path.join(OUT, 'index.html'), 'w') as fh:
     fh.write(html)
 
