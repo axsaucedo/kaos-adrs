@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+SPIKE: chain actor stamp visibility at projector distance (scene 3.10).
+
+QUESTION: The dress rehearsal found the delegation chain's actor stamps
+near-invisible at viewing distance ("thin faint constellation, weakest
+visual in the deck"). What specific stamp treatment makes them read from
+the back of a room, without editing the scene from this track?
+
+NOTE ON THE 0.18: the rehearsal attributed 0.18 opacity to the stamps.
+In the scene, 0.18 is the PRINCIPAL's endpoint (0.9 - 0.72 fade), which
+is the scene's argument and must stay faint. The stamps are green tori,
+tube 0.02, opacity 0.55 - their problem at distance is geometric
+thinness as much as opacity. Both were tested; only the stamps need
+the change.
+
+METHOD: the scene's exact end-state geometry rebuilt standalone (five
+nodes, links at 0.55, token torus tube 0.035 full-bright as the in-deck
+visibility reference, principal at 0.18). Frames downsampled 8x
+(1280 -> 160) as the projector-distance proxy - a stamp nobody can see
+at 160px wide is a stamp the back row cannot see. Per-stamp visibility
+is the max |pixel - background| within a window around each stamp,
+anchored to the token's own contrast in the same frame. A sweep over
+opacity {0.55, 0.7, 0.85, 1.0} x tube {0.02, 0.035, 0.05} x halo
+{off, on} (halo = a second larger torus, additive, low alpha) finds the
+minimal change that clears the bar: every stamp >= 24/255 absolute and
+>= 0.45x the token's contrast.
+
+VERDICT (verified headless Chromium 2026-09-06, swept numerically,
+current and winner watched at full and proxy resolution):
+ANSWER - RECOMMENDATION TO THE ENGINE OWNER, scene chain.js stamps:
+  opacity 0.55 -> 1.0, tube 0.02 -> 0.035, no halo.
+The sweep's real story (green-dominance metric, token = 70/255 anchor):
+- OPACITY IS THE WHOLE LEVER AT DISTANCE. At the 8x downsample every
+  ring subtends about a pixel, antialiasing integrates it, and tube
+  width has ZERO effect on peak visibility (0.02/0.035/0.05 identical
+  at every opacity). Geometry cannot be bought back with thickness;
+  only opacity moves the number: 0.55 -> 39, 0.7 -> 49, 0.85 -> 60,
+  1.0 -> 70 (= the token's own level).
+- The rehearsal's "one notch up" instinct (0.55 -> ~0.7) would have
+  landed at 49/255, visibly better and still not legible; measured, it
+  is not enough.
+- tube 0.035 is recommended anyway, for the FULL-RES frame: it matches
+  the token's tube so the re-stamp visually rhymes with the token, and
+  the 0.02 ring reads wiry next to it up close.
+- halo (an added additive ring) reaches 76/255 but adds an object per
+  hop for +6 over the winner; not worth it.
+- the PRINCIPAL at 0.18 stays: 41/255 luma at proxy distance - faint
+  but clearly present, which is the scene's argument. Only the stamps
+  were broken.
+MEASUREMENT-PATH FAILURE, kept for the record: the first sweep reported
+203/255 for every configuration because |px - bg| in a window around
+the stamp measures the bright WHITE NODE the stamp encircles, not the
+stamp. The metric is now g - max(r, b), which the white nodes and blue
+links cannot raise. Distrust the measurement path first, again.
+WATCHED: current stamps at proxy scale are dim smears that merge into
+the nodes (confirms the rehearsal); recommended stamps read as four
+crisp green rings behind the token, while the full-res frame stays
+quiet. Zero errors.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: chain stamp visibility</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #131414; overflow: hidden; }
+  #hud { position: fixed; top: 8px; left: 8px; color: #9aa; font: 12px monospace; z-index: 10; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+
+const errors = [];
+window.addEventListener('error', (e) => errors.push(String(e.message)));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1280, 720);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#131414');
+const camera = new THREE.PerspectiveCamera(45, 1280 / 720, 0.1, 100);
+camera.position.z = 9.2; // scene end-state: 10.2 - drift 1.0
+
+// Scene 3.10 end-state, faithful to chain.js
+const HOPS = 5;
+const ys = [0.4, -0.3, 0.5, -0.5, 0.1];
+const nodes = [];
+for (let i = 0; i < HOPS; i++) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xf4f2ee, transparent: true,
+    opacity: i === 0 ? 0.18 : 0.9, // principal faded, the argument
+  });
+  const n = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), mat);
+  n.position.set(-4.4 + i * 2.2, ys[i], 0);
+  scene.add(n);
+  nodes.push(n);
+}
+const linkPos = [];
+for (let i = 0; i < HOPS - 1; i++) {
+  linkPos.push(nodes[i].position.x, nodes[i].position.y, 0,
+               nodes[i + 1].position.x, nodes[i + 1].position.y, 0);
+}
+const lg = new THREE.BufferGeometry();
+lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(linkPos), 3));
+scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({
+  color: 0x7aa2ff, transparent: true, opacity: 0.55 })));
+
+// The token, landed on the last hop: the in-deck visibility reference.
+const token = new THREE.Mesh(
+  new THREE.TorusGeometry(0.2, 0.035, 12, 32),
+  new THREE.MeshBasicMaterial({ color: 0x5ee6a0 }));
+token.position.copy(nodes[HOPS - 1].position);
+scene.add(token);
+
+// Stamps at hops 1..3 (the last hop holds the token itself), rebuilt per
+// sweep configuration.
+let stampGroup = null;
+function buildStamps({ opacity, tube, halo }) {
+  if (stampGroup) {
+    scene.remove(stampGroup);
+    stampGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
+  stampGroup = new THREE.Group();
+  for (let i = 1; i < HOPS - 1; i++) {
+    const s = new THREE.Mesh(
+      new THREE.TorusGeometry(0.24, tube, 10, 28),
+      new THREE.MeshBasicMaterial({ color: 0x5ee6a0, transparent: true, opacity }));
+    s.position.copy(nodes[i].position);
+    s.rotation.z = 0.6;
+    stampGroup.add(s);
+    if (halo) {
+      const h = new THREE.Mesh(
+        new THREE.TorusGeometry(0.3, tube * 2.2, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0x5ee6a0, transparent: true,
+          opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+      h.position.copy(nodes[i].position);
+      stampGroup.add(h);
+    }
+  }
+  scene.add(stampGroup);
+}
+
+// Projector-distance proxy: downsample 8x, measure max |px - bg| in a
+// window around a world position.
+const proxy = document.createElement('canvas');
+function measure(worldPositions) {
+  renderer.render(scene, camera);
+  proxy.width = 160; proxy.height = 90;
+  const ctx = proxy.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(renderer.domElement, 0, 0, 160, 90);
+  const d = ctx.getImageData(0, 0, 160, 90).data;
+  // GREEN dominance, not raw contrast: each stamp is a green ring drawn
+  // around a bright WHITE node at the same position, so |px - bg| in the
+  // window measures the node, not the stamp (the first run reported 203
+  // for every config - the measurement path was wrong, not the stamps).
+  // g - max(r, b) is zero on the white nodes and the blue links; only the
+  // green token/stamps can raise it.
+  return worldPositions.map((wp) => {
+    const v = wp.clone().project(camera);
+    const cx = Math.round((v.x * 0.5 + 0.5) * 160);
+    const cy = Math.round((-v.y * 0.5 + 0.5) * 90);
+    let maxGreen = 0;
+    for (let y = cy - 4; y <= cy + 4; y++) for (let x = cx - 4; x <= cx + 4; x++) {
+      if (x < 0 || y < 0 || x >= 160 || y >= 90) continue;
+      const i = (y * 160 + x) * 4;
+      maxGreen = Math.max(maxGreen, d[i + 1] - Math.max(d[i], d[i + 2]));
+    }
+    return maxGreen;
+  });
+}
+
+const stampPos = [1, 2, 3].map((i) => nodes[i].position);
+
+window.__spike = {
+  setConfig(cfg) { buildStamps(cfg); renderer.render(scene, camera); },
+  sweep() {
+    const rows = [];
+    // token + principal measured once (independent of stamp config)
+    buildStamps({ opacity: 0.55, tube: 0.02, halo: false });
+    const tokenContrast = measure([token.position])[0];
+    // the principal is white, so green dominance does not apply; its
+    // presence is measured as plain luma delta over background
+    renderer.render(scene, camera);
+    const pc = proxy.getContext('2d', { willReadFrequently: true });
+    pc.drawImage(renderer.domElement, 0, 0, 160, 90);
+    const pd = pc.getImageData(0, 0, 160, 90).data;
+    const pv = nodes[0].position.clone().project(camera);
+    const px0 = Math.round((pv.x * 0.5 + 0.5) * 160), py0 = Math.round((-pv.y * 0.5 + 0.5) * 90);
+    let principalContrast = 0;
+    for (let y = py0 - 3; y <= py0 + 3; y++) for (let x = px0 - 3; x <= px0 + 3; x++) {
+      const i = (y * 160 + x) * 4;
+      principalContrast = Math.max(principalContrast, pd[i] - 19);
+    }
+    for (const opacity of [0.55, 0.7, 0.85, 1.0])
+      for (const tube of [0.02, 0.035, 0.05])
+        for (const halo of [false, true]) {
+          buildStamps({ opacity, tube, halo });
+          const deltas = measure(stampPos);
+          rows.push({ opacity, tube, halo, minStamp: Math.min(...deltas),
+            deltas, ratio: +(Math.min(...deltas) / tokenContrast).toFixed(3) });
+        }
+    return { tokenContrast, principalContrast, rows,
+      errors: errors.slice(), errorsOk: errors.length === 0 };
+  },
+};
+buildStamps({ opacity: 0.55, tube: 0.02, halo: false });
+renderer.render(scene, camera);
+document.getElementById('hud').textContent = 'chain stamps - __spike.sweep()';
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
