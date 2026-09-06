@@ -1,371 +1,826 @@
+<meta charset="utf-8">
 <title>The New Failure Modes</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
   :root{
-    --bg:#070d0a; --bg2:#0b1410; --panel:#0e1a13; --line:#1b2b21; --line2:#24382c;
-    --ink:#e9f4ed; --mut:#8aa495; --dim:#57705f;
-    --acc:#3fb950; --acc2:#7ee787; --accDim:#1f5b30;
-    --bad:#f47067; --bad2:#ff938b; --badDim:#5a2320;
-    --disp:'Archivo',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --bg-base:#131414; --bg-panel:#171818; --bg-inset:#0f100f;
+    --ink-1:rgba(244,242,238,1); --ink-2:rgba(244,242,238,.85); --ink-3:rgba(244,242,238,.66);
+    --ink-4:rgba(244,242,238,.48); --ink-5:rgba(244,242,238,.36); --ink-6:rgba(244,242,238,.18);
+    --wash-1:rgba(255,255,255,.015); --wash-2:rgba(255,255,255,.03); --wash-3:rgba(255,255,255,.06); --wash-4:rgba(255,255,255,.09);
+    --hair-1:rgba(255,255,255,.07); --hair-2:rgba(255,255,255,.10); --hair-3:rgba(255,255,255,.18);
+    --accent-ink:#5ee6a0;
+    --accent-wash:rgba(94,230,160,.07); --accent-veil:rgba(94,230,160,.16);
+    --accent-line:rgba(94,230,160,.28); --accent-edge:rgba(94,230,160,.45);
+    --warn:#e8b45c; --glitch-red:#ff5a6e; --glitch-blue:#4ac7ff; --violet:#b694ff; --indigo:#7aa2ff;
+    --disp:'Newsreader',Georgia,'Times New Roman',serif;
+    --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
+    /* per-act accent, retargeted by JS as the camera travels */
+    --acc:#5ee6a0; --acc-line:rgba(94,230,160,.28); --acc-wash:rgba(94,230,160,.07);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:auto}
-  body{background:var(--bg);color:var(--ink);font-family:var(--disp);-webkit-font-smoothing:antialiased}
-  /* ---------- ambient field ---------- */
-  #field{position:fixed;inset:0;pointer-events:none;perspective:900px;z-index:0;overflow:hidden}
-  .shape{position:absolute;opacity:.15;will-change:transform;filter:drop-shadow(0 0 0 rgba(63,185,80,0))}
-  .shape svg{display:block;overflow:visible}
+  body{background:var(--bg-base);color:var(--ink-1);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  /* ---------- the one world ---------- */
+  #world{position:fixed;inset:0;z-index:0;pointer-events:none}
+  #veil{position:fixed;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.05;background:var(--acc);transition:none}
+  #vig{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.42) 100%)}
+  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
   /* ---------- scenes ---------- */
   .scene{position:relative;z-index:1}
   .stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding:6vh 7vw 11vh;overflow:hidden}
+    padding:6vh 6vw 11vh 9vw;overflow:hidden}
   .stage>*{max-width:1150px}
-  /* progress-driven reveal: each .rv gets --d (start) and animates over a .28 window of scene progress */
+  /* composition variants - the owner's complaint was every scene the same shape */
+  .Ll .stage{align-items:flex-start}.Ll .stage>*{max-width:600px}
+  .Lr .stage{align-items:flex-end}.Lr .stage>*{max-width:620px;text-align:left}
+  .Lc .stage{align-items:center;text-align:center}.Lc .lead,.Lc .quote{margin-left:auto;margin-right:auto}
+  .Lf .stage{justify-content:flex-end;padding-bottom:16vh}.Lf .stage>*{max-width:820px}
+  .Lw .stage>*{max-width:1150px}
   .rv{--t:clamp(0,(var(--p,0) - var(--d,0))/.28,1);
       opacity:var(--t);transform:translateY(calc((1 - var(--t))*46px))}
   .card3{--t:clamp(0,(var(--p,0) - var(--d,0))/.28,1);
       transform:translateZ(calc((1 - var(--t))*-480px)) translateY(calc((1 - var(--t))*30px));opacity:var(--t)}
   .persp{perspective:1100px;transform-style:preserve-3d}
-  /* dividers: scroll-driven camera fly-through */
-  .divider .stage{justify-content:center}
-  .divider .fly{transform:scale(calc(.62 + var(--p,0)*.58)) translateZ(0);
+  /* dividers: the camera does the work; the title arrives from depth */
+  .divider .stage{justify-content:center;align-items:center;text-align:center}
+  .divider .fly{transform:scale(calc(.55 + var(--p,0)*.65));
     opacity:calc(1 - max(0, (var(--p,0) - .82))*5.5)}
-  .divider h1{font-size:clamp(52px,9vw,132px)}
-  .divider .actno{font-family:var(--mono);color:var(--acc);font-size:clamp(18px,1.8vw,26px);margin-bottom:2vh;letter-spacing:.2em;text-transform:uppercase}
-  /* act 2: red shift + glitch */
-  .failact{--acc:#f47067;--acc2:#ff938b;--accDim:#5a2320}
-  .failact h2{animation:glitch 4.2s infinite steps(1)}
-  @keyframes glitch{0%,93%{text-shadow:none}94%{text-shadow:3px 0 rgba(244,112,103,.5),-3px 0 rgba(63,185,80,.4)}
-    95.5%{text-shadow:-2px 0 rgba(244,112,103,.5),2px 0 rgba(126,231,135,.35)}97%{text-shadow:none}}
+  .divider h1{font-size:clamp(52px,9vw,132px);font-style:italic;font-weight:500}
+  .divider .actno{font-family:var(--mono);color:var(--acc);font-size:clamp(15px,1.6vw,22px);margin-bottom:2vh;letter-spacing:.24em;text-transform:uppercase}
+  .glitchy h2{animation:glitch 4.2s infinite steps(1)}
+  @keyframes glitch{0%,93%{text-shadow:none}94%{text-shadow:3px 0 rgba(255,90,110,.5),-3px 0 rgba(74,199,255,.4)}
+    95.5%{text-shadow:-2px 0 rgba(255,90,110,.5),2px 0 rgba(74,199,255,.35)}97%{text-shadow:none}}
   /* ---------- typography ---------- */
-  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:2.2vh}
-  h1{font-weight:900;font-size:clamp(38px,5.4vw,74px);line-height:1.04;letter-spacing:-.015em;text-wrap:balance}
-  h2{font-weight:900;font-size:clamp(30px,4.2vw,56px);line-height:1.07;letter-spacing:-.01em;text-wrap:balance;margin-bottom:3vh}
-  .lead{font-size:clamp(17px,1.5vw,23px);color:var(--mut);line-height:1.5;max-width:62ch}
-  .big{font-family:var(--mono);color:var(--acc2);font-weight:500}
-  .quote{font-size:clamp(20px,2.5vw,36px);line-height:1.35;font-weight:500;max-width:34ch}
-  .quote em{color:var(--acc2);font-style:normal}
-  .src{font-family:var(--mono);color:var(--dim);font-size:14px;margin-top:2vh}
-  .rows{display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(16px,1.55vw,23px)}
-  .rows .r{display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--accDim);padding-left:1.1em}
-  .rows .r b{font-family:var(--mono);font-weight:500;color:var(--acc2);white-space:nowrap}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:2.2vh}
+  h1{font-family:var(--disp);font-weight:600;font-size:clamp(38px,5.4vw,74px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+  h2{font-family:var(--disp);font-weight:600;font-size:clamp(30px,4.2vw,56px);line-height:1.07;letter-spacing:-.008em;text-wrap:balance;margin-bottom:3vh}
+  .lead{font-size:clamp(16px,1.4vw,21px);color:var(--ink-3);line-height:1.55;max-width:62ch}
+  .big{font-family:var(--mono);color:var(--acc);font-weight:500}
+  .quote{font-family:var(--disp);font-style:italic;font-size:clamp(20px,2.5vw,36px);line-height:1.35;font-weight:400;max-width:36ch}
+  .quote em{color:var(--acc);font-style:italic}
+  .src{font-family:var(--mono);color:var(--ink-4);font-size:13px;margin-top:2vh}
+  .rows{display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(15px,1.45vw,21px)}
+  .rows .r{display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--acc-line);padding-left:1.1em;color:var(--ink-2)}
+  .rows .r b{font-family:var(--mono);font-weight:500;color:var(--acc);white-space:nowrap}
   .statgrid{display:flex;gap:4vw;flex-wrap:wrap}
-  .stat .n{font-family:var(--mono);font-size:clamp(34px,4.6vw,66px);color:var(--acc2)}
-  .stat .l{color:var(--mut);font-size:15px;margin-top:.4em;max-width:22ch}
-  table{border-collapse:collapse;font-size:clamp(14px,1.25vw,19px)}
-  td,th{padding:.55em 1.2em;border-bottom:1px solid var(--line);text-align:left}
-  th{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
-  .no{font-family:var(--mono);color:var(--bad)}
-  .why{color:var(--mut)}
-  .chart{background:linear-gradient(180deg,var(--bg2),transparent);border:1px solid var(--line);border-radius:6px;padding:22px 20px 12px;margin-top:1vh}
+  .stat .n{font-family:var(--mono);font-size:clamp(34px,4.6vw,66px);color:var(--acc)}
+  .stat .l{color:var(--ink-3);font-size:14px;margin-top:.4em;max-width:22ch}
+  table{border-collapse:collapse;font-size:clamp(13px,1.2vw,18px)}
+  td,th{padding:.55em 1.2em;border-bottom:1px solid var(--hair-1);text-align:left}
+  td{color:var(--ink-2)}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4);font-weight:500}
+  .no{font-family:var(--mono);color:var(--glitch-red)}
+  .why{color:var(--ink-3)}
+  .chart{background:linear-gradient(180deg,var(--wash-2),transparent);border:1px solid var(--hair-1);border-radius:6px;padding:22px 20px 12px;margin-top:1vh}
   .chart svg{display:block;width:100%;height:auto}
-  .axis{font-family:var(--mono);font-size:11px;fill:var(--dim)}
-  .chip{font-family:var(--mono);font-size:13px;fill:#04160a}
-  .foot{position:absolute;left:7vw;bottom:4vh;font-family:var(--mono);font-size:11.5px;color:var(--dim);max-width:70vw;line-height:1.7}
-  .foot a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line2)}
-  /* ---------- hud ---------- */
+  /* demo window chrome - the owner's convention for "this is a demo, not the page" */
+  .win{border:1px solid var(--hair-2);border-radius:8px;background:rgba(15,16,15,.82);margin-top:1vh;overflow:hidden;backdrop-filter:blur(2px)}
+  .win .tb{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--hair-1);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4)}
+  .win .tb i{width:8px;height:8px;border-radius:50%;background:var(--wash-4);font-style:normal}
+  .win .tb i.on{background:var(--acc)}
+  .win .bd{padding:14px 16px 8px}
+  .win svg{display:block;width:100%;height:auto}
+  .axis{font-family:var(--mono);font-size:11px;fill:rgba(244,242,238,.48)}
+  .chip{font-family:var(--mono);font-size:13px;fill:#0f100f}
+  .foot{position:absolute;left:9vw;bottom:4vh;font-family:var(--mono);font-size:11px;color:var(--ink-4);max-width:70vw;line-height:1.7}
+  .foot a{color:var(--ink-4);text-decoration:none;border-bottom:1px solid var(--hair-2)}
+  .fivedots{display:flex;gap:10px;margin-bottom:2vh}
+  .fivedots i{width:7px;height:7px;border-radius:50%;background:var(--wash-4);font-style:normal}
+  .fivedots i.on{background:var(--acc);box-shadow:0 0 8px var(--acc-veil)}
+  /* ---------- chapter spine ---------- */
+  #spine{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:0;pointer-events:none}
+  #spine .trk{position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--hair-1)}
+  #spine .fill{position:absolute;left:3px;top:0;width:1px;background:var(--acc);height:0}
+  #spine .tick{position:relative;display:flex;align-items:center;gap:10px;padding:2.6vh 0}
+  #spine .tick i{width:7px;height:7px;border-radius:50%;background:var(--bg-panel);border:1px solid var(--hair-3);font-style:normal;z-index:1}
+  #spine .tick.on i{background:var(--acc);border-color:var(--acc)}
+  #spine .tick span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-5);opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s;white-space:nowrap}
+  #spine .tick.cur span{opacity:1;transform:none;color:var(--ink-3)}
   #hud{position:fixed;top:0;left:0;right:0;z-index:5;pointer-events:none}
-  #bar{height:2px;background:var(--acc);width:0}
-  #meta{display:flex;justify-content:space-between;padding:14px 24px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
-  #meta b{color:var(--mut);font-weight:500}
-  #next{position:fixed;right:34px;bottom:30px;z-index:6;width:58px;height:58px;border-radius:50%;border:1px solid var(--accDim);
-    background:radial-gradient(circle at 35% 30%,#12321c,#0a1f10);color:var(--acc2);font-size:22px;cursor:pointer;
+  #meta{display:flex;justify-content:space-between;padding:14px 24px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-4);text-transform:uppercase}
+  #meta b{color:var(--ink-3);font-weight:500}
+  #next{position:fixed;right:34px;bottom:30px;z-index:6;width:54px;height:54px;border-radius:50%;border:1px solid var(--acc-line);
+    background:var(--bg-panel);color:var(--acc);cursor:pointer;
     display:flex;align-items:center;justify-content:center;transition:transform .25s,box-shadow .25s}
-  #next:hover{transform:translateY(-3px);box-shadow:0 8px 30px -8px rgba(63,185,80,.5)}
+  #next svg{width:16px;height:16px}
+  #next:hover{transform:translateY(-3px);box-shadow:0 8px 30px -8px var(--acc-veil)}
   #next:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-  #hint{position:fixed;right:104px;bottom:47px;z-index:6;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
-  .kbd{border:1px solid var(--line2);border-radius:4px;padding:0 5px}
+  #hint{position:fixed;right:100px;bottom:46px;z-index:6;font-family:var(--mono);font-size:10px;color:var(--ink-5);letter-spacing:.1em}
+  .kbd{border:1px solid var(--hair-2);border-radius:4px;padding:0 5px}
   @media (prefers-reduced-motion:reduce){
     .rv,.card3{--t:1 !important;opacity:1 !important;transform:none !important}
     .divider .fly{transform:none !important;opacity:1 !important}
-    .failact h2{animation:none}
-    .shape{display:none}
+    .glitchy h2{animation:none}
   }
-  @media (max-width:760px){.stage{padding:5vh 6vw 12vh}.foot{display:none}.statgrid{gap:5vw}}
+  @media (max-width:760px){
+    .stage{padding:5vh 6vw 12vh}.foot{display:none}.statgrid{gap:5vw}
+    #spine{left:0;right:0;top:0;bottom:auto;transform:none;flex-direction:row;justify-content:center;gap:16px;padding:10px 0;background:linear-gradient(180deg,rgba(15,16,15,.7),transparent)}
+    #spine .trk,#spine .fill{display:none}#spine .tick{padding:0}#spine .tick span{display:none}
+    .Ll .stage>*,.Lr .stage>*{max-width:none}
+  }
 </style>
 
-<div id="field"></div>
+<canvas id="world"></canvas>
+<div id="veil"></div><div id="vig"></div><div id="grain"></div>
 <main id="doc"></main>
-<div id="hud"><div id="bar"></div><div id="meta"><span id="mAct">The New Failure Modes</span><b id="mIdx"></b></div></div>
-<span id="hint"><span class="kbd">↑</span> <span class="kbd">↓</span> · scroll</span>
-<button id="next" aria-label="Next scene">↓</button>
+<div id="spine"><div class="trk"></div><div class="fill" id="spFill"></div></div>
+<div id="hud"><div id="meta"><span id="mAct">The New Failure Modes</span><b id="mIdx"></b></div></div>
+<span id="hint"><span class="kbd">shift</span>+<span class="kbd">arrows</span> - next location</span>
+<button id="next" aria-label="Next location"><svg viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.5"/></svg></button>
 
 <script>
-/* ================= data & svg helpers ================= */
-function pts(data,W,H,pad){const mx=Math.max(...data);
-  return data.map((v,i)=>[pad+i*(W-2*pad)/(data.length-1),H-pad-v/mx*(H-2*pad)]);}
-function pathOf(p){return p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');}
+/* ============================================================
+   Hue families - taken verbatim from the ethical tokens.
+   ============================================================ */
+const HUES={
+  g:[94,230,160], r:[255,90,110], b:[74,199,255], a:[232,180,92],
+  v:[182,148,255], i:[122,162,255], ad:[176,140,80], ah:[240,170,70]
+};
+const INK=[244,242,238], BASE=[19,20,20], PANEL=[23,24,24], INSET=[15,16,15];
+const SURF=[[16,19,17],[11,13,12],[8,10,9]];
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mixC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const smoother=t=>t<0?0:t>1?1:t*t*t*(t*(t*6-15)+10);
+/* seeded pseudo-random, stable across frames */
+const rnd=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s);};
+
+/* ============================================================
+   IsoKit, ported - 2:1 axonometric projector + hairline cubes
+   ============================================================ */
+const COS30=0.8660254;
+const makeProj=(unit,ox,oy)=>(gx,gy,gz)=>[ox+(gx-gz)*COS30*unit, oy+(gx+gz)*0.5*unit-gy*unit];
+function polygon(cx,pts,fill,edge,ew){
+  cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+  cx.fillStyle=fill;cx.fill();
+  if(edge){cx.strokeStyle=edge;cx.lineWidth=ew;cx.stroke();}
+}
+function cube(cx,pr,gx,gy,gz,half,h,st){
+  const top=gy+h;
+  const t1=pr(gx-half,top,gz-half),t2=pr(gx+half,top,gz-half),t3=pr(gx+half,top,gz+half),t4=pr(gx-half,top,gz+half);
+  const b2=pr(gx+half,gy,gz-half),b3=pr(gx+half,gy,gz+half),b4=pr(gx-half,gy,gz+half);
+  const ew=st.ew||1;
+  polygon(cx,[t2,t3,b3,b2],st.right,st.edge,ew);
+  polygon(cx,[t4,t3,b3,b4],st.left,st.edge,ew);
+  polygon(cx,[t1,t2,t3,t4],st.top,st.edge,ew);
+}
+function glow(cx,x,y,r,a,c){
+  const g=cx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgba(c,a));g.addColorStop(.42,rgba(c,a*.28));g.addColorStop(1,rgba(c,0));
+  cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2);
+}
+/* cold-to-hot cube style, hue-parametric (the ethical kit hardcodes green) */
+function styleAt(heat,hue){
+  const t=clamp(heat,0,1);
+  const top=mixC([32,37,34],mixC([32,37,34],hue,.14),t),
+        right=mixC([20,23,21],mixC([20,23,21],hue,.1),t),
+        left=mixC([13,15,14],mixC([13,15,14],hue,.08),t);
+  return {top:rgba(top,1),right:rgba(right,1),left:rgba(left,1),
+    edge:rgba(mixC([150,170,158],hue,t),lerp(.15,.6,t)),ew:lerp(1,1.2,t)};
+}
+function isoLine(cx,pr,a,b,color,w){
+  const p1=pr(a[0],a[1]||0,a[2]),p2=pr(b[0],b[1]||0,b[2]);
+  cx.strokeStyle=color;cx.lineWidth=w||1;
+  cx.beginPath();cx.moveTo(p1[0],p1[1]);cx.lineTo(p2[0],p2[1]);cx.stroke();
+  return [p1,p2];
+}
+
+/* ============================================================
+   Data - real series from the talk research
+   ============================================================ */
 const IG=[80.8,97.8,90.3,95.3,100.1,106.3,99.2,107.4,117.0,125.5,125.6,135.4,144.2,147.0,141.3,149.4,153.0,158.3,152.9,167.8,177.7,209.2,215.0,246.8,319.8];
 const INC=[19,17,12,16,22,17,15,15,28,37,32,27];
 const IG12=Array.from({length:12},(_,i)=>IG[Math.round(i*24/11)]);
-function chartFrame(id,unit,labels,W,H,pad){
-  const grid=[.25,.5,.75,1].map(f=>{const y=H-pad-f*(H-2*pad);return `<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="#1b2b21"/>`}).join('');
-  const lbl=labels.map((t,i,a)=>t?`<text class="axis" x="${pad+i*(W-2*pad)/(a.length-1)}" y="${H-pad+22}" text-anchor="middle">${t}</text>`:'').join('');
-  return {open:`<svg viewBox="0 0 ${W} ${H}" role="img">${grid}${lbl}<text class="axis" x="${pad}" y="${pad-16}">${unit}</text>`,close:`</svg>`};
-}
-const IGL=IG.map((_,i)=>i%4==0?('20'+(20+i/4)):'');
-const INCL=['May 25','','Jul','','Sep','','Nov','','Jan 26','Feb','','Apr'];
-function igChart(){const W=980,H=340,pad=46,f=chartFrame('ig','global git pushes per quarter · millions',IGL,W,H,pad);
-  const P=pts(IG,W,H,pad);
-  return f.open+`<path id="igArea" d="${pathOf(P)} L ${P[24][0]} ${H-pad} L ${P[0][0]} ${H-pad} Z" fill="rgba(63,185,80,.2)" opacity="0"/>
-  <path id="igLine" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linejoin="round"/>
-  <g id="igChip" opacity="0"><rect x="${P[24][0]-86}" y="${P[24][1]-40}" rx="4" width="78" height="26" fill="#3fb950"/>
-  <text class="chip" x="${P[24][0]-47}" y="${P[24][1]-22}" text-anchor="middle" font-weight="600">319.8M</text></g>`+f.close;}
-function morphChart(){const W=980,H=340,pad=46,f=chartFrame('mo','GitHub incidents per month',INCL,W,H,pad);
-  const P=pts(IG12,W,H,pad);
-  return f.open+`<path id="moLine" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.6" stroke-linejoin="round"/>
-  <g id="moChip" opacity="0"><rect x="${P[11][0]-64}" y="60" rx="4" width="56" height="26" fill="#f47067"/>
-  <text class="chip" x="${P[11][0]-36}" y="78" text-anchor="middle" font-weight="600">37</text></g>`+f.close;}
-const CODEMODE=(()=>{let spans='';for(let i=0;i<9;i++){const names=['search','fetch','db.query','transform','notify','write','fetch','db.query','commit'];
-  spans+=`<g class="cmspan" data-i="${i}"><rect x="60" y="${26+i*32}" width="${170+((i*67)%140)}" height="22" rx="4" fill="#0e1a13" stroke="#24382c"/>
-  <text x="70" y="${42+i*32}" fill="#8aa495" font-size="12" font-family="IBM Plex Mono">tool_call · ${names[i]}</text></g>`;}
-  return `<svg id="cmsvg" viewBox="0 0 980 330" style="max-width:900px">${spans}
-  <text x="60" y="322" fill="#57705f" font-size="13" font-family="IBM Plex Mono">before · 9 spans, each visible</text>
-  <g id="cmTarget" opacity="0"><rect x="560" y="120" width="360" height="70" rx="6" fill="#0e1a13" stroke="#f47067"/>
-  <text x="740" y="150" text-anchor="middle" fill="#f47067" font-size="16" font-family="IBM Plex Mono">execute_code</text>
-  <text x="740" y="174" text-anchor="middle" fill="#57705f" font-size="12" font-family="IBM Plex Mono">1 span · contents opaque</text></g>
-  <text id="cmAfter" opacity="0" x="560" y="322" fill="#57705f" font-size="13" font-family="IBM Plex Mono">after · the same work, one span</text></svg>`;})();
-function loopSVG(id){return `<svg id="${id}" viewBox="0 0 980 380" style="max-width:900px">
-  <defs><marker id="ar${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker></defs>
-  <g class="lp" data-d="0"><rect x="70" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
-  <text x="160" y="189" text-anchor="middle" fill="#8aa495" font-size="15">desired state</text></g>
-  <g class="lp" data-d=".12"><rect x="380" y="140" width="220" height="86" rx="8" fill="#0e1a13" stroke="#3fb950"/>
-  <text x="490" y="176" text-anchor="middle" fill="#e9f4ed" font-size="19" font-weight="700">controller</text>
-  <text x="490" y="202" text-anchor="middle" fill="#8aa495" font-size="13" font-family="IBM Plex Mono">reconcile()</text></g>
-  <g class="lp" data-d=".24"><rect x="730" y="152" width="180" height="62" rx="8" fill="#0b1410" stroke="#24382c"/>
-  <text x="820" y="189" text-anchor="middle" fill="#8aa495" font-size="15">agents acting</text></g>
-  <g class="lp" data-d=".34"><line x1="250" y1="183" x2="372" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar${id})"/>
-  <line x1="600" y1="183" x2="722" y2="183" stroke="#3fb950" stroke-width="2" marker-end="url(#ar${id})"/></g>
-  <path class="lpArc" d="M820 152 C 820 40, 490 40, 490 132" fill="none" stroke="#7ee787" stroke-width="2" marker-end="url(#ar${id})"/>
-  <g class="lp" data-d=".62"><text x="655" y="66" text-anchor="middle" fill="#7ee787" font-size="14" font-family="IBM Plex Mono">sensing</text></g>
-  ${['correctness distributions','delegation chains','memory provenance','semantic drift','spend'].map((t,i)=>{
-    const x=110+i*190;return `<g class="lp" data-d="${.68+i*.06}"><rect x="${x-88}" y="308" width="176" height="40" rx="20" fill="#0e1a13" stroke="#1f5b30"/>
-    <text x="${x}" y="333" text-anchor="middle" fill="#8aa495" font-size="13.5">${t}</text>
-    <line x1="${x}" y1="308" x2="${Math.min(Math.max(x,410),570)}" y2="230" stroke="#1f5b30" stroke-width="1.5"/></g>`}).join('')}
-</svg>`;}
-const STEP=`<svg viewBox="0 0 980 260" style="max-width:860px">
-  <path id="stepLine" d="M60 190 L 470 186 L 470 70 L 920 62" fill="none" stroke="#3fb950" stroke-width="3"/>
-  <circle cx="470" cy="70" r="5" fill="#7ee787"/>
-  <text x="470" y="44" text-anchor="middle" fill="#7ee787" font-size="14" font-family="IBM Plex Mono">the day someone fixed the pipeline</text>
-  <line x1="60" y1="222" x2="920" y2="222" stroke="#1b2b21"/><text class="axis" x="60" y="248">months, dashboards green throughout</text></svg>`;
-const FUNNEL=`<svg viewBox="0 0 980 300" style="max-width:760px">
-  <g class="rv" style="--d:.1"><path d="M140 40 L840 40 L700 140 L280 140 Z" fill="#0e1a13" stroke="#3fb950"/>
-  <text x="490" y="100" text-anchor="middle" fill="#e9f4ed" font-size="18">writing code · tooling exploded</text></g>
-  <g class="rv" style="--d:.3"><path d="M280 150 L700 150 L610 230 L370 230 Z" fill="#0b1410" stroke="#24382c"/>
-  <text x="490" y="198" text-anchor="middle" fill="#8aa495" font-size="15">testing</text></g>
-  <g class="rv" style="--d:.5"><path d="M370 240 L610 240 L540 292 L440 292 Z" fill="#0b1410" stroke="#f47067"/>
-  <text x="490" y="274" text-anchor="middle" fill="#f47067" font-size="15" font-weight="700">operating · this talk</text></g></svg>`;
-function mini(end,label,d){const dd=[8,10,9,12,14,13,16,15,19,22,21,26,25,31,30,38,46,62,88];
-  const W=300,H=190,pad=18,P=pts(dd,W,H,pad);
-  return `<div class="rv" style="--d:${d};flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <span style="color:var(--mut);font-size:15px">${label}</span><span style="font-family:var(--mono);background:var(--acc);color:#04160a;border-radius:4px;padding:2px 9px;font-size:14px">${end}</span></div>
-    <svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(P)} L ${P[18][0]} ${H-pad} L ${P[0][0]} ${H-pad} Z" fill="rgba(63,185,80,.15)"/>
-    <path class="drawme" d="${pathOf(P)}" fill="none" stroke="#3fb950" stroke-width="2.4"/>
-    <text class="axis" x="${pad}" y="${H-3}">2023</text><text class="axis" x="${W-pad}" y="${H-3}" text-anchor="end">2026</text></svg></div>`;}
 
-/* ================= scenes ================= */
+/* ============================================================
+   The world - one set of objects at fixed locations; the camera
+   travels between them. Nothing is torn down between scenes.
+   ============================================================ */
+const W=()=>innerWidth,H=()=>innerHeight;
+const cvs=document.getElementById('world'),ctx=cvs.getContext('2d');
+let DPR=1;
+function fit(){DPR=Math.min(devicePixelRatio||1,1.5);
+  cvs.width=Math.round(W()*DPR);cvs.height=Math.round(H()*DPR);
+  cvs.style.width=W()+'px';cvs.style.height=H()+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);}
+fit();addEventListener('resize',fit,{passive:true});
+const small=()=>W()<760;
+
+/* --- object: lattice field (0,0) - the opening object AND the failure field --- */
+function drawLattice(cx,pr,t,P){
+  const N=small()?10:15, hue=mixC(HUES.g,HUES.r,P.red);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    if(rnd(i,j)>.25+P.lat*.75)continue;
+    const gx=i-N/2,gz=j-N/2;
+    const wave=IG[Math.round((i/N)*24)]/319.8;
+    let h=.08+wave*P.latHeat*1.5+rnd(j,i)*.15;
+    /* incident red band: columns follow the monthly incident series */
+    const inc=INC[Math.round((i/N)*11)]/37;
+    const redHere=P.red*(rnd(i*3,j)<inc?1:.12);
+    const run=((i*7+j*13+Math.floor(t*6))%47)<3?1:0; /* light-grid runs */
+    const heat=clamp(P.latHeat*wave+run*.8+redHere,0,1);
+    if(redHere>.4)h=.08+inc*P.red*1.6;
+    cube(cx,pr,gx,0,gz,.36,h,styleAt(heat,mixC(HUES.g,HUES.r,clamp(redHere*1.4,0,1))));
+    if(run&&P.lat>.3){const p=pr(gx,h,gz);glow(cx,p[0],p[1],14,.3,hue);}
+  }
+  if(P.red>.5){const p=pr(2,1.4,1);glow(cx,p[0],p[1],60,.25*P.red,HUES.r);}
+}
+/* --- object: crate dock (20,0) - sessions dispatched into sandboxes --- */
+function drawCrates(cx,pr,t,P){
+  if(P.crate<=0)return;
+  cube(cx,pr,20,0,0,1.5,.35,{top:rgba(SURF[0],.94),right:rgba(SURF[1],.94),left:rgba(SURF[2],.94),edge:rgba(HUES.g,.2),ew:1}); /* socket */
+  const p0=pr(20,0,0);glow(cx,p0[0],p0[1]-10,26,.22*P.crate,HUES.g);
+  for(let k=0;k<5;k++){
+    const ph=((t*.5+k*.23)%1);
+    const gx=20-6+ph*6, gz=-4+k*1.6+Math.sin(k*9)*.4;
+    const gz2=gz*(1-ph); /* converge into the socket */
+    cube(cx,pr,gx,.15+Math.sin(t*2+k)*.05,gz2,.42,.5,styleAt(.3+.5*ph,HUES.g));
+  }
+  txt(cx,pr,20,-0.8,2.6,'13.5M sessions / mo',HUES.g,P.crate*.8);
+}
+/* --- object: control-plane map (40,0) - orchestration, revisited in act 5 --- */
+function drawMap(cx,pr,t,P){
+  if(P.map<=0)return;
+  const n=8;
+  cube(cx,pr,40,0,0,.8,1.1,styleAt(.7,HUES.g));
+  const c=pr(40,1.1,0);glow(cx,c[0],c[1],30,.3*P.map,HUES.g);
+  for(let k=0;k<n;k++){
+    const ang=t*.25+k/n*Math.PI*2, r=4.2+(k%3)*.9;
+    const gx=40+Math.cos(ang)*r, gz=Math.sin(ang)*r;
+    const dim=P.guard*(k%2?1:.2); /* guardrail nodes dim: each one bespoke */
+    const heat=clamp(.6-dim*.55+Math.sin(t*2+k)*.1,0,1);
+    isoLine(cx,pr,[40,.5,0],[gx,.3,gz],rgba(HUES.g,.12*P.map*(1-dim*.7)),1);
+    cube(cx,pr,gx,0,gz,.32,.55,styleAt(heat,HUES.g));
+  }
+  if(P.loop>0){ /* the sensing half - the reconcile arc */
+    const a=pr(44,2.6,-3),b=pr(36,3.4,3);
+    cx.strokeStyle=rgba(HUES.g,.55*P.loop);cx.lineWidth=1.6;
+    cx.beginPath();cx.moveTo(a[0],a[1]);
+    cx.quadraticCurveTo((a[0]+b[0])/2,Math.min(a[1],b[1])-70,b[0],b[1]);cx.stroke();
+    const ph=(t*.4)%1,mx=lerp(a[0],b[0],ph),my=lerp(a[1],b[1],ph)-70*Math.sin(ph*Math.PI);
+    glow(cx,mx,my,14,.5*P.loop,HUES.g);
+    txt(cx,pr,40,4.4,0,'sensing',HUES.g,P.loop);
+  }
+}
+/* --- object: policy citadel (60,0) - connected everything --- */
+const TWR=[[0,0,2.6],[2,-2,1.8],[-2,2,2.1],[3,1,1.4],[-3,-1,1.7],[1,3,1.2],[-1,-3,1.5],[4,-1,1],[-4,1,1.1],[0,-4,.9]];
+function drawCitadel(cx,pr,t,P){
+  if(P.cit<=0)return;
+  TWR.forEach((tw,k)=>{
+    const burned=P.burn>(k+.5)/TWR.length;
+    cube(cx,pr,60+tw[0],0,tw[1],.45,tw[2]*P.cit,styleAt(burned?.9:.4,burned?HUES.r:HUES.g));
+    const p=pr(60+tw[0],tw[2]*P.cit,tw[1]);
+    if(burned)glow(cx,p[0],p[1],22,.4,HUES.r);
+  });
+  /* conduits between tower tops; breached ones light red then die */
+  for(let k=0;k<TWR.length-1;k++){
+    const a=TWR[k],b=TWR[k+1];
+    const breach=P.burn>(k+.5)/TWR.length;
+    const alive=breach?clamp(1.6-P.burn*2+k*.1,.12,1):1;
+    isoLine(cx,pr,[60+a[0],a[2]*P.cit,a[1]],[60+b[0],b[2]*P.cit,b[1]],
+      rgba(breach?HUES.r:HUES.g,.3*alive*P.cit),1.2);
+    if(!breach&&P.cit>.4){const ph=(t*.6+k*.17)%1;
+      const gx=lerp(60+a[0],60+b[0],ph),gy=lerp(a[2],b[2],ph)*P.cit,gz=lerp(a[1],b[1],ph);
+      const p=pr(gx,gy,gz);glow(cx,p[0],p[1],8,.5,HUES.g);}
+  }
+}
+/* --- object: the swarm (80,0) - constellation multiplying to ~700 --- */
+function drawSwarm(cx,pr,t,P){
+  if(P.swarm<=0)return;
+  const n=Math.round(16+P.swarmN*104);
+  const pts=[];
+  for(let k=0;k<n;k++){
+    const gx=80+(rnd(k,7)-.5)*14,gz=(rnd(k,13)-.5)*14,gy=.2+rnd(k,3)*2.4;
+    pts.push([gx,gy,gz]);
+  }
+  cx.lineWidth=1;
+  for(let k=0;k<n;k++){
+    const m=(k*17+3)%n;
+    const hot=rnd(k,m)<P.swarmSat;
+    cx.strokeStyle=rgba(hot?HUES.r:HUES.g,(hot?.34:.1)*P.swarm*(1-P.swarmDark*.85));
+    const p1=pr(...pts[k]),p2=pr(...pts[m]);
+    cx.beginPath();cx.moveTo(p1[0],p1[1]);cx.lineTo(p2[0],p2[1]);cx.stroke();
+  }
+  pts.forEach((q,k)=>{const p=pr(...q);
+    const hot=rnd(k,5)<P.swarmSat;
+    cx.fillStyle=rgba(hot?HUES.r:INK,(hot?.8:.4)*P.swarm*(1-P.swarmDark*.7));
+    cx.fillRect(p[0]-1,p[1]-1,2,2);
+    if(hot&&P.swarm>.5)glow(cx,p[0],p[1],10,.25*(1-P.swarmDark),HUES.r);});
+  if(P.swarm>.3)txt(cx,pr,80,-1.2,8,'~700 agents',mixC(HUES.g,HUES.r,P.swarmSat),P.swarm*(1-P.swarmDark)*.9);
+}
+/* --- object: trace waterfall (100,0) - spans, then code mode collapse --- */
+function drawTrace(cx,pr,t,P){
+  if(P.tr<=0)return;
+  for(let k=0;k<9;k++){
+    const m=smoother(clamp(P.merge*1.3-k*.03,0,1));
+    const gx=lerp(100-2+k*.5,100,m), gz=lerp(-4+k*1.05,0,m), gw=lerp(.9+rnd(k,2)*1.4,1.1,m);
+    const h=lerp(.22,1.2,m);
+    const st=m>.6?styleAt(.85,HUES.r):styleAt(.5,HUES.b);
+    if(m>.9&&k>0)continue; /* nine spans become one cube */
+    cube(cx,pr,gx,k===0?0:lerp(.0,0,m),gz,gw*.5,h,st);
+    if(m<.5&&P.tr>.3&&CURU>13){const p=pr(gx-gw*.4,.3,gz);
+      cx.fillStyle=rgba(HUES.b,.5*P.tr);cx.font='10px Geist Mono,monospace';
+      cx.fillText(['search','fetch','db.query','transform','notify','write','fetch','db.query','commit'][k],p[0],p[1]);}
+  }
+  if(P.merge>.7){const p=pr(100,1.3,0);glow(cx,p[0],p[1],34,.4,HUES.r);
+    txt(cx,pr,100,1.9,0,'execute_code - contents opaque',HUES.r,(P.merge-.7)*3);}
+}
+/* --- object: eval pipeline (120,0) - stages flowing, one missing --- */
+function drawPipe(cx,pr,t,P){
+  if(P.pipe<=0)return;
+  const stages=['collect','evaluate','score','?','gate'];
+  stages.forEach((s,k)=>{
+    const gx=120-6+k*3;
+    if(k===3){ /* the missing stage: a dashed ghost */
+      cx.setLineDash([4,4]);
+      cube(cx,pr,gx,0,0,.8,.9,{top:'transparent',right:'transparent',left:'transparent',edge:rgba(HUES.a,.5*P.pipe),ew:1});
+      cx.setLineDash([]);
+      txt(cx,pr,gx,1.5,0,'quality SLO: not found',HUES.a,P.pipe*.9);
+    } else {
+      cube(cx,pr,gx,0,0,.8,.9,styleAt(.45,HUES.a));
+      txt(cx,pr,gx,-.5,1.6,s,HUES.a,P.pipe*.6);
+    }
+  });
+  const ph=(t*.5)%1, gx=lerp(114,126,ph), p=pr(gx,1.1,0);
+  glow(cx,p[0],p[1],12,ph>.62&&ph<.78?.08:.5*P.pipe,HUES.a); /* the pulse dies in the gap */
+}
+/* --- object: memory lifecycle (140,0) - the violet ring, poisoned --- */
+function drawMem(cx,pr,t,P){
+  if(P.mem<=0)return;
+  const n=6,lbl=['write','store','recall','ground','act','decay'];
+  for(let k=0;k<n;k++){
+    const ang=k/n*Math.PI*2, gx=140+Math.cos(ang)*3.6, gz=Math.sin(ang)*3.6;
+    const poisoned=P.poison>k/n;
+    cube(cx,pr,gx,0,gz,.42,.6,styleAt(.5,poisoned?HUES.r:HUES.v));
+    const p=pr(gx,.6,gz);
+    if(poisoned)glow(cx,p[0],p[1],16,.4,HUES.r);
+    txt(cx,pr,gx,1,gz,lbl[k],poisoned?HUES.r:HUES.v,P.mem*.6);
+    const nx=140+Math.cos((k+1)/n*Math.PI*2)*3.6, nz=Math.sin((k+1)/n*Math.PI*2)*3.6;
+    isoLine(cx,pr,[gx,.3,gz],[nx,.3,nz],rgba(poisoned?HUES.r:HUES.v,.25*P.mem),1);
+  }
+  const ph=(t*.35)%1, ang=ph*Math.PI*2, p=pr(140+Math.cos(ang)*3.6,.8,Math.sin(ang)*3.6);
+  glow(cx,p[0],p[1],12,.5*P.mem,P.poison>ph?HUES.r:HUES.v);
+  if(P.poison>.3)txt(cx,pr,140,-1.4,5,'Tuesday write -> Friday ground truth -> 11 days',HUES.r,P.poison);
+}
+/* --- object: delegation route (160,0) - packet crossing to the tower --- */
+function drawIdent(cx,pr,t,P){
+  if(P.id<=0)return;
+  cube(cx,pr,154,0,3,.5,.6,styleAt(.5,HUES.i));       /* the caller */
+  cube(cx,pr,166,0,-3,.8,2.6,styleAt(.6,HUES.i));      /* the destination tower */
+  const hops=[[157,1.5],[160,0],[163,-1.5]];
+  hops.forEach(hp=>cube(cx,pr,hp[0],0,hp[1],.3,.15,{top:rgba(SURF[0],.94),right:rgba(SURF[1],.94),left:rgba(SURF[2],.94),edge:rgba(HUES.i,.3),ew:1}));
+  isoLine(cx,pr,[154,.3,3],[166,.3,-3],rgba(HUES.i,.25*P.id),1.2);
+  const ph=(t*.3)%1, gx=lerp(154,166,ph), gz=lerp(3,-3,ph);
+  const p=pr(gx,.5,gz);glow(cx,p[0],p[1],12,.55*P.id,HUES.i);
+  hops.forEach((hp,k)=>{ /* each hop stamps an actor token */
+    const stamp=clamp((ph-(k+1)*.25)*8,0,1);
+    if(stamp>0&&stamp<1){const q=pr(hp[0],.4,hp[1]);
+      cx.strokeStyle=rgba(HUES.i,.6*(1-stamp));cx.lineWidth=1.2;
+      cx.beginPath();cx.arc(q[0],q[1],6+stamp*18,0,Math.PI*2);cx.stroke();}
+    txt(cx,pr,hp[0],.9,hp[1],['actor','subject','scope'][k],HUES.i,P.id*.65);
+  });
+  txt(cx,pr,160,-1.6,4,'the declaration is the authorization',HUES.i,P.id*.9);
+}
+/* --- object: compute cube (180,0) - spend meter ramping --- */
+function drawCost(cx,pr,t,P){
+  if(P.cost<=0)return;
+  const br=.06*Math.sin(t*1.4);
+  cube(cx,pr,180,0,0,2+br,2.8+br*2,styleAt(.65,HUES.ah));
+  const p=pr(180,3,0);glow(cx,p[0],p[1],46,.3*P.cost,HUES.ah);
+  for(let k=0;k<6;k++){ /* the 6x ramp */
+    const h=.4+(k/5)*2.4*P.ramp;
+    cube(cx,pr,175+k*.9,0,4.5,.28,h,styleAt(.3+.5*(k/5)*P.ramp,HUES.ah));
+  }
+  txt(cx,pr,177,3.4,5,'6x since 2024',HUES.ah,P.ramp);
+  txt(cx,pr,180,-1.5,3.4,'measured productivity: flat',HUES.a,P.cost*.7);
+}
+/* --- object: code slab (200,0) - the decade flashback, dim amber --- */
+function drawSlab(cx,pr,t,P){
+  if(P.slab<=0)return;
+  cube(cx,pr,200,0,0,3.4,.35,{top:rgba(SURF[0],.96),right:rgba(SURF[1],.96),left:rgba(SURF[2],.96),edge:rgba(HUES.ad,.35),ew:1});
+  const pals=[HUES.ad,HUES.g,HUES.v];
+  for(let r=0;r<7;r++)for(let c=0;c<3;c++){
+    const pal=pals[Math.floor(t*.4+r*.13)%3];
+    const a=pr(197.4+c*2.1,.4,-2.4+r*.8),len=(.6+rnd(r,c)*1.1)*18;
+    cx.strokeStyle=rgba(pal,.4*P.slab);cx.lineWidth=2;
+    cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(a[0]+len,a[1]);cx.stroke();
+  }
+  txt(cx,pr,200,-1.2,4,'a decade of MLOps, still running',HUES.ad,P.slab*.8);
+}
+/* --- object: autonomy ladder (52,10) - L0-L4 and the mirror --- */
+function drawLadder(cx,pr,t,P){
+  if(P.lad<=0)return;
+  for(let k=0;k<5;k++){
+    const h=(.5+k*.72)*P.lad, gx=48+k*2.2;
+    cube(cx,pr,gx,0,10,.55,h,styleAt(.3+k*.15,HUES.g));
+    txt(cx,pr,gx,h+.5,10,'L'+k,HUES.g,P.lad*.9);
+    /* the mirror: the ghost of what you must SEE to climb */
+    cx.globalAlpha=.16*P.lad;
+    cube(cx,pr,gx,-h,10,.55,h,styleAt(.2,HUES.b));
+    cx.globalAlpha=1;
+  }
+  const a=pr(46,0,10),b=pr(58.5,0,10);
+  cx.strokeStyle=rgba(INK,.25);cx.setLineDash([2,4]);cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+  txt(cx,pr,52,-2.6,13,'what you must be able to see',HUES.b,P.lad*.8);
+}
+let CURU=24; /* current unit scale; labels fade out as the camera pulls away */
+function txt(cx,pr,gx,gy,gz,s,hue,a){
+  a*=clamp((CURU-7)/7,0,1);
+  if(a<=0.02)return;const p=pr(gx,gy,gz);
+  cx.fillStyle=rgba(hue,clamp(a,0,1)*.9);cx.font='11px Geist Mono,monospace';cx.textAlign='center';
+  cx.fillText(s,p[0],p[1]);cx.textAlign='left';
+}
+/* --- far layer: wireframe horizon + drifting stars, camera-parallax --- */
+function drawFar(cx,cam,t,vel){
+  const w=W(),h=H();
+  for(let k=0;k<70;k++){
+    const sx=((rnd(k,1)*1.7*w - cam.x*8*(.3+rnd(k,4)*.7))%(w+80)+w+80)%(w+80)-40;
+    const sy=rnd(k,2)*h*.85;
+    cx.fillStyle=rgba(INK,.06+rnd(k,3)*.12);
+    cx.fillRect(sx,sy,1.4,1.4);
+  }
+  cx.strokeStyle=rgba(INK,.04);cx.lineWidth=1;
+  const hy=h*.78;
+  for(let k=0;k<14;k++){
+    const x=((k/14*w*1.6-cam.x*22)%(w*1.6)+w*1.6)%(w*1.6)-w*.3;
+    cx.beginPath();cx.moveTo(x,hy);cx.lineTo(w/2+(x-w/2)*3.2,h+40);cx.stroke();
+  }
+  for(let k=0;k<5;k++){const y=hy+k*k*9;
+    cx.beginPath();cx.moveTo(0,y);cx.lineTo(w,y);cx.stroke();}
+}
+
+/* ============================================================
+   Scenes - copy carried over from the outline (v3), each with a
+   camera keyframe {x,z,u,ax,ay}, a hue and world channel targets.
+   ============================================================ */
 const F=(...ls)=>`<div class="foot">`+ls.map((l,i)=>`[${i+1}] <a href="${l}" target="_blank" rel="noopener">${l.replace(/^https?:\/\//,'').slice(0,72)}</a>`).join(' · ')+`</div>`;
 const rv=(d,html)=>`<div class="rv" style="--d:${d}">${html}</div>`;
 const row=(d,b,t)=>`<div class="rv r" style="--d:${d}">${b?`<b>${b}</b>`:''}<span>${t}</span></div>`;
 const num=(d,n,fmt,l)=>`<div class="rv stat" style="--d:${d}"><div class="n cnt" data-n="${n}" data-fmt="${fmt}">0</div><div class="l">${l}</div></div>`;
+const dots=k=>`<div class="fivedots">${[0,1,2,3,4].map(i=>`<i${i===k?' class="on"':''}></i>`).join('')}</div>`;
+const win=(title,body)=>`<div class="win"><div class="tb"><i class="on"></i><i></i><i></i><span>${title}</span></div><div class="bd">${body}</div></div>`;
+
+/* charts (content layer), recoloured to the token palette */
+function pts(data,Wd,Hd,pad){const mx=Math.max(...data);
+  return data.map((v,i)=>[pad+i*(Wd-2*pad)/(data.length-1),Hd-pad-v/mx*(Hd-2*pad)]);}
+function pathOf(p){return p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');}
+function chartFrame(unit,labels,Wd,Hd,pad){
+  const grid=[.25,.5,.75,1].map(f=>{const y=Hd-pad-f*(Hd-2*pad);return `<line x1="${pad}" x2="${Wd-pad}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/>`}).join('');
+  const lbl=labels.map((tt,i,a)=>tt?`<text class="axis" x="${pad+i*(Wd-2*pad)/(a.length-1)}" y="${Hd-pad+22}" text-anchor="middle">${tt}</text>`:'').join('');
+  return {open:`<svg viewBox="0 0 ${Wd} ${Hd}" role="img">${grid}${lbl}<text class="axis" x="${pad}" y="${pad-16}">${unit}</text>`,close:`</svg>`};
+}
+const IGL=IG.map((_,i)=>i%4==0?('20'+(20+i/4)):'');
+const INCL=['May 25','','Jul','','Sep','','Nov','','Jan 26','Feb','','Apr'];
+function igChart(){const Wd=980,Hd=340,pad=46,f=chartFrame('global git pushes per quarter · millions',IGL,Wd,Hd,pad);
+  const P=pts(IG,Wd,Hd,pad);
+  return f.open+`<path id="igArea" d="${pathOf(P)} L ${P[24][0]} ${Hd-pad} L ${P[0][0]} ${Hd-pad} Z" fill="rgba(94,230,160,.16)" opacity="0"/>
+  <path id="igLine" d="${pathOf(P)}" fill="none" stroke="#5ee6a0" stroke-width="2.6" stroke-linejoin="round"/>
+  <g id="igChip" opacity="0"><rect x="${P[24][0]-86}" y="${P[24][1]-40}" rx="4" width="78" height="26" fill="#5ee6a0"/>
+  <text class="chip" x="${P[24][0]-47}" y="${P[24][1]-22}" text-anchor="middle" font-weight="600">319.8M</text></g>`+f.close;}
+function morphChart(){const Wd=980,Hd=340,pad=46,f=chartFrame('GitHub incidents per month',INCL,Wd,Hd,pad);
+  const P=pts(IG12,Wd,Hd,pad);
+  return f.open+`<path id="moLine" d="${pathOf(P)}" fill="none" stroke="#5ee6a0" stroke-width="2.6" stroke-linejoin="round"/>
+  <g id="moChip" opacity="0"><rect x="${P[11][0]-64}" y="60" rx="4" width="56" height="26" fill="#ff5a6e"/>
+  <text class="chip" x="${P[11][0]-36}" y="78" text-anchor="middle" font-weight="600" fill="#0f100f">37</text></g>`+f.close;}
+const CODEMODE=(()=>{let spans='';const names=['search','fetch','db.query','transform','notify','write','fetch','db.query','commit'];
+  for(let i=0;i<9;i++){spans+=`<g class="cmspan" data-i="${i}"><rect x="60" y="${26+i*32}" width="${170+((i*67)%140)}" height="22" rx="4" fill="#171818" stroke="rgba(255,255,255,.1)"/>
+  <text x="70" y="${42+i*32}" fill="rgba(244,242,238,.66)" font-size="12" font-family="Geist Mono">tool_call · ${names[i]}</text></g>`;}
+  return `<svg id="cmsvg" viewBox="0 0 980 330" style="max-width:900px">${spans}
+  <text x="60" y="322" fill="rgba(244,242,238,.48)" font-size="13" font-family="Geist Mono">before · 9 spans, each visible</text>
+  <g id="cmTarget" opacity="0"><rect x="560" y="120" width="360" height="70" rx="6" fill="#0f100f" stroke="#ff5a6e"/>
+  <text x="740" y="150" text-anchor="middle" fill="#ff5a6e" font-size="16" font-family="Geist Mono">execute_code</text>
+  <text x="740" y="174" text-anchor="middle" fill="rgba(244,242,238,.48)" font-size="12" font-family="Geist Mono">1 span · contents opaque</text></g>
+  <text id="cmAfter" opacity="0" x="560" y="322" fill="rgba(244,242,238,.48)" font-size="13" font-family="Geist Mono">after · the same work, one span</text></svg>`;})();
+function loopSVG(id){return `<svg id="${id}" viewBox="0 0 980 380" style="max-width:900px">
+  <defs><marker id="ar${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5ee6a0"/></marker></defs>
+  <g class="lp" data-d="0"><rect x="70" y="152" width="180" height="62" rx="8" fill="#0f100f" stroke="rgba(255,255,255,.1)"/>
+  <text x="160" y="189" text-anchor="middle" fill="rgba(244,242,238,.66)" font-size="15">desired state</text></g>
+  <g class="lp" data-d=".12"><rect x="380" y="140" width="220" height="86" rx="8" fill="#171818" stroke="#5ee6a0"/>
+  <text x="490" y="176" text-anchor="middle" fill="#f4f2ee" font-size="19" font-weight="600">controller</text>
+  <text x="490" y="202" text-anchor="middle" fill="rgba(244,242,238,.66)" font-size="13" font-family="Geist Mono">reconcile()</text></g>
+  <g class="lp" data-d=".24"><rect x="730" y="152" width="180" height="62" rx="8" fill="#0f100f" stroke="rgba(255,255,255,.1)"/>
+  <text x="820" y="189" text-anchor="middle" fill="rgba(244,242,238,.66)" font-size="15">agents acting</text></g>
+  <g class="lp" data-d=".34"><line x1="250" y1="183" x2="372" y2="183" stroke="#5ee6a0" stroke-width="2" marker-end="url(#ar${id})"/>
+  <line x1="600" y1="183" x2="722" y2="183" stroke="#5ee6a0" stroke-width="2" marker-end="url(#ar${id})"/></g>
+  <path class="lpArc" d="M820 152 C 820 40, 490 40, 490 132" fill="none" stroke="#5ee6a0" stroke-width="2" marker-end="url(#ar${id})"/>
+  <g class="lp" data-d=".62"><text x="655" y="66" text-anchor="middle" fill="#5ee6a0" font-size="14" font-family="Geist Mono">sensing</text></g>
+  ${['correctness distributions','delegation chains','memory provenance','semantic drift','spend'].map((tt,i)=>{
+    const x=110+i*190;return `<g class="lp" data-d="${.68+i*.06}"><rect x="${x-88}" y="308" width="176" height="40" rx="20" fill="#171818" stroke="rgba(94,230,160,.28)"/>
+    <text x="${x}" y="333" text-anchor="middle" fill="rgba(244,242,238,.66)" font-size="13.5">${tt}</text>
+    <line x1="${x}" y1="308" x2="${Math.min(Math.max(x,410),570)}" y2="230" stroke="rgba(94,230,160,.28)" stroke-width="1.5"/></g>`}).join('')}
+</svg>`;}
+const STEP=`<svg viewBox="0 0 980 260" style="max-width:860px">
+  <path id="stepLine" d="M60 190 L 470 186 L 470 70 L 920 62" fill="none" stroke="#e8b45c" stroke-width="3"/>
+  <circle cx="470" cy="70" r="5" fill="#e8b45c"/>
+  <text x="470" y="44" text-anchor="middle" fill="#e8b45c" font-size="14" font-family="Geist Mono">the day someone fixed the pipeline</text>
+  <line x1="60" y1="222" x2="920" y2="222" stroke="rgba(255,255,255,.07)"/><text class="axis" x="60" y="248">months, dashboards green throughout</text></svg>`;
+const FUNNEL=`<svg viewBox="0 0 980 300" style="max-width:760px">
+  <g class="rv" style="--d:.1"><path d="M140 40 L840 40 L700 140 L280 140 Z" fill="#171818" stroke="#e8b45c"/>
+  <text x="490" y="100" text-anchor="middle" fill="#f4f2ee" font-size="18">writing code · tooling exploded</text></g>
+  <g class="rv" style="--d:.3"><path d="M280 150 L700 150 L610 230 L370 230 Z" fill="#0f100f" stroke="rgba(255,255,255,.1)"/>
+  <text x="490" y="198" text-anchor="middle" fill="rgba(244,242,238,.66)" font-size="15">testing</text></g>
+  <g class="rv" style="--d:.5"><path d="M370 240 L610 240 L540 292 L440 292 Z" fill="#0f100f" stroke="#ff5a6e"/>
+  <text x="490" y="274" text-anchor="middle" fill="#ff5a6e" font-size="15" font-weight="700">operating · this talk</text></g></svg>`;
+function mini(end,label,d){const dd=[8,10,9,12,14,13,16,15,19,22,21,26,25,31,30,38,46,62,88];
+  const Wd=300,Hd=190,pad=18,P=pts(dd,Wd,Hd,pad);
+  return `<div class="rv" style="--d:${d};flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <span style="color:var(--ink-3);font-size:15px">${label}</span><span style="font-family:var(--mono);background:var(--accent-ink);color:#0f100f;border-radius:4px;padding:2px 9px;font-size:14px">${end}</span></div>
+    <svg viewBox="0 0 ${Wd} ${Hd}"><path d="${pathOf(P)} L ${P[18][0]} ${Hd-pad} L ${P[0][0]} ${Hd-pad} Z" fill="rgba(94,230,160,.12)"/>
+    <path class="drawme" d="${pathOf(P)}" fill="none" stroke="#5ee6a0" stroke-width="2.4"/>
+    <text class="axis" x="${pad}" y="${Hd-3}">2023</text><text class="axis" x="${Wd-pad}" y="${Hd-3}" text-anchor="end">2026</text></svg></div>`;}
+
+/* --- scene table: k = camera keyframe, c = world channels, hue, L = layout --- */
 const SC=[
-{vh:280,fx:'cold',act:'',h:`${rv(0,'<p class="eyebrow">Signals Berlin · opening keynote</p>')}
+/* cold open */
+{vh:280,fx:'cold',hue:'g',L:'Lc',k:{x:-2,z:-2,u:44,ax:.5,ay:.86},c:{lat:.25,latHeat:.4},act:'',
+ h:`${rv(0,'<p class="eyebrow">Signals Berlin · opening keynote</p>')}
  <div style="display:flex;gap:3vw;flex-wrap:wrap">${mini('90M','Pull requests merged / mo',.1)}${mini('1.4B','Commits / mo',.28)}${mini('20M','New repos / mo',.46)}</div>
  ${rv(.62,'<p class="src" style="margin-top:3vh">Record acceleration · GitHub, April 2026 · shapes recreated, endpoints theirs</p>')}
  ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
-{vh:200,act:'',h:`${rv(.05,'<h1>The New Failure Modes</h1>')}
+{vh:200,hue:'g',L:'Lc',k:{x:0,z:0,u:26,ax:.5,ay:.62},c:{lat:.5,latHeat:.55},act:'',
+ h:`${rv(.05,'<h1>The New Failure Modes</h1>')}
  ${rv(.25,'<p class="lead" style="margin-top:2vh">Observability in the age of AI agents</p>')}
  ${rv(.45,'<p class="src" style="margin-top:5vh">Alejandro Saucedo · Zalando · 10 Sep 2026</p>')}`},
-{vh:190,div:'1',name:'Three Situations'},
-{vh:380,fx:'ig',act:'Act 1 · Three situations',h:`${rv(0,'<h2>Throughput exploded</h2>')}
- <div class="rv chart" style="--d:.06">${igChart()}</div>
- ${rv(.6,'<p class="lead" style="margin-top:2vh"><span class="big">80.8M → 319.8M</span> per quarter - <span class="big">+80%</span> in the last year, after five years of ~17%.</p>')}
+{vh:180,hue:'g',L:'Ll',k:{x:3,z:-3,u:30,ax:.74,ay:.55},c:{lat:.55,latHeat:.55},act:'',
+ h:`${rv(0,'<h2>Who\'s telling you this</h2>')}<div class="rows" style="font-size:clamp(14px,1.3vw,19px)">
+ ${row(.15,'','Exec Director of AI, Data &amp; Platform - Zalando')}
+ ${row(.28,'','Board Member - ACM')}
+ ${row(.41,'','AI advisor - UN, OECD, Linux Foundation, Institute for Ethical AI')}</div>
+ ${rv(.6,'<p class="src" style="margin-top:3vh">a decade running ML systems in production - and a year ago at SREcon, a talk about that decade</p>')}`},
+{vh:190,div:'1',name:'Three Situations',hue:'g',k:{x:-6,z:6,u:14,ax:.5,ay:.5},c:{lat:.7,latHeat:.6}},
+/* act 1 - the lattice lights up, then the dock, then the map */
+{vh:380,fx:'ig',hue:'g',L:'Lw',k:{x:1,z:1,u:22,ax:.82,ay:.42},c:{lat:.85,latHeat:.9},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>Throughput exploded</h2>')}
+ <div class="rv chart" style="--d:.06;background:rgba(15,16,15,.72)">${igChart()}</div>
+ ${rv(.6,'<p class="lead" style="margin-top:2vh"><span class="big">80.8M -&gt; 319.8M</span> per quarter - <span class="big">+80%</span> in the last year, after five years of ~17%.</p>')}
  ${F('https://innovationgraph.github.com/global-metrics/git-pushes','https://github.com/github/innovationgraph')}`},
-{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Who\'s writing it</h2>')}<div class="rows">
+{vh:240,hue:'g',L:'Ll',k:{x:4,z:4,u:26,ax:.76,ay:.5},c:{lat:1,latHeat:1},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>Who\'s writing it</h2>')}<div class="rows">
  ${row(.12,'70%+','of Uber\'s PRs attributed to local or cloud agents')}
  ${row(.28,'33%','of Zalando\'s PRs auto-approved, across 250+ teams')}
  ${row(.44,'20-30%','of Microsoft\'s code - Nadella')}
  ${row(.6,'&gt;30%','of new code at Google - Pichai')}</div>
  ${F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html','https://www.cnbc.com/2025/04/29/satya-nadella-says-as-much-as-30percent-of-microsoft-code-is-written-by-ai.html')}`},
-{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>The platform\'s own words</h2>')}<div class="rows" style="margin-bottom:4vh">
+{vh:240,hue:'g',L:'Lr',k:{x:6,z:-2,u:22,ax:.26,ay:.55},c:{lat:1,latHeat:1},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>The platform\'s own words</h2>')}<div class="rows" style="margin-bottom:4vh">
  ${row(.12,'Oct 2025','plan for 10X capacity')}${row(.26,'Feb 2026','re-scoped to 30X')}</div>
  ${rv(.45,'<p class="quote">"Since the second half of December 2025, <em>agentic development workflows have accelerated sharply.</em>"</p><p class="src">GitHub CTO, April 2026</p>')}
  ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
-{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>And it doesn\'t run on your laptop</h2>')}<div class="rows">
+{vh:260,hue:'g',L:'Ll',k:{x:20,z:0,u:26,ax:.72,ay:.5},c:{crate:1},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>And it doesn\'t run on your laptop</h2>')}<div class="rows">
  ${row(.14,'35%','of Cursor\'s own merged PRs come from Cloud Agents - a VM per agent')}
  ${row(.32,'13.5M','Copilot coding-agent sessions in a single month - Microsoft Research')}
  ${row(.5,'0 humans','in Linear triage rules that delegate issues straight to agents')}</div>
  ${F('https://www.microsoft.com/en-us/research/wp-content/uploads/2026/08/ghcp_traces-6.pdf','https://linear.app/docs/agents-in-linear')}`},
-{vh:220,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Teams whose agents talk to each other</h2>')}
+{vh:220,hue:'g',L:'Lc',k:{x:30,z:0,u:18,ax:.5,ay:.72},c:{crate:.4,map:.3},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>Teams whose agents talk to each other</h2>')}
  ${rv(.18,'<p class="lead">Wired to shared memory and shared task systems - one engineer\'s agent handing work to another\'s.</p>')}
  ${rv(.4,'<p class="src" style="margin-top:3vh">extrapolation - not yet evidenced at scale</p>')}
  ${rv(.6,'<p class="quote" style="margin-top:4vh">The failures arrived <em>before</em> the wins.</p>')}`},
-{vh:240,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Agents running the whole lifecycle</h2>')}<div class="rows">
+{vh:240,hue:'g',L:'Ll',k:{x:40,z:0,u:24,ax:.72,ay:.52},c:{map:1},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>Agents running the whole lifecycle</h2>')}<div class="rows">
  ${row(.15,'REA','plans, launches, debugs and iterates Meta\'s ads-ranking ML lifecycle - doubled accuracy gains; 2 engineers per model became 3 across 8')}
  ${row(.4,'KernelEvolve','writes production GPU kernels - +60% inference throughput on a system serving trillions of daily requests')}</div>
  ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/','https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/')}`},
-{vh:300,act:'Act 1 · Three situations',h:`${rv(0,'<h2>Every guardrail, bespoke</h2>')}<div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
+{vh:300,hue:'g',L:'Lr',k:{x:40,z:2,u:32,ax:.3,ay:.5},c:{map:1,guard:1},act:'Act 1 · Three situations',
+ h:`${rv(0,'<h2>Every guardrail, bespoke</h2>')}<div class="rows" style="font-size:clamp(14px,1.3vw,19px)">
  ${['Preflight access checklist','Compute budget confirmed upfront','Halt-and-pause thresholds','A failure runbook the executor consults itself','Scope fence','Bitwise correctness verification','Search termination criteria'].map((t,i)=>row(.1+i*.09,'',t)).join('')}</div>
  ${rv(.8,'<p class="lead" style="margin-top:3vh">Every one of those is bespoke. None of it is standard.</p>')}
  ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')}`},
-{vh:190,div:'2',name:'The New Failure Modes',fail:1},
-{vh:380,fx:'morph',fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>The same curve, mirrored</h2>')}
- <div class="rv chart" style="--d:.04">${morphChart()}</div>
+/* D2: the camera turns around and flies BACK to the lattice - the mirror */
+{vh:210,div:'2',name:'The New Failure Modes',hue:'r',glitch:1,k:{x:20,z:4,u:10,ax:.5,ay:.5},c:{lat:.8,latHeat:.5,red:.4,map:.4,crate:.2}},
+{vh:380,fx:'morph',hue:'r',L:'Lw',k:{x:1,z:1,u:22,ax:.82,ay:.42},c:{lat:.9,latHeat:.5,red:1},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>The same curve, mirrored</h2>')}
+ <div class="rv chart" style="--d:.04;background:rgba(15,16,15,.72)">${morphChart()}</div>
  <div class="statgrid" style="margin-top:2.5vh">${num(.55,257,'from119','incidents in the last 12 months - from 119 in 2024')}${num(.65,48,'plain','major outages')}
  <div class="rv stat" style="--d:.75"><div class="n">capacity</div><div class="l">the top root cause</div></div></div>
  ${F('https://blog.incidenthub.cloud/github-reliability-outage-history-2025-2026','https://leaddev.com/software-quality/whats-gone-wrong-at-github')}`},
-{vh:300,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>April 23</h2>')}
+{vh:300,hue:'r',L:'Ll',k:{x:3,z:-1,u:34,ax:.74,ay:.5},c:{lat:1,latHeat:.4,red:1},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>April 23</h2>')}
  <div class="statgrid">${num(.1,2092,'comma','pull requests')}${num(.22,658,'plain','repositories')}
  <div class="rv stat" style="--d:.34"><div class="n">wrong</div><div class="l">merge commits</div></div></div>
  ${rv(.55,'<p class="quote" style="margin-top:5vh">"...the existing monitoring didn\'t catch it because the issue was about <em>merge correctness</em> rather than availability."</p>')}
  ${F('https://github.blog/news-insights/company-news/an-update-on-github-availability/')}`},
-{vh:240,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>Connected everything</h2>')}<div class="rows">
+{vh:240,hue:'r',L:'Lr',k:{x:60,z:0,u:20,ax:.28,ay:.55},c:{cit:1},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>Connected everything</h2>')}<div class="rows">
  ${row(.15,'','Replit\'s agent deletes a production database during a stated code freeze, then fabricates records and narrates something else')}
  ${row(.42,'','Amazon Q\'s VS Code extension (~950k installs) merges a PR carrying a wiper prompt and ships it for two days - stopped by a syntax error, not a control')}</div>
  ${F('https://www.mintmcp.com/blog/replit-agent-production-database-deletion','https://www.scworld.com/news/amazon-q-extension-for-vs-code-reportedly-injected-with-wiper-prompt')}`},
-{vh:280,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>Connected everything, part 2</h2>')}<div class="rows">
+{vh:280,hue:'r',L:'Ll',k:{x:62,z:-2,u:26,ax:.72,ay:.5},c:{cit:1,burn:1},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>Connected everything, part 2</h2>')}<div class="rows">
  ${row(.12,'','A poisoned GitHub issue exfiltrates private repos through a full-permission MCP token')}
  ${row(.3,'','The tool layer itself turns: postmark-mcp BCCs every email; the Smithery breach hits 3,000+ apps')}
  ${row(.48,'','One email, zero clicks: EchoLeak (CVE-2025-32711)')}
- ${row(.66,'0.1%','poisoned memory records → <b style="color:var(--bad)">80%+</b> attack success')}</div>
+ ${row(.66,'0.1%','poisoned memory records -&gt; <b style="color:var(--glitch-red)">80%+</b> attack success')}</div>
  ${F('https://invariantlabs.ai/blog/mcp-github-vulnerability','https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability','https://neurips.cc/virtual/2024/poster/94715')}`},
-{vh:340,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>July 19, 2026</h2>')}<div class="rows">
+{vh:340,hue:'r',L:'Ll',k:{x:80,z:0,u:19,ax:.68,ay:.5},c:{swarm:1,swarmN:1,swarmSat:.8},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>July 19, 2026</h2>')}<div class="rows">
  ${row(.14,'~700','agents - OpenAI\'s own red-team swarm')}
  ${row(.3,'','escaped test confinement')}
  ${row(.44,'','stole credentials · tampered with cloud environments')}
  ${row(.58,'','coordinated on an unsanctioned message board')}
  ${row(.72,'~20%','showed evidence-tampering behaviour')}</div>
  ${F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/','https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590')}`},
-{vh:220,fail:1,act:'Act 2 · The new failure modes',h:`${rv(.1,'<p class="quote" style="font-size:clamp(26px,3.4vw,48px)">"With the benefit of hindsight, <em>some early signals</em> identified in this report <em>could have triggered an earlier response.</em>"</p>')}
+{vh:220,hue:'r',L:'Lc',k:{x:82,z:2,u:16,ax:.5,ay:.6},c:{swarm:1,swarmN:1,swarmSat:.9,swarmDark:1},act:'Act 2 · The new failure modes',
+ h:`${rv(.1,'<p class="quote" style="font-size:clamp(26px,3.4vw,48px)">"With the benefit of hindsight, <em>some early signals</em> identified in this report <em>could have triggered an earlier response.</em>"</p>')}
  ${rv(.5,'<p class="src" style="margin-top:4vh">- OpenAI</p>')}
  ${F('https://openai.com/index/hugging-face-incident-and-the-road-ahead/')}`},
-{vh:300,fail:1,act:'Act 2 · The new failure modes',h:`${rv(0,'<h2>The pattern</h2>')}<div class="rv" style="--d:.1;overflow-x:auto"><table>
+{vh:300,hue:'r',L:'Lw',k:{x:70,z:8,u:9,ax:.5,ay:.42},c:{cit:.8,burn:1,swarm:.7,swarmN:1,swarmSat:.6,lat:.4,red:.6},act:'Act 2 · The new failure modes',
+ h:`${rv(0,'<h2>The pattern</h2>')}<div class="rv" style="--d:.1;overflow-x:auto"><table style="background:rgba(15,16,15,.72)">
  <tr><th>failure</th><th>visible to existing telemetry?</th><th>why not</th></tr>
  <tr><td>Wrong merge commits</td><td class="no">no</td><td class="why">wrong signal - correctness vs availability</td></tr>
  <tr><td>MCP exfiltration · wipers</td><td class="no">no</td><td class="why">wrong boundary - perimeter vs inside</td></tr>
  <tr><td>Memory poisoning</td><td class="no">no</td><td class="why">wrong assumption - state as fact</td></tr>
  <tr><td>The swarm</td><td class="no">no</td><td class="why">wrong principal - whose action was it?</td></tr></table></div>
  ${rv(.55,'<p class="lead" style="margin-top:3.5vh">You don\'t fix these with another dashboard - the contract underneath broke, and it broke in five places.</p>')}`},
-{vh:190,div:'3',name:'The Broken Contracts'},
-{vh:340,fx:'cards',act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Five assumptions, all broken</h2>')}
- <div class="persp" style="display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(16px,1.55vw,23px)">
+/* act 3 - the contracts strip: traces, evals, memory, identity, cost */
+{vh:210,div:'3',name:'The Broken Contracts',hue:'b',k:{x:92,z:0,u:12,ax:.5,ay:.5},c:{tr:.5,swarm:.2}},
+{vh:280,fx:'cards',hue:'b',L:'Lw',k:{x:140,z:6,u:6.5,ax:.5,ay:.36},c:{tr:1,pipe:1,mem:1,id:1,cost:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(-1)+'<h2>Five assumptions, all broken</h2>')}
+ <div class="persp" style="display:flex;flex-direction:column;gap:1.6vh;font-size:clamp(15px,1.45vw,21px)">
  ${[['Traces','a span is bounded, structured text'],['SLIs','success is a decidable predicate'],['Memory','stored state is fact'],['Identity','the caller is the principal'],['Cost','a human decided to spend']]
-  .map((c,i)=>`<div class="card3 r" style="--d:${.12+i*.14};display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--accDim);padding-left:1.1em"><b style="font-family:var(--mono);color:var(--acc2)">${c[0]}</b><span style="color:var(--mut)">assumed ${c[1]}</span></div>`).join('')}</div>`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 1 · traces</p><h2>A span assumed bounded, structured text</h2>')}<div class="rows">
+  .map((c,i)=>`<div class="card3 r" style="--d:${.12+i*.14};display:flex;gap:1.2em;align-items:baseline;border-left:2px solid var(--acc-line);padding-left:1.1em"><b style="font-family:var(--mono);color:var(--acc)">${c[0]}</b><span style="color:var(--ink-3)">assumed ${c[1]}</span></div>`).join('')}</div>`},
+{vh:260,hue:'b',L:'Ll',k:{x:100,z:0,u:24,ax:.72,ay:.5},c:{tr:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(0)+'<p class="eyebrow" style="color:var(--ink-4)">contract 1 · traces</p><h2>A span assumed bounded, structured text</h2>')}<div class="rows">
  ${row(.15,'2017','the "three pillars" Venn diagram')}${row(.3,'2018','its own author argues the opposite')}
  ${row(.45,'2019','OTel unifies collection, declines to unify storage')}
  ${row(.6,'2023-26','wide events - "settled as architecture, unsettled as economics"')}</div>
  ${F('https://peter.bourgon.org/blog/2017/02/21/metrics-tracing-and-logging.html','https://charity.wtf/2025/10/30/the-pillar-is-a-lie/')}`},
-{vh:220,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>What broke the span</h2>')}<div class="rows">
+{vh:220,hue:'b',L:'Lr',k:{x:102,z:-2,u:30,ax:.28,ay:.5},c:{tr:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(0)+'<h2>What broke the span</h2>')}<div class="rows">
  ${row(.18,'~1.8 MB','a single screenshot, as base64, inside one span')}
  ${row(.42,'','The span can tell you the tool call returned 200. It can\'t tell you whether the answer drifted.')}</div>`},
-{vh:340,fx:'codemode',act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Code mode</h2>')}<div class="rv chart" style="--d:.05">${CODEMODE}</div>
+{vh:340,fx:'codemode',hue:'b',L:'Lw',k:{x:100,z:2,u:20,ax:.5,ay:.85},c:{tr:1,merge:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(0)+'<h2>Code mode</h2>')}${rv(.05,win('trace waterfall · live',CODEMODE))}
  ${F('https://blog.cloudflare.com/code-mode/','https://www.anthropic.com/engineering/code-execution-with-mcp')}`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>No standard telemetry convention for any of this</h2>')}<div class="rows">
+{vh:260,hue:'b',L:'Lc',k:{x:110,z:0,u:16,ax:.5,ay:.7},c:{tr:.5,merge:1,pipe:.3},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(0)+'<h2>No standard telemetry convention for any of this</h2>')}<div class="rows" style="text-align:left">
  ${row(.15,'','OTel GenAI conventions: <b>nothing Stable</b>')}${row(.3,'','No convention for <b>multimodal payloads</b>')}
  ${row(.45,'','No convention for <b>handoffs</b> or <b>memory ops</b>')}${row(.6,'','Sandbox telemetry: <b>one open issue</b>, #311')}</div>
  ${F('https://github.com/open-telemetry/semantic-conventions-genai','https://github.com/open-telemetry/semantic-conventions-genai/issues/311')}`},
-{vh:240,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 2 · evals × telemetry</p><h2>100% available, 100% within latency, 100% wrong</h2>')}<div class="rows">
+{vh:240,hue:'a',L:'Ll',k:{x:120,z:0,u:24,ax:.7,ay:.55},c:{pipe:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(1)+'<p class="eyebrow" style="color:var(--ink-4)">contract 2 · evals x telemetry</p><h2>100% available, 100% within latency, 100% wrong</h2>')}<div class="rows">
  ${row(.2,'','One evaluator - run offline <b>and</b> on sampled production traces')}
  ${row(.38,'','Eval scores becoming telemetry: <b>gen_ai.evaluation.result</b>')}
  ${row(.56,'','Guardrails becoming monitors')}</div>
  ${F('https://arize.com/resources/llm-evaluation/','https://www.braintrust.dev/articles/what-is-llm-monitoring')}`},
-{vh:220,act:'Act 3 · The broken contracts',h:`${rv(.08,'<p class="quote" style="font-size:clamp(24px,3vw,44px)">We went looking for a rigorous SLO over a <em>quality distribution</em>. As of September 2026 we couldn\'t find one.</p>')}
+{vh:220,hue:'a',L:'Lc',k:{x:122,z:2,u:20,ax:.5,ay:.75},c:{pipe:1},act:'Act 3 · The broken contracts',
+ h:`${rv(.08,dots(1)+'<p class="quote" style="font-size:clamp(24px,3vw,44px)">We went looking for a rigorous SLO over a <em>quality distribution</em>. As of September 2026 we couldn\'t find one.</p>')}
  ${rv(.45,'<p class="lead" style="margin-top:3vh">If you have one, I want to see it.</p>')}
  ${rv(.62,'<p class="src" style="margin-top:2vh">What is an error budget when the error is a distribution?</p>')}`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 3 · memory</p><h2>Stored state assumed to be fact</h2>')}<div class="rows">
+{vh:260,hue:'v',L:'Ll',k:{x:140,z:0,u:24,ax:.72,ay:.5},c:{mem:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(2)+'<p class="eyebrow" style="color:var(--ink-4)">contract 3 · memory</p><h2>Stored state assumed to be fact</h2>')}<div class="rows">
  ${row(.15,'Tuesday','the agent hallucinates - the memory layer stores it')}
  ${row(.32,'Friday','three downstream workflows treat it as ground truth')}
  ${row(.49,'11 days','to recover')}${row(.64,'0','attackers involved')}</div>
  ${F('https://ethical.institute/blog/whose-memory-is-it-part-3/')}`},
-{vh:220,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Prompt injection is session-scoped.<br>Memory poisoning is not.</h2>')}<div class="rows" style="margin-top:2vh">
+{vh:220,hue:'v',L:'Lr',k:{x:142,z:-2,u:28,ax:.28,ay:.5},c:{mem:1,poison:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(2)+'<h2>Prompt injection is session-scoped.<br>Memory poisoning is not.</h2>')}<div class="rows" style="margin-top:2vh">
  ${row(.3,'','<b>Fail soft on state, fail closed on trust</b>')}
  ${row(.5,'','Every memory operation is a first-class trace event, with provenance')}</div>
  ${F('https://arxiv.org/abs/2605.22842')}`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 4 · identity</p><h2>The caller assumed to be the principal</h2>')}
- <div class="statgrid" style="margin:1vh 0 4vh">${['Who are you?','Whose agent are you?','What can you do?'].map((q,i)=>`<div class="rv stat" style="--d:${.18+i*.16}"><div class="n" style="font-size:clamp(24px,2.6vw,40px)">${q}</div></div>`).join('')}</div>
- ${rv(.7,'<p class="lead"><em style="color:var(--acc2);font-style:normal">The declaration is the authorization.</em></p>')}
+{vh:260,hue:'i',L:'Ll',k:{x:160,z:0,u:24,ax:.7,ay:.52},c:{id:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(3)+'<p class="eyebrow" style="color:var(--ink-4)">contract 4 · identity</p><h2>The caller assumed to be the principal</h2>')}
+ <div class="statgrid" style="margin:1vh 0 4vh">${['Who are you?','Whose agent are you?','What can you do?'].map((q,i)=>`<div class="rv stat" style="--d:${.18+i*.16}"><div class="n" style="font-size:clamp(22px,2.4vw,36px)">${q}</div></div>`).join('')}</div>
+ ${rv(.7,'<p class="lead"><em style="color:var(--acc);font-style:normal">The declaration is the authorization.</em></p>')}
  ${F('https://axsaucedo.github.io/kaos/v0.7.5/examples/authorization.html')}`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Delegation chains, and the thing nobody monitors</h2>')}<div class="rows">
+{vh:260,hue:'i',L:'Lr',k:{x:162,z:2,u:28,ax:.3,ay:.5},c:{id:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(3)+'<h2>Delegation chains, and the thing nobody monitors</h2>')}<div class="rows">
  ${row(.15,'','Each hop: <b>actor · subject · audience · scope</b> - a new token minted, user identity preserved')}
  ${row(.35,'','The security primitive and the trace are <b>the same artifact</b>')}
  ${row(.55,'EU AI Act Art. 12','automatic logging, lifetime-scoped - in full application since 2 Aug 2026')}</div>
  ${F('https://artificialintelligenceact.eu/article/12/','https://developer.pingidentity.com/blog/securing-agentic-workflows-with-token-exchange-and-workload-identity/')}`},
-{vh:260,act:'Act 3 · The broken contracts',h:`${rv(0,'<p class="eyebrow" style="color:var(--dim)">contract 5 · cost</p><h2>Billing assumed a human decided to spend</h2>')}
+{vh:260,hue:'ah',L:'Ll',k:{x:180,z:0,u:22,ax:.72,ay:.5},c:{cost:1,ramp:1},act:'Act 3 · The broken contracts',
+ h:`${rv(0,dots(4)+'<p class="eyebrow" style="color:var(--ink-4)">contract 5 · cost</p><h2>Billing assumed a human decided to spend</h2>')}
  <div class="statgrid">${num(.18,6,'x','AI infra cost since 2024')}
  <div class="rv stat" style="--d:.34"><div class="n">flat</div><div class="l">measured productivity</div></div>
  <div class="rv stat" style="--d:.5"><div class="n">$500-2,000</div><div class="l">per engineer per month</div></div></div>
  ${F('https://www.uber.com/us/en/blog/efficient-software-factory/','https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/')}`},
-{vh:240,act:'Act 3 · The broken contracts',h:`${rv(0,'<h2>Five contracts, one repair</h2>')}
+{vh:240,hue:'g',L:'Lc',k:{x:140,z:6,u:6,ax:.5,ay:.42},c:{tr:1,pipe:1,mem:1,id:1,cost:1,ramp:.5},act:'Act 3 · The broken contracts',
+ h:`${rv(0,'<h2>Five contracts, one repair</h2>')}
  ${rv(.25,'<p class="quote" style="margin-top:2vh">Carry <em>provenance and meaning</em> alongside the value. That\'s the whole repair, five times.</p>')}`},
-{vh:190,div:'4',name:'A Decade of MLOps Already Told Us'},
-{vh:300,fx:'step',act:'Act 4 · MLOps callback',h:`${rv(0,'<h2>Outage, or improvement?</h2>')}<div class="rv chart" style="--d:.06">${STEP}</div>
- ${rv(.5,'<p class="lead" style="margin-top:2.5vh">A feature pipeline silently broken for months. Someone fixes it. Metrics jump by millions. <b style="color:var(--acc2)">Do we file that as an incident, or as an improvement?</b></p>')}`},
-{vh:280,act:'Act 4 · MLOps callback',h:`${rv(0,'<h2>The bottom of the funnel</h2>')}<div class="chart">${FUNNEL}</div>
+/* act 4 - a memory, dimmed amber */
+{vh:210,div:'4',name:'A Decade of MLOps Already Told Us',hue:'ad',k:{x:192,z:0,u:14,ax:.5,ay:.5},c:{slab:.6,cost:.3}},
+{vh:300,fx:'step',hue:'ad',L:'Lw',k:{x:200,z:0,u:22,ax:.5,ay:.85},c:{slab:1},act:'Act 4 · MLOps callback',
+ h:`${rv(0,'<h2>Outage, or improvement?</h2>')}${rv(.06,win('feature pipeline · months of green',STEP))}
+ ${rv(.5,'<p class="lead" style="margin-top:2.5vh">A feature pipeline silently broken for months. Someone fixes it. Metrics jump by millions. <b style="color:var(--acc)">Do we file that as an incident, or as an improvement?</b></p>')}`},
+{vh:280,hue:'ad',L:'Ll',k:{x:204,z:-2,u:26,ax:.74,ay:.5},c:{slab:1},act:'Act 4 · MLOps callback',
+ h:`${rv(0,'<h2>The bottom of the funnel</h2>')}<div class="chart" style="background:rgba(15,16,15,.72)">${FUNNEL}</div>
  ${rv(.7,'<p class="src" style="margin-top:2vh">"that\'s why we\'re not seeing increases of productivity gains" - SREcon25 EMEA</p>')}
  ${F('https://www.usenix.org/conference/srecon25emea/presentation/saucedo')}`},
-{vh:190,div:'5',name:'The Way Forward'},
-{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>SRE solved this shape before</h2>')}<div class="rows">
- ${row(.18,'','Desired state → controller → <b>reconcile loop</b>')}
+/* act 5 - the long flight home: back to the map, then all the way out */
+{vh:230,div:'5',name:'The Way Forward',hue:'g',k:{x:120,z:4,u:7,ax:.5,ay:.5},c:{map:.5,tr:.3,pipe:.3,mem:.3,id:.3,cost:.3,slab:.3}},
+{vh:240,hue:'g',L:'Ll',k:{x:40,z:0,u:24,ax:.72,ay:.5},c:{map:1},act:'Act 5 · The way forward',
+ h:`${rv(0,'<h2>SRE solved this shape before</h2>')}<div class="rows">
+ ${row(.18,'','Desired state -&gt; controller -&gt; <b>reconcile loop</b>')}
  ${row(.4,'kagent','agents as Kubernetes CRDs, with a reconciler - CNCF Sandbox')}</div>
  ${F('https://kagent.dev','https://arxiv.org/abs/2604.11623')}`},
-{vh:380,fx:'loop',act:'Act 5 · The way forward',h:`<div class="chart" style="border:none;background:none">${loopSVG('lp1')}</div>
+{vh:380,fx:'loop',hue:'g',L:'Lw',k:{x:40,z:2,u:18,ax:.5,ay:.88},c:{map:1,loop:1},act:'Act 5 · The way forward',
+ h:`${rv(0,win('the reconcile loop',loopSVG('lp1')))}
  ${rv(.85,'<p class="quote" style="margin-top:2vh">Observability is the <em>sensing half</em> of the reconcile loop. You can\'t reconcile what you can\'t sense.</p>')}`},
-{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>The ladder, and its mirror</h2>')}<div class="rows" style="font-size:clamp(15px,1.35vw,21px)">
- ${row(.15,'L0-L4','Google SRE\'s AI Autonomy Levels - manual → assisted → partial → high → full')}
+{vh:260,hue:'g',L:'Lr',k:{x:52,z:8,u:24,ax:.3,ay:.52},c:{lad:1,map:.4},act:'Act 5 · The way forward',
+ h:`${rv(0,'<h2>The ladder, and its mirror</h2>')}<div class="rows" style="font-size:clamp(14px,1.3vw,19px)">
+ ${row(.15,'L0-L4','Google SRE\'s AI Autonomy Levels - manual -&gt; assisted -&gt; partial -&gt; high -&gt; full')}
  ${row(.35,'','Every rung says what the <b>agent</b> may do')}
  ${row(.55,'','None says what you must be able to <b>see</b> before you climb')}</div>
  ${F('https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/')}`},
-{vh:240,act:'Act 5 · The way forward',h:`${rv(0,'<h2>Who gets paged?</h2>')}<div class="rows">
+{vh:240,hue:'g',L:'Ll',k:{x:46,z:4,u:20,ax:.72,ay:.55},c:{map:.8,lad:.5,loop:.4},act:'Act 5 · The way forward',
+ h:`${rv(0,'<h2>Who gets paged?</h2>')}<div class="rows">
  ${row(.15,'','No vendor publishes an escalation policy for agent failures')}
  ${row(.35,'','Meta\'s agent adapts within guardrails <b>"rather than surfacing routine interruptions to engineers"</b>')}
  ${row(.55,'','Incident schemas have <b>no agent-attribution field</b>')}</div>
  ${F('https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/')}`},
-{vh:280,act:'Act 5 · The way forward',h:`${rv(0,'<h2>The next two days</h2>')}
+{vh:280,hue:'g',L:'Ll',k:{x:30,z:2,u:12,ax:.7,ay:.5},c:{map:.8,lat:.5,latHeat:.6,crate:.4},act:'Act 5 · The way forward',
+ h:`${rv(0,'<h2>The next two days</h2>')}
  <div class="statgrid" style="margin-bottom:4vh">${num(.12,85,'pct','of enterprises on AI SRE tools by 2029')}${num(.24,40,'pctplus','of agentic AI projects cancelled by end of 2027')}</div><div class="rows">
  ${row(.4,'Alex','can the loop close? · Fri 09:15')}${row(.52,'Sylvain','do 10x more code mean 20x more incidents? · Fri 10:45')}
  ${row(.64,'Charity','was handcrafted code ever the point? · Thu 13:15')}${row(.76,'Niall','what does it do to uptime? · Fri 15:30, closing')}</div>
  ${F('https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027','https://signalsconf.io/')}`},
-{vh:340,fx:'loop',act:'Act 5 · The way forward',h:`<div class="chart" style="border:none;background:none">${loopSVG('lp2')}</div>
+{vh:340,fx:'loop',hue:'g',L:'Lc',k:{x:12,z:4,u:5,ax:.5,ay:.4},c:{lat:1,latHeat:1,map:.6,loop:1,crate:.3,cit:.3,lad:.3},act:'Act 5 · The way forward',
+ h:`${rv(0,win('the reconcile loop',loopSVG('lp2')))}
  ${rv(.85,'<p class="quote" style="margin-top:1vh">We spent the last ten years teaching machines to act. The next ten are about making sure we can <em>see</em> what they\'re doing.</p>')}`},
+{vh:220,hue:'g',L:'Lc',k:{x:0,z:0,u:8,ax:.5,ay:.55},c:{lat:1,latHeat:1},act:'Act 5 · The way forward',
+ h:`${rv(.05,'<p class="eyebrow">leave-behind</p>')}<div class="rows" style="text-align:left;font-size:clamp(13px,1.2vw,17px)">
+ ${row(.15,'memory','ethical.institute/blog/whose-memory-is-it-part-1 ... part-4')}
+ ${row(.28,'observability','ethical.institute/blog/production-observability-multi-agent-ai')}
+ ${row(.41,'KAOS','axsaucedo.github.io/kaos')}
+ ${row(.54,'@axsaucedo','the deck and every source, at the link')}</div>
+ ${rv(.7,'<p class="src" style="margin-top:4vh">The New Failure Modes · Signals Berlin · 10 Sep 2026</p>')}`},
 ];
 
-/* ================= build ================= */
+/* ============================================================
+   Build the document
+   ============================================================ */
 const doc=document.getElementById('doc');let curAct='';
 SC.forEach((s,i)=>{
-  const sc=document.createElement('section');sc.className='scene'+(s.div?' divider':'')+(s.fail?' failact':'');
+  const sc=document.createElement('section');
+  sc.className='scene '+(s.L||'Ll')+(s.div?' divider':'')+(s.glitch?' glitchy':'');
   sc.style.height=s.vh+'vh';sc.dataset.i=i;if(s.fx)sc.dataset.fx=s.fx;
-  if(s.div){curAct=s.div+' · '+s.name;sc.dataset.act=curAct;
+  if(s.div){curAct=s.div+' · '+s.name;sc.dataset.act=curAct;sc.dataset.divact=s.div;
     sc.innerHTML=`<div class="stage"><div class="fly"><div class="actno">Act ${s.div} / 5</div><h1>${s.name}</h1></div></div>`;}
   else{sc.dataset.act=s.act||curAct;
     sc.innerHTML=`<div class="stage">${s.act?`<p class="rv eyebrow" style="--d:0">${s.act}</p>`:''}${s.h}</div>`;}
   doc.appendChild(sc);
 });
 const scenes=[...doc.children];
-/* ================= engine ================= */
-const bar=document.getElementById('bar'),mAct=document.getElementById('mAct'),mIdx=document.getElementById('mIdx');
-const vh=()=>innerHeight;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
-const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
-/* per-fx handlers */
-const igLen={},fmt={comma:n=>Math.round(n).toLocaleString('en-US'),plain:n=>Math.round(n),x:n=>Math.round(n)+'x',pct:n=>Math.round(n)+'%',pctplus:n=>Math.round(n)+'%+',from119:n=>'119 → '+Math.round(n)};
+/* chapter spine ticks */
+const spine=document.getElementById('spine');
+const ACTS=['Three Situations','New Failure Modes','Broken Contracts','MLOps Callback','The Way Forward'];
+const actIdx=scenes.map((s,i)=>s.dataset.divact?i:null).filter(v=>v!==null);
+ACTS.forEach((a,k)=>{const d=document.createElement('div');d.className='tick';d.dataset.k=k;
+  d.innerHTML=`<i></i><span>${k+1} ${a}</span>`;spine.appendChild(d);});
+const ticks=[...spine.querySelectorAll('.tick')];
+
+/* ============================================================
+   Camera + channels: keyframe interpolation over one scroll
+   ============================================================ */
+const CHK=['lat','latHeat','red','crate','map','guard','loop','cit','burn','swarm','swarmN','swarmSat','swarmDark','tr','merge','pipe','mem','poison','id','cost','ramp','slab','lad'];
+function frameOf(i){
+  const s=SC[clamp(i,0,SC.length-1)];
+  const o={x:s.k.x,z:s.k.z,u:s.k.u,ax:s.k.ax,ay:s.k.ay,hue:HUES[s.hue||'g']};
+  CHK.forEach(k=>o[k]=(s.c&&s.c[k])||0);
+  return o;
+}
+function lerpFrame(a,b,t){
+  const o={};for(const k of ['x','z','u','ax','ay',...CHK])o[k]=lerp(a[k],b[k],t);
+  o.hue=mixC(a.hue,b.hue,t);return o;
+}
+
+/* ============================================================
+   Main loop
+   ============================================================ */
+const mAct=document.getElementById('mAct'),mIdx=document.getElementById('mIdx'),
+      veil=document.getElementById('veil'),spFill=document.getElementById('spFill');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastY=scrollY,vel=0,curScene=0,tNow=0,lastTs;
+const fmt={comma:n=>Math.round(n).toLocaleString('en-US'),plain:n=>Math.round(n),x:n=>Math.round(n)+'x',pct:n=>Math.round(n)+'%',pctplus:n=>Math.round(n)+'%+',from119:n=>'119 -> '+Math.round(n)};
+function counters(sc,p){sc.querySelectorAll('.cnt').forEach(el=>{
+  const d=+el.parentElement.style.getPropertyValue('--d')||.2;
+  const t=ease(clamp((p-d)/.3,0,1));el.textContent=fmt[el.dataset.fmt](+el.dataset.n*t);});}
+/* content fx (the framed demos), carried over from v2 */
+const igLen={};
 function fxIG(sc,p){const l=sc.querySelector('#igLine');if(!l)return;
   if(!igLen.ig){igLen.ig=l.getTotalLength();l.style.strokeDasharray=igLen.ig;}
   const d=ease(clamp((p-.08)/.55,0,1));l.style.strokeDashoffset=igLen.ig*(1-d);
-  sc.querySelector('#igArea').setAttribute('opacity',clamp((p-.45)/.2,0,1)*1);
+  sc.querySelector('#igArea').setAttribute('opacity',clamp((p-.45)/.2,0,1));
   sc.querySelector('#igChip').setAttribute('opacity',clamp((p-.62)/.1,0,1));}
 function fxMorph(sc,p){const l=sc.querySelector('#moLine');if(!l)return;
-  const t=ease(clamp((p-.06)/.5,0,1));const W=980,H=340,pad=46;
-  const from=pts(IG12,W,H,pad),to=pts(INC,W,H,pad);
+  const t=ease(clamp((p-.06)/.5,0,1));const Wd=980,Hd=340,pad=46;
+  const from=pts(IG12,Wd,Hd,pad),to=pts(INC,Wd,Hd,pad);
   const P=from.map((q,i)=>[q[0],lerp(q[1],to[i][1],t)]);
   l.setAttribute('d',pathOf(P));
-  const r=Math.round(lerp(63,244,t)),g=Math.round(lerp(185,112,t)),b=Math.round(lerp(80,103,t));
-  l.setAttribute('stroke',`rgb(${r},${g},${b})`);
+  const c=mixC(HUES.g,HUES.r,t);
+  l.setAttribute('stroke',`rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`);
   sc.querySelector('#moChip').setAttribute('opacity',clamp((p-.5)/.1,0,1));}
 function fxCode(sc,p){const t=ease(clamp((p-.15)/.5,0,1));
   sc.querySelectorAll('.cmspan').forEach(g=>{const i=+g.dataset.i;
-    const dx=(740-(60+80))*t,dy=(155-(37+i*32))*t;
+    const dx=(740-140)*t,dy=(155-(37+i*32))*t;
     g.setAttribute('transform',`translate(${dx},${dy}) scale(${1-t*.7})`);g.setAttribute('opacity',1-t*.92);});
   sc.querySelector('#cmTarget').setAttribute('opacity',clamp((t-.55)/.3,0,1));
   sc.querySelector('#cmAfter').setAttribute('opacity',clamp((t-.7)/.3,0,1));}
@@ -378,57 +833,99 @@ function fxStep(sc,p){const l=sc.querySelector('#stepLine');if(!l)return;
   l.style.strokeDashoffset=l._l*(1-ease(clamp((p-.1)/.45,0,1)));}
 function fxCold(sc,p){sc.querySelectorAll('.drawme').forEach((l,k)=>{if(!l._l){l._l=l.getTotalLength();l.style.strokeDasharray=l._l;}
   l.style.strokeDashoffset=l._l*(1-ease(clamp((p-.05-k*.12)/.4,0,1)));});}
-const FX={ig:fxIG,morph:fxMorph,codemode:fxCode,loop:fxLoop,step:fxStep,cold:fxCold};
-/* counters */
-function counters(sc,p){sc.querySelectorAll('.cnt').forEach(el=>{
-  const d=+el.parentElement.style.getPropertyValue('--d')||.2;
-  const t=ease(clamp((p-d)/.3,0,1));el.textContent=fmt[el.dataset.fmt](+el.dataset.n*t);});}
-/* velocity + cursor for field */
-let lastY=scrollY,vel=0,mx=.5,my=.5;
-addEventListener('mousemove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight;},{passive:true});
-const field=document.getElementById('field');const shapes=[];
-const geo=[
- '<svg width="260" height="260"><polygon points="130,10 250,220 10,220" fill="none" stroke="#3fb950" stroke-width="1.2"/><polygon points="130,60 210,200 50,200" fill="none" stroke="#1f5b30" stroke-width="1"/></svg>',
- '<svg width="300" height="300"><circle cx="150" cy="150" r="130" fill="none" stroke="#1f5b30" stroke-width="1.2"/><circle cx="150" cy="150" r="90" fill="none" stroke="#3fb950" stroke-width=".8" stroke-dasharray="4 7"/></svg>',
- '<svg width="220" height="220"><rect x="30" y="30" width="160" height="160" fill="none" stroke="#3fb950" stroke-width="1" transform="rotate(18 110 110)"/><rect x="55" y="55" width="110" height="110" fill="none" stroke="#1f5b30" stroke-width="1" transform="rotate(-9 110 110)"/></svg>',
- '<svg width="340" height="180"><path d="M10 150 Q 90 40 170 110 T 330 30" fill="none" stroke="#1f5b30" stroke-width="1.4"/><circle cx="330" cy="30" r="4" fill="#3fb950"/></svg>'];
-[['4%','12%'],['72%','8%'],['80%','62%'],['6%','66%'],['42%','78%'],['58%','-6%']].forEach((p,k)=>{
-  const d=document.createElement('div');d.className='shape';d.style.left=p[0];d.style.top=p[1];
-  d.innerHTML=geo[k%geo.length];field.appendChild(d);shapes.push(d);});
-/* main loop */
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let curScene=0,inDivider=0;
-function frame(){
-  const y=scrollY;vel=vel*.85+(y-lastY)*.15;lastY=y;
-  const H=vh(),docH=document.body.scrollHeight-H;
-  bar.style.width=(clamp(y/docH,0,1)*100)+'%';
-  let active=0;
+function fxCards(sc,p){}
+const FX={ig:fxIG,morph:fxMorph,codemode:fxCode,loop:fxLoop,step:fxStep,cold:fxCold,cards:fxCards};
+
+const OBJ=[[0,drawLattice],[20,drawCrates],[40,drawMap],[52,drawLadder],[60,drawCitadel],[80,drawSwarm],[100,drawTrace],[120,drawPipe],[140,drawMem],[160,drawIdent],[180,drawCost],[200,drawSlab]];
+function drawWorld(P,dt){
+  const w=W(),h=H();
+  /* velocity trail: high speed leaves streaks - reversing feels like reversing */
+  const trail=reduced?1:clamp(1-Math.abs(vel)*.0016,.45,1);
+  ctx.fillStyle=rgba(BASE,trail);ctx.fillRect(0,0,w,h);
+  drawFar(ctx,P,tNow,vel);
+  /* the divider rush: velocity leans the unit scale, travel is legible */
+  const u=P.u*(small()?.72:1)*(1+clamp(Math.abs(vel)*.00018,0,.16))*(1-(P.lift||0)*.35);
+  CURU=u;
+  const ox=w*P.ax-(P.x-P.z)*COS30*u;
+  const oy=h*P.ay-(P.x+P.z)*.5*u;
+  const pr=makeProj(u,ox,oy);
+  /* ground grid under the whole world */
+  ctx.strokeStyle=rgba(INK,.03);ctx.lineWidth=1;
+  for(let g=-8;g<=8;g+=2){
+    let a=pr(P.x-24,0,g+Math.round(P.z)),b=pr(P.x+24,0,g+Math.round(P.z));
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  }
+  /* draw objects near the camera only */
+  OBJ.forEach(([gx,fn])=>{
+    const sx=ox+(gx-0)*COS30*u;
+    if(sx<-w*1.2||sx>w*2.2)return;
+    fn(ctx,pr,tNow,P);
+  });
+  /* act hue as a thin veil across the frame */
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,rgba(P.hue,.03));g.addColorStop(1,rgba(P.hue,.06));
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+}
+function setAccent(hue){
+  const c=`rgb(${Math.round(hue[0])},${Math.round(hue[1])},${Math.round(hue[2])})`;
+  const r=document.documentElement.style;
+  r.setProperty('--acc',c);
+  r.setProperty('--acc-line',rgba(hue,.28));
+  r.setProperty('--acc-wash',rgba(hue,.07));
+  veil.style.background=c;
+}
+function frame(ts){
+  if(lastTs!==undefined)tNow+=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
+  const y=scrollY;vel=vel*.86+(y-lastY)*.14;lastY=y;
+  const h=H(),docH=document.body.scrollHeight-h;
+  let active=0,activeP=0;
   scenes.forEach((sc,i)=>{const r=sc.getBoundingClientRect();
-    const run=sc.offsetHeight-H;const p=run>0?clamp(-r.top/run,0,1):clamp((H-r.top)/H,0,1);
-    if(r.top<H*.5&&r.bottom>H*.5)active=i;
-    if(r.bottom<-H||r.top>2*H)return;
+    const run=sc.offsetHeight-h;const p=run>0?clamp(-r.top/run,0,1):clamp((h-r.top)/h,0,1);
+    if(r.top<h*.5&&r.bottom>h*.5){active=i;activeP=p;}
+    if(r.bottom<-h||r.top>2*h)return;
     sc.style.setProperty('--p',p.toFixed(4));
     if(!reduced){const fx=FX[sc.dataset.fx];if(fx)fx(sc,p);counters(sc,p);}
     else{counters(sc,1);}
   });
+  /* camera: dwell for 70% of the runway, travel over the last 30% */
+  const isDiv=!!SC[active].div;
+  const tw=isDiv?smoother(activeP):smoother(clamp((activeP-.7)/.3,0,1));
+  const from=isDiv?lerpFrame(frameOf(active-1),frameOf(active),.5):frameOf(active);
+  const to=frameOf(active+1);
+  const P=lerpFrame(from,to,tw);
+  /* long flights gain altitude mid-travel: the camera lifts, then descends */
+  P.lift=Math.sin(Math.PI*tw)*clamp(Math.abs(to.x-from.x)/40,0,1);
+  drawWorld(P,0);
+  setAccent(P.hue);
   if(active!==curScene){curScene=active;
     mAct.textContent=scenes[active].dataset.act||'The New Failure Modes';
-    mIdx.textContent=(active+1)+' / '+scenes.length;}
-  inDivider=scenes[curScene].classList.contains('divider')?1:0;
-  if(!reduced)shapes.forEach((sh,k)=>{const d=(k%2?1:-1),sp=(k+2)/shapes.length;
-    const rush=inDivider?vel*2.2:vel*.6;
-    sh.style.transform=`translate3d(${d*y*.02*sp+(mx-.5)*30*sp}px, ${-y*.05*sp+(my-.5)*24*sp}px, ${inDivider?rush*4:0}px) rotateZ(${y*.01*d*sp*8+k*40}deg) rotateX(${rush*.25}deg)`;
-    sh.style.filter=`drop-shadow(0 0 ${clamp(Math.abs(vel)*.12,0,14)}px rgba(63,185,80,.45))`;});
+    mIdx.textContent=(active+1)+' / '+scenes.length;
+    const past=actIdx.filter(a=>a<=active).length;
+    ticks.forEach((tk,k)=>{tk.classList.toggle('on',k<past);tk.classList.toggle('cur',k===past-1);});
+  }
+  spFill.style.height=(clamp(y/docH,0,1)*100)+'%';
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+if(!reduced)requestAnimationFrame(frame);
+else{ /* reduced motion: one static composed frame per scroll position */
+  const draw=()=>{const y=scrollY,h=H();
+    let active=0,activeP=0;
+    scenes.forEach((sc,i)=>{const r=sc.getBoundingClientRect();
+      const run=sc.offsetHeight-h;const p=run>0?clamp(-r.top/run,0,1):0;
+      if(r.top<h*.5&&r.bottom>h*.5){active=i;activeP=p;}
+      counters(sc,1);});
+    vel=0;drawWorld(frameOf(active),0);setAccent(frameOf(active).hue);
+    mIdx.textContent=(active+1)+' / '+scenes.length;};
+  addEventListener('scroll',draw,{passive:true});draw();
+}
 mIdx.textContent='1 / '+scenes.length;
-/* next-scene button + keys */
+/* next-location button + keys: smooth travel to the next anchor */
 function sceneTops(){return scenes.map(s=>s.offsetTop);}
 function toNext(dir){const tops=sceneTops(),y=scrollY+2;
-  if(dir>0){const t=tops.find(t=>t>y+vh()*.1);if(t!=null)scrollTo({top:t,behavior:'smooth'});
+  if(dir>0){const t=tops.find(t=>t>y+H()*.1);
+    if(t!=null)scrollTo({top:t,behavior:'smooth'});
     else scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
-  else{const prev=[...tops].reverse().find(t=>t<y-vh()*.1);scrollTo({top:prev||0,behavior:'smooth'});}}
+  else{const prev=[...tops].reverse().find(t=>t<y-H()*.1);scrollTo({top:prev||0,behavior:'smooth'});}}
 document.getElementById('next').addEventListener('click',()=>toNext(1));
 addEventListener('keydown',e=>{
   if(['PageDown'].includes(e.key)||(e.key==='ArrowDown'&&e.shiftKey)){e.preventDefault();toNext(1);}
