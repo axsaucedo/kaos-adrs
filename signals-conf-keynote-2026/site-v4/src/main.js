@@ -4,6 +4,7 @@ import lattice from './scenes/lattice.js';
 import incidents from './scenes/incidents.js';
 import hero from './scenes/hero.js';
 import type from './scenes/type.js';
+import spans from './scenes/spans.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
@@ -35,6 +36,7 @@ if (new URLSearchParams(location.search).has('gallery')) {
   xp.register(lattice);
   xp.register(incidents);
   xp.register(hero);
+  xp.register(spans);
   xp.register(type);
 }
 
