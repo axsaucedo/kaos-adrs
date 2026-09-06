@@ -60,7 +60,7 @@ Article 12 sits in Chapter III, Section 2, the requirements for high-risk AI sys
 
 > "Chapter III, Sections 1, 2, and 3 ... as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I." - **2 August 2028**
 
-The change came through the Digital Omnibus on AI, **Regulation (EU) 2026/1744**, published in the Official Journal on 24 July 2026 and in force from 27 July 2026, following European Parliament approval on 16 June 2026. It moved standalone high-risk (Annex III) obligations from 2 August 2026 to 2 December 2027, and embedded high-risk (Annex I) to 2 August 2028.
+The change came through the Digital Omnibus on AI, **Regulation (EU) 2026/1744**, published in the Official Journal on 24 July 2026 and in force from 27 July 2026, and dated 8 July 2026. It moved standalone high-risk (Annex III) obligations from 2 August 2026 to 2 December 2027, and embedded high-risk (Annex I) to 2 August 2028.
 
 Article 26, which the notes cite for the six-month deployer retention floor, is in Chapter III Section 3 and is deferred on the same schedule.
 
@@ -447,7 +447,7 @@ That is a leaked over-scoped credential and a direct commit, not a merged pull r
 
 **"~950k installs" - UNVERIFIABLE.** No AWS document, CVE or advisory gives an install count. 404 Media's figure is "more than 964,000". OWASP's own document says only "to thousands before detection". Say "roughly a million installs" or footnote 404 Media; do not present it as an AWS figure.
 
-One severity note if challenged: CVE-2025-8217 is CVSS 4.0 Medium, precisely because the code never executed.
+One severity note if challenged: CVE-2025-8217 carries a CVSS v3.1 base score of 4.0 (Medium) and a v4.0 base score of 5.1 (Medium), rated low precisely because the code never executed.
 
 ### 17b. Replit - CONFIRMED, with two wording fixes
 

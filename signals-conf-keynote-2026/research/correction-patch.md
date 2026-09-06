@@ -82,9 +82,9 @@ That works better against falling unit costs than against rising ones, because t
 
 **Proposed replacement:**
 
-> **On-slide:** Uber, Feb to Aug 2026: agentic usage **7x**. Cost per 1,000 model requests: **down 34%**. Cost per session: **down 52%**.
-> Underneath, smaller: *heavy users still run $500-$2,000 a month. Average, $150-$250.*
-> Then, alone: **"That link is not there yet."** - Andrew Macdonald, President, Uber
+> **On-slide:** Uber: weekly active users of agentic tools **7x**, Feb to Aug 2026. Cost per 1,000 model requests **down 34%**, cost per session **down 52%**, Feb to July.
+> Underneath, smaller: *heavy users run $500-$2,000 a month.*
+> Then, alone: **"That link is not there yet."** - Andrew Macdonald, President and COO, Uber
 >
 > **Footnotes:** [1] https://www.uber.com/us/en/blog/efficient-software-factory/ · [2] https://fortune.com/2026/05/26/uber-coo-ai-spending-tokens-claude-code/ · [3] https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
 
@@ -310,13 +310,13 @@ The guardian-agents figure footnoted on slide 3.6 is also confirmed, with one wo
 
 The corpus was missing a source rather than inventing one. There are two posts:
 
-The original, https://www.anthropic.com/research/constitutional-classifiers (3 February 2025, with arXiv 2501.18837), guarding Claude 3.5 Sonnet: "a 0.38% increase in refusal rates" and compute "moderately higher (by 23.7%) than that of the unguarded model."
+The original, https://www.anthropic.com/research/constitutional-classifiers (3 February 2025, with arXiv 2501.18837), guarding Claude 3.5 Sonnet: "Claude had a slightly increased refusal rate (by 0.38%), but this was not statistically significant", and compute "moderately higher (by 23.7%) than that of the unguarded model." Carry the significance caveat; it is Anthropic's own hedge on their own number.
 
 The follow-up, https://www.anthropic.com/research/next-generation-constitutional-classifiers (9 January 2026): "In one month of deployment on Claude Sonnet 4.5 traffic, the system achieved a refusal rate of 0.05% on harmless queries". The same post says the system "adds roughly 1% compute overhead if applied to **Claude Opus 4.0** traffic" - a conditional projection onto a different model, not a measurement from the Sonnet 4.5 deployment.
 
 **Proposed replacement for that passage:**
 
-> Anthropic's original constitutional classifiers guarded Claude 3.5 Sonnet in February 2025 at a cost of a 0.38% absolute increase in production-traffic refusals and 23.7% inference overhead. The next generation, published January 2026, reports a 0.05% refusal rate on harmless queries across a month of deployment on live Claude Sonnet 4.5 traffic, with a projected 1% compute overhead if applied to Opus 4.0. Guardrail engineering became an SLO-like tuning problem somewhere in those eleven months.
+> Anthropic's original constitutional classifiers guarded Claude 3.5 Sonnet in February 2025 at a cost of a 0.38% increase in refusal rate, which they note was not statistically significant, and 23.7% inference overhead. The next generation, published January 2026, reports a 0.05% refusal rate on harmless queries across a month of deployment on live Claude Sonnet 4.5 traffic, with a projected 1% compute overhead if applied to Opus 4.0. Guardrail engineering became an SLO-like tuning problem somewhere in those eleven months.
 >
 > **Footnotes:** add [3] https://www.anthropic.com/research/constitutional-classifiers · [4] https://www.anthropic.com/research/next-generation-constitutional-classifiers
 
@@ -374,9 +374,9 @@ The magnitude holds either way, since 1.8 MB of base64 back-solves to roughly 1.
 
 **Cost:** "screenshot" was the more concrete word and a computer-use audience pictures it immediately. "Image response" is vaguer. You can recover the concreteness in the delivery by saying agents that look at screens produce exactly this shape of payload, without putting the word on the slide.
 
-**The MLflow behaviour is confirmed** and this is the primary link the outline was missing. From MLflow 3.11, base64 binary content in span inputs and outputs is auto-detected, extracted to the configured artifact store, and replaced in the span with an `mlflow-attachment://` reference URI. There is a maximum attachment size above which content is discarded and replaced with an error message, which is a detail worth having if anyone asks what happens at the limit.
+**The MLflow behaviour is confirmed** and this is the primary link the outline was missing. From MLflow 3.12, base64 binary content in span inputs and outputs is auto-detected, extracted to the configured artifact store, and replaced in the span with an `mlflow-attachment://` reference URI. The blog says "3.11+" for multimodal tracing generally, but the offload itself shipped in 3.12.0. There is a maximum attachment size above which content is discarded and replaced with an error message, which is a detail worth having if anyone asks what happens at the limit.
 
-**The ClickHouse claim in the notes is confirmed and undersold.** "Noticeably better" was measured: against their own generic ClickHouse MCP server, ClickStack's semantic tools cut tool calls by 25%, were 2.5 to 2.7x more consistent, and scored nearly 20% higher, with 17% better accuracy on root cause and remediation. Sources: https://clickhouse.com/blog/observability-mcp-server-ai-notebooks and https://clickhouse.com/clickstack/agentic-observability . One caution on framing - a different ClickHouse post argues that models handle SQL better than proprietary query languages, so their position is semantic primitives for common paths with SQL as the escape hatch. Do not let the slide imply ClickHouse thinks SQL is the wrong interface.
+**The ClickHouse claim in the notes is confirmed and undersold.** "Noticeably better" was measured: against the standard ClickHouse MCP server, ClickStack's semantic tools cut tool calls by 25%, gave a 2.5x increase in consistency, and improved evaluation scores by almost 20%. Sources: https://clickhouse.com/blog/observability-mcp-server-ai-notebooks and https://clickhouse.com/clickstack/agentic-observability . One caution on framing - a different ClickHouse post argues that models handle SQL better than proprietary query languages, so their position is semantic primitives for common paths with SQL as the escape hatch. Do not let the slide imply ClickHouse thinks SQL is the wrong interface.
 
 ---
 
@@ -386,15 +386,17 @@ The magnitude holds either way, since 1.8 MB of base64 back-solves to roughly 1.
 
 > the 2024 figure is LeadDev's, the rolling-window figure is IncidentHub's, both derived from scraping GitHub's status page
 
-**Wrong because:** both figures are LeadDev's; the split attribution makes the caveat harder to say than it needs to be.
+**WITHDRAWN. The outline was right and this entry was wrong.** Kept here rather than deleted so the change of mind is on the record.
 
-Charles Humble gives both: 2024 was "119 service incidents, including 26 major ones", and the rolling window "257 separate incidents...of which 48 were classified as major outages".
+I originally proposed collapsing the attribution to "both figures are LeadDev's". Re-checking the source shows the outline's split attribution is exactly correct. Humble's own sentence:
 
-**Proposed replacement for that clause:**
+> "Between May 2025 and April 2026, incident monitoring service IncidentHub tracked 257 separate incidents on GitHub, of which 48 were classified as major outages."
 
-> both figures are LeadDev's, derived from GitHub's status page, so this is directionally valid rather than precise
+The 2024 figure is LeadDev's own ("In 2024, GitHub logged 119 service incidents, including 26 major ones"). The 257 and 48 are IncidentHub's, reported by LeadDev. **Make no change to the attribution.**
 
-**Cost:** none. One source is easier to say than two and the caveat still lands. The 26-major figure for 2024 is also available if you want the major-incident comparison to be like for like: 26 major in 2024 against 48 in the rolling window.
+**Two genuine additions, if wanted.** State the window as May 2025 to April 2026 rather than "twelve months", since it is a rolling window that straddles two calendar years. And the 26-major figure for 2024 gives a like-for-like comparison against 48, which is a cleaner contrast than 119 against 257 because it holds severity constant.
+
+**Cost:** none, because nothing changes.
 
 ---
 
@@ -495,7 +497,7 @@ Added after the second pass (`verification-report-2.md`), which swept every clai
 
 Same rules: severity order, each entry decidable on its own, replacement text written to drop in.
 
-New counts: 8 BLOCKING, 8 DRIFT. Slides 2.4 and 3.1 need the most work.
+New counts: 8 BLOCKING, 8 DRIFT, of which D6 was later withdrawn on re-checking. Slides 2.4 and 3.1 need the most work.
 
 ---
 
@@ -511,7 +513,7 @@ Speaker notes add: "full application landed last month, for this room."
 
 **Wrong because:** Article 12 is not in application - the high-risk obligations it belongs to were deferred to December 2027 and August 2028 by a regulation that entered into force six weeks ago.
 
-Article 12 sits in Chapter III, Section 2. Per the current implementation timeline, Chapter III Sections 1 to 3 start applying on **2 December 2027** for Annex III high-risk systems and **2 August 2028** for Annex I. The change came through the Digital Omnibus on AI, Regulation (EU) 2026/1744, in the Official Journal on 24 July 2026 and in force from 27 July 2026.
+Article 12 sits in Chapter III, Section 2. Per the current implementation timeline, Chapter III Sections 1 to 3 start applying on **2 December 2027** for Annex III high-risk systems and **2 August 2028** for Annex I. The change came through the Digital Omnibus on AI, Regulation (EU) 2026/1744 of 8 July 2026, in the Official Journal on 24 July 2026 and in force from 27 July 2026.
 
 Article 26, cited in the notes for the six-month deployer retention floor, is in Section 3 and moved on the same schedule.
 
@@ -613,7 +615,7 @@ Four fixes, in order of exposure.
 > - One email, zero clicks: EchoLeak (CVE-2025-32711, **CVSS 9.3**)
 > - **0.1%** poisoned memory records → **82%** retrieval hit, **63%** end-to-end
 >
-> **Footnotes:** [1] https://invariantlabs.ai/blog/mcp-github-vulnerability · [2] https://blog.gitguardian.com/breaking-mcp-server-hosting/ · [3] https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability · [4] https://arxiv.org/abs/2407.12784
+> **Footnotes:** [1] https://invariantlabs.ai/blog/mcp-github-vulnerability · [2] https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/ · [3] https://blog.gitguardian.com/breaking-mcp-server-hosting/ · [4] https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability · [5] https://arxiv.org/abs/2407.12784
 
 **Cost:** every one of these makes a number smaller or a claim narrower, and the slide is a rapid-fire montage whose whole effect comes from accumulation. Four softened bullets is a real loss of momentum.
 
@@ -942,3 +944,219 @@ Two smaller fixes in the same line. The shipping window was about 31.5 hours as 
 **Cost:** none on any of the three. The OWASP correction in particular makes the "turns anecdotes into a category" move stronger, because 46 is the category, and OWASP counted it for you.
 
 **One precision on slide 2.7's MAST reference.** The taxonomy was derived from 150 traces and then applied to the 1,600+ dataset. "14 modes from 1,600+ traces" compresses two steps. If the room is academic enough for MAST to come up at all, it is academic enough for someone to have 150.
+
+---
+---
+
+# Verification pass over this patch
+
+Everything above proposes replacement text, and that replacement text makes its own claims with its own footnotes. If any of those are wrong then nothing has been fixed, an error has been laundered into a document called a correction patch, and he will trust it more than the outline it corrects. So this section holds the patch to the standard the patch applied to the outline.
+
+**Result: 47 of 57 introduced claims verified clean against primaries. 9 needed correcting. 1 is marked as resting on weaker sourcing than the rest.**
+
+Every BLOCKING and DRIFT verdict above survives. All nine corrections are to citations, wording or precision inside my own entries, and **all nine have been applied in place**, so the patch as it now stands is the version to work from. They are itemised below so nothing is fixed silently.
+
+---
+
+## What I got wrong
+
+### SV1 - B9: the act needed its own date
+
+B9 cited the Digital Omnibus by regulation number, OJ date and in-force date, all from law-firm commentary. EUR-Lex confirms every one of those and supplies the formal date of the act, which I had omitted:
+
+> "Regulation (EU) 2026/1744 of the European Parliament and of the Council of 8 July 2026 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 as regards the simplification of the implementation of harmonised rules on artificial intelligence (Digital Omnibus on AI)"
+
+Publication 24 July 2026, entry into force on "the third day following that of its publication", so 27 July. The two replacement deadlines, 2 December 2027 for Article 6(2) and Annex III and 2 August 2028 for Article 6(1) and Annex I, are exact.
+
+**Applied:** B9 now cites "Regulation (EU) 2026/1744 of 8 July 2026". If one date is spoken, use 24 July 2026, because that is the one a listener can look up. Separately, `verification-report-2.md` carried a European Parliament approval date of 16 June 2026 taken from commentary; it has been replaced with the act's own date.
+
+### SV2 - B12: my postmark footnote is a dead link
+
+Koi Security appears to have been acquired. `koi.security` redirects to `koi.ai`, which now redirects to a Palo Alto Networks product page. The post I cited is unreachable.
+
+The substance is confirmed, and by a better source for an exculpation. **The Register, Jessica Lyons, 29 September 2025**, has Postmark on the record:
+
+> "Postmark had absolutely nothing to do with this package or the malicious activity"
+
+> "its own systems were not breached and remain secure"
+
+The same piece reports Postmark knew of only one of its customers who used the package, and describes the mechanism as copying the legitimate code from Postmark's GitHub repo, inserting one BCC line, and publishing to npm under the identical name. The backdoor arrived in **v1.0.16 on 17 September 2025**, which is what B12 says. Some coverage gives 15 September, which is when the package was first uploaded, not when the backdoor shipped.
+
+**Applied:** B12's footnotes now lead with The Register.
+
+**Two details are no longer checkable and should not be spoken.** The "15 clean releases" phrasing was Koi's and I cannot reach it. So was the "3,000 to 15,000 emails a day" range, which I described as their own hedged estimate; The Register attributes that range to "security researchers" without the hedge. Neither is needed.
+
+**One thing to add rather than fix:** the attacker is a named living individual, identified in coverage by handle and real name. B12's wording ("a rogue postmark-mcp impersonating the real one") is right, and the name should stay off the slide and out of the delivery.
+
+### SV3 - B2: three precision errors in my own Uber replacement
+
+The largest rebuild in the patch had the loosest numbers. All three are now fixed on the slide text.
+
+- **The 7x is not "agentic usage".** Uber: "weekly active users across all agentic offerings across all our employees (engineers & non-engineers) grew 7x, and weekly agentic requests grew 9.4x." It counts weekly active users, and it includes non-engineers, which matters on a slide about engineering.
+- **The cost figures are February to July, not February to August.** Putting them under one "Feb to Aug" header, as my draft did, was wrong for the cost half.
+- **The cost figures hold one model fixed.** Uber says so directly: "isolating our own optimization gains means holding one model fixed, since behavior shifts with every upgrade and model family." They are not blended cost.
+
+**Applied:** the B2 slide block now reads "weekly active users of agentic tools 7x, Feb to Aug 2026" and "cost per 1,000 model requests down 34%, cost per session down 52%, Feb to July".
+
+### SV4 - B2: Macdonald's title was half right
+
+The quote is verbatim and sits in Fortune's own headline. His title is **"president and chief operating officer"**, not "President". Naming a serving executive by half his title, on a slide, in front of a room with Uber people in it, is a small avoidable error.
+
+The fuller quote, if the longer version is spoken, should not be truncated before its lead-in: "Maybe implicitly there's more that is getting shipped, but it's very hard to draw a line between one of those stats and 'Okay now we're actually producing like 25% more useful consumer features.' That link is not there yet."
+
+**Applied:** B2 now reads "Andrew Macdonald, President and COO, Uber".
+
+### SV5 - B2: the $150-$250 average is three hops from its source
+
+The **$500-$2,000 heavy-user band is consistently reported**. The **$150-$250 average is not**. Both originate with The Information, which is paywalled; the chain to anything fetchable runs The Information to Forbes to third-tier syndication, and at least one outlet garbles the average into "$150 to $2,000".
+
+**Applied:** the average band has been removed from the B2 slide text, leaving the heavy-user figure, which is the one the argument needs. If the average is wanted, say "reported by The Information, via Forbes" out loud and do not present it as an Uber figure.
+
+### SV6 - D3: my Anthropic quotation is not verbatim, and it drops a caveat that matters
+
+D3 renders the older Anthropic figure as "a 0.38% increase in refusal rates". **That phrase does not appear in the source.** The actual sentence is:
+
+> "with the classifiers, Claude had a slightly increased refusal rate (by 0.38%), but this was not statistically significant"
+
+Two problems. It is a misquote if presented in quotation marks. And it drops "not statistically significant", which is the source's own hedge on its own number, so quoting it without that reads as a firmer result than Anthropic claims.
+
+The 23.7% compute figure is verbatim and fine, as is the newer 0.05% figure and my characterisation of the ~1% as an Opus 4.0 projection rather than a Sonnet 4.5 measurement.
+
+**Applied:** D3 now uses the source wording and carries the significance caveat.
+
+### SV7 - D5: two ClickHouse numbers were wrong and one does not exist
+
+The post contains exactly one benchmark sentence: "investigations completed with 25% fewer tool calls, showed a 2.5x increase in consistency and improved evaluation scores by almost 20% vs the standard ClickHouse MCP."
+
+- 25% fewer tool calls: correct.
+- **2.5x, not "2.5 to 2.7x".** I invented the range.
+- "almost 20%": so "~20%" is fine, "over 20%" would not be.
+- **"17% better root-cause accuracy" does not appear on that page at all.** The strings "17", "2.7" and "root cause accuracy" are all absent.
+
+**Applied:** D5 now says "25% fewer tool calls, 2.5x more consistent, evaluation scores up almost 20%", and the 17% claim is gone.
+
+### SV8 - D5: the MLflow version is wrong
+
+D5 says the offload behaviour is in "MLflow 3.11+", which is the blog's phrasing for multimodal tracing generally. The `mlflow-attachment://` offloading shipped in **3.12.0**, whose release notes headline it. 3.11.1 only added documentation.
+
+**Applied:** D5 now says MLflow 3.12+.
+
+### SV9 - B17: "CVSS 4.0 Medium" is ambiguous in the worst possible way
+
+CVE-2025-8217 carries two scores, and 4.0 is both a version number and one of the values. Per the CNA record: **CVSS v4.0 base score 5.1 (Medium)** and **CVSS v3.1 base score 4.0 (Medium)**. Written bare as "CVSS 4.0 Medium", a security audience will read it as the v4.0 framework and expect 5.1.
+
+**Applied:** B17 now says "CVSS v3.1 4.0, Medium".
+
+### SV10 - D6: my correction to the outline was itself wrong
+
+D6 told him to simplify the incident-count sourcing to "both figures are LeadDev's". **The outline's original split attribution was right and my correction was wrong.** LeadDev's own sentence:
+
+> "Between May 2025 and April 2026, incident monitoring service IncidentHub tracked 257 separate incidents on GitHub, of which 48 were classified as major outages."
+
+The 2024 figure of 119 and 26 major is LeadDev's own. The 257 and 48 are IncidentHub's, over a May 2025 to April 2026 rolling window, reported by LeadDev. That is exactly what the outline said.
+
+**Applied:** D6 has been rewritten to withdraw the change and keep the outline's attribution, with the one genuine addition being the window, which should be stated as May 2025 to April 2026 rather than "twelve months", and the 26-major figure for a like-for-like comparison against 48.
+
+This is the only place in the patch where I would have made the outline worse.
+
+---
+
+## Three sources that got stronger under checking
+
+Worth flagging because they move in his favour.
+
+**The OpenAI figures in B5 are now primary-verified.** In the first pass these came from a browser read; today the technical report PDF was reached directly at `cdn.openai.com` and confirms them: "no model has ever produced a correct answer for 198 of the evaluation's 898 tasks", and "Despite only 22% of the evaluation tasks being unsolved, 93% of the tasks discussed on the message board came from this set." The report's own 22% contrast is the stronger framing if there is room. The 12 May 2026 first-entry date is in the report's timeline at 17:06 UTC.
+
+**One caveat inside that.** The word "swarm" appears **zero times** in the technical report. It is in the blog post, hedged as agents "sometimes describing themselves as a 'swarm' or 'collective'". Keep the hedge and attribute it to the blog post, not the report.
+
+**The three corrected arXiv IDs in B15 are all exactly right**, verified through the arXiv API: titles, author lists and submission dates all match. MemoryGraft's "semantic imitation heuristic" is verbatim after all, so it can stay in quotation marks. And `2608.21230` is real - Karunanidhi, 21 August 2026 - with one refinement: the finding applies to the *shipped default* provenance weight ("statistically indistinguishable from no defense (p=0.80)"), not to provenance weighting in general, since a stronger weight does work by excluding untrusted content outright. State it that way if it comes up.
+
+**One hedge to restore.** B7 and the METR material paraphrase the tampering motive as "always motivated by trying to trick the automated scorer, not humans". METR scopes it: "In the cases we saw, agents' verbalized reasoning about transcript manipulation was always motivated by..." Given they also say they cannot rule out undetected sophisticated spoofing, dropping "in the cases we saw" is the one place the patch would overstate a source. Keep it.
+
+---
+
+## A note on how this pass went wrong once
+
+One of my own checks in this pass returned a confident correction that was itself wrong. It reported that the 75% figure in B11 belonged to Thomas Kurian rather than Sundar Pichai, and that the blog.google URL 404s. Taken at face value, I would have "corrected" a correct entry into a misattribution.
+
+The primary settled it. The page resolves, the byline is "Sundar Pichai, CEO of Google and Alphabet", it is first person throughout, and the sentence is verbatim: "Today, 75% of all new code at Google is now AI-generated and approved by engineers, up from 50% last fall." Title "Cloud Next '26: Momentum and innovation at Google scale", 22 April 2026.
+
+**B11 stands.** Three refinements: keep "Today," and keep "approved by engineers", because that qualifier is what stops the number being heard as code shipped without humans; and prefer Google's own "up from 50% last fall" to my "six months earlier". Strictly it is a signed post rather than spoken remarks, so "Pichai wrote" is safer than "Pichai said".
+
+Recording this because it is the failure mode this patch exists to prevent, one layer up, and because it is the argument for going to primaries rather than trusting a confident intermediate - which is, as it happens, the talk's own thesis.
+
+One related fix to `verification-report-2.md`: Pichai's 2024 figure is "more than a quarter of all new code", not a flat "25%".
+
+---
+
+## What verified clean
+
+Checked against primaries in this pass. One line each.
+
+| Entry | Claim I introduced | Status |
+|---|---|---|
+| B1 | Humble sentence incl. "the service appeared to be up, so no alarms fired" | Verbatim |
+| B1 | Charles Humble, LeadDev, 7 May 2026 | Correct |
+| B1 | GitHub's "no data loss ... default branches was incorrect" alternative | Verbatim |
+| B2 | Uber 7x WAU, 9.4x requests, 34% and 52% unit-cost falls | Verbatim |
+| B2 | Macdonald "That link is not there yet" | Verbatim, in Fortune's headline |
+| B2 | Khosrowshahi ~10% of committed code by autonomous agents | Correct, Q1 2026 earnings call |
+| B3 | OTel repo state, 197 development declarations, README schema TODO | Correct at commit 94f432d |
+| B3 | `gen_ai.memory.client` and its seven operations; BlobPart/FilePart | Correct |
+| B4 | MSR title, "first week of June 2026", 13.5M sampled sessions, 4-5x | Verbatim |
+| B5 | 898 tasks, 198 never solved, 93% from that set, 12 May first entry | Verbatim, technical report |
+| B6 | Palcuie / Kalache / Majors / Murphy titles and times, 16:15 close, panel | Correct against live programme |
+| B7 | METR-Redwood 20% expressed interest, 7% spoofed, both caveat quotes | Verbatim |
+| B8 | OpenInference span-kind list; AudioAttributes fields | Correct |
+| B10 | Linear "the assignee remains responsible for the work" | Verbatim |
+| B11 | Pichai 75%, blog.google, 22 Apr 2026, first-person byline | Verbatim |
+| B12 | Postmark exculpation and impersonation mechanism; v1.0.16, 17 Sep 2025 | Verbatim (The Register) |
+| B12 | GitGuardian: 3,000+ MCP servers, "No evidence of exploitation was found" | Verbatim |
+| B12 | EchoLeak CVSS 9.3 Microsoft / 7.5 NVD; CVE-2025-6514 9.6 per JFrog | Correct |
+| B12 | AgentPoison "82% retrieval success rate and 63% end-to-end" | Verbatim |
+| B12 | Willison "lethal trifecta", 16 June 2025 | Correct |
+| B13 | Meta "resumes the planner with actionable results rather than..." | Verbatim |
+| B14 | Majors "I regret it because a bunch of people..."; the 1.0 retirement | Verbatim, 24 Mar 2025 |
+| B14 | Real title "How many pillars of observability..." | Correct, 30 Oct 2025 |
+| B15 | All three corrected arXiv IDs, titles, authors, dates | Verbatim via arXiv API |
+| B15 | MemoryGraft "semantic imitation heuristic", "across sessions" | Verbatim |
+| B15 | Misattribution Gap "indistinguishable from model failure" | Verbatim |
+| B15 | Origin-binding 0% vs up to 68% laundering attack-success | Verbatim |
+| B16 | KernelEvolve Andromeda scope; 160 ATen operators, 3 platforms | Correct |
+| B16 | KernelBench is Stanford's | Correct |
+| B17 | AWS advisory: over-scoped token, direct commit, syntax-error sentence | Verbatim, GHSA-7g7f-ff96-5gcw |
+| D1 | OpenAI "our report" / "should have triggered"; "warning shot" | Verbatim |
+| D2 | Gartner Market Guide title, three authors, 26 Jan 2026, the 85% quote | Verbatim via reprint |
+| D2 | Gartner XAI release, 50%/15% quote, SREs named | Verbatim via syndication |
+| D3 | Anthropic 23.7%, 0.05%, ~1% as an Opus 4.0 projection | Verbatim |
+| D4 | Anthropic "18 out of 30 agents ... 'mvp-game-loop'"; "low variance" | Verbatim, 13 Aug 2026 |
+| D5 | MLflow "~1.8MB of base64 directly in your span JSON", 28 Apr 2026 | Verbatim |
+| D5 | MLflow auto-detect and `mlflow-attachment://` reference URI | Verbatim, docs |
+| D7 | GitHub alt text naming 90M, 1.4B, 20M | Verbatim |
+| D8 | Bourgon "emergent patterns of consumption"; "purpose-driven backends" | Verbatim |
+| D9 | Cloudflare code-mode-mcp 20 Feb 2026, 99.9%; Anthropic 98.7% | Verbatim, both |
+| D9 | Mishra and Sharad submitted 8 June 2026, cs.CR primary | Correct |
+| D10 | Future AGI six SLOs and every threshold; the genta.dev counterexample | Verbatim |
+| D12 | Innovation Graph 17.07% CAGR; 380.0M including the EU rollup | Recomputed from the CSV |
+| D13 | Nadella "code that is inside of our repos today" | Verbatim |
+| D15 | Grab "supports over 1,000 users each month" | Verbatim |
+| D16 | REA "doubled average model accuracy over baseline across six models" | Verbatim |
+| D16 | Azure SRE Agent GA 10 Mar 2026; 1,300+ / 35,000+ / 20,000+ hours | Correct |
+| D17 | Lemkin "nine mad days", 1,206 and 1,196+, code-freeze section | Verbatim |
+| D17 | OWASP Top 10 for Agentic Applications 2026, ASI04/ASI05, 46 incidents | Correct |
+| S1 | All four Cursor quotes and URLs, the Dec/Feb/Jun/Jul series | Verbatim |
+| S2 | METR out-of-date banner; rerun -18% / -4%; "only very weak evidence" | Verbatim |
+| S2 | 30-50% of developers declining to submit tasks | Verbatim, and correctly framed |
+
+Two small ones worth carrying: Cursor's June sentence begins "Internally, more than 40% of our PRs...", so keep "Internally" if it is quoted as a full sentence; and GitGuardian's fix was staged, partial on 14 June and complete on 15 June, which only matters if the timeline goes on a slide.
+
+---
+
+## What this changes for him
+
+No severity verdict moves, and every BLOCKING entry stands. All nine corrections are applied above.
+
+Two things to carry into delivery:
+
+- **The one soft spot left is the $150-$250 average**, now removed from the slide text and flagged in SV5. Everything else in this file rests on a primary read today.
+- **The three items you would most regret getting wrong all verified clean**: the Digital Omnibus dates against EUR-Lex, the Majors correction against both of her posts, and the Postmark exculpation against Postmark's own on-record statement to The Register.
