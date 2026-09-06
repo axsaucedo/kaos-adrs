@@ -85,3 +85,17 @@ Owns the same four days and outranks the build:
 ## Delegation
 
 Claude workers, one phase per brief, sessions kept long-lived so context carries. Codex is at 99% of its weekly limit and is not to be used again without the speaker's explicit say-so.
+
+## The autonomous loop
+
+The build runs as a continuous loop rather than as a sequence of requested tasks, at the speaker's instruction, for a minimum of 3 to 4 hours and a maximum of 8, stopping only when he stops it or when the exploration genuinely runs out.
+
+**Where things live.** Everything stays in this repository rather than a new one, since the research, the outline and the plan already live here and splitting them costs more than a separate repo would buy. The Vite project is `site-v4/`, throwaway HTML experiments go in `spikes/`, what we learn goes in `learnings/` as one file per topic, and the research reports that started this are in `research/3d-build/`.
+
+**How the loop runs.** Work is pulled from the top of the first unfinished section of `TODO.md`. Every task ends in a commit whether or not it succeeded, and anything learned gets written to `learnings/` - including, especially, what did not work. New tasks are appended to `TODO.md` as they are discovered, which is the mechanism by which the loop feeds itself. An hourly monitor wakes the session and resumes from the queue if it has gone idle.
+
+**When the queue empties**, the loop does not stop. It moves to polish, and then to reproduction work: rebuilding the mechanisms behind the reference sites in isolation to see how close we can get.
+
+**Spikes are first-class.** The claim that forking three.js and building a bespoke engine is too much for this timeline is my judgement, not a finding, and the teardown showed Oryzo does exactly that. It gets a spike rather than an assumption. The same goes for Gaussian splatting, which is what Oryzo's hero actually is.
+
+**What the loop must not do.** Skip verification because a change looks obviously right; report frozen frame timings as real when the screen has locked and Chrome has stopped issuing animation frames; or let the build crowd out the content track, which still outranks it at every gate.
