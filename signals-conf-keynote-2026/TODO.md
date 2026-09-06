@@ -6,25 +6,30 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 ## Phase 1 - engine spine
 
-- [ ] Scaffold the Vite project under `site-v4/` with three, gsap, lenis, postprocessing
-- [ ] `Experience` singleton: one renderer, one canvas, one `gsap.ticker`, resize and DPR handling
-- [ ] Scene module contract: each scene is a module taking a 0-1 progress scalar, with `build`, `update`, `dispose`
-- [ ] Scroll driver: one ScrollTrigger per scene, `scrub: 0.6`, never `scrub: true`
-- [ ] Multi-rate layer system: every animated thing declares scroll window, easing curve, lag constant, travel amplitude
-- [ ] Spring registry on second-order dynamics, so one input drives several followers at different tunings
-- [ ] Velocity-dependent scroll friction, so a hard flick coasts further than a gentle nudge
-- [ ] Studio environment: fork `RoomEnvironment`, rewrite the emissive box layout, re-bake PMREM per act
-- [ ] Post stack: EffectComposer with a per-scene grade profile that cross-blends between scenes
-- [ ] `renderer.compile()` ahead of the playhead so scene entry does not hitch
-- [ ] Lenis with `respectReducedMotion: false` for the presentation build
-- [ ] Frame-time HUD, toggleable, so we can see cost while building
+- [x] Scaffold the Vite project under `site-v4/` with three, gsap, lenis, postprocessing
+- [x] `Experience` singleton: one renderer, one canvas, one `gsap.ticker`, resize and DPR handling
+- [x] Scene module contract: each scene is a module taking a 0-1 progress scalar, with `build`, `update`, `dispose`
+- [x] Scroll driver: one ScrollTrigger per scene, `scrub: 0.6`, never `scrub: true`
+- [x] Multi-rate layer system: every animated thing declares scroll window, easing curve, lag constant, travel amplitude
+- [x] Spring registry on second-order dynamics, so one input drives several followers at different tunings
+- [x] Velocity-dependent scroll friction, so a hard flick coasts further than a gentle nudge
+- [x] Studio environment: fork `RoomEnvironment`, rewrite the emissive box layout, re-bake PMREM per act
+- [x] Post stack: EffectComposer with a per-scene grade profile that cross-blends between scenes
+- [x] `renderer.compile()` ahead of the playhead so scene entry does not hitch
+- [x] Lenis with `respectReducedMotion: false` for the presentation build
+- [~] Frame-time HUD, toggleable, so we can see cost while building (stats collected on `window.__frameStats`; no on-screen HUD yet)
 
 ## Phase 1 verification
 
-- [ ] Dev server plus browser driving loop that scrolls and screenshots at fixed depths
-- [ ] Decide Playwright versus the Chrome extension for the sweep, and set the chosen one up
-- [ ] Sustained frame-time measurement across a full scroll, not just a static frame
-- [ ] Console error capture wired into the verification loop
+- [x] Dev server plus browser driving loop that scrolls and screenshots at fixed depths
+- [x] Decide Playwright versus the Chrome extension for the sweep, and set the chosen one up
+- [~] Sustained frame-time measurement across a full scroll, not just a static frame (blocked live: display dimmed and froze rAF mid-session; headless forced-tick benchmark instead shows 0.4-0.7 ms/frame per scene. Re-run live with the screen awake.)
+- [x] Console error capture wired into the verification loop
+
+- [ ] Live-feel pass with the screen awake: scroll by hand, judge friction and spring weight, tune frictionLambdaRest/Fast and look.amount
+- [ ] Cross-fade scene roots at boundaries (currently a hard visibility cut hidden by the DOM ramp; grades already blend)
+- [ ] Hero material still reads dark for aluminum; push studio env further or add a RectAreaLight-style key card variant
+- [ ] Three proof scenes built (lattice on real Innovation Graph data, bevelled material study, typography over multi-rate drift)
 
 ## Phase 2 - visual families
 
