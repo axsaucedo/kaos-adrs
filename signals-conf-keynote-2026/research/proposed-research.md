@@ -1,6 +1,6 @@
 # Proposed research — SignalsConf 2026 keynote
 
-Status: **approved (2026-09-06) — fan-out in progress** across six parallel subagents (opus for decision-heavy areas 2/5/6, sonnet for 1/3/4), orchestrated interactively from the main session. Baseline: [00-exploration](../00-exploration.md) (candidate talk structures + topic framing).
+Status: **complete (2026-09-06)** — all six areas landed as `research-findings-1..6` plus ref docs, run as parallel subagents (opus for decision-heavy areas 2/5/6, sonnet for 1/3/4) orchestrated interactively from the main session. Gate next: structure choice + `01-outline.md`. Note discovered in Area 6: the slot is the **conference-opening keynote, Thu 2026-09-10 09:15**, already titled "The New Failure Modes: Observability in the Age of AI Agents" — opener-not-closer is a hard constraint on the closing act. Baseline: [00-exploration](../00-exploration.md) (candidate talk structures + topic framing).
 
 Goal of the research stage: ground the keynote in evidence for its narrative arc — an opening frame of three escalating scenarios of agentic engineering, the new failure modes each one introduces, deep-dives into the architectural components (memory, identity/security, traces, evals×telemetry), and a forward look — so the outline stage picks beats backed by data, real incidents, and the speaker's own published work.
 
