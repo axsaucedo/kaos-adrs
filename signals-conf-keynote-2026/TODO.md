@@ -60,7 +60,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Spike: Gaussian splatting, to see how close we can get to the Oryzo hero feel (verdict: displaying a pre-trained splat via Spark is a one-day add at 0.4 ms/frame; authoring and skinning our own is the out-of-reach part; see learnings/gaussian-splatting-reach.md)
 - [x] Spike: reproduce the Oryzo spring registry and velocity friction in isolation (verdict: engine springs are verbatim Oryzo and correct; engine friction swing is ~12x the reference effect and the engine lacks Oryzo's third slow lighting tap; see learnings/spring-and-friction-audit.md)
 - [x] Spike: reproduce the Sleep Well trick of UV-mapping flat art onto low-poly geometry (verdict: works, 251 px relative parallax while reading as one flat illustration; slice lines must avoid art features; see learnings/flat-art-on-lowpoly.md)
-- [ ] Spike: per-scene colour grading that cross-blends, in isolation
+- [x] Spike: per-scene colour grading that cross-blends, in isolation (verdict: one shared effect with lerped lift/gamma/gain uniforms suffices, verified by pixel readback; see learnings/grade-crossblend.md)
 - [x] Spike: compose modular_fort_01 kit parts into an assembled citadel (verdict: code composition works, ~25 lines, seams pass numerically, explosion drops in unchanged; walls run along local Z and the gate is a half-length thin piece; see learnings/citadel-code-composition.md)
 
 ## Assets

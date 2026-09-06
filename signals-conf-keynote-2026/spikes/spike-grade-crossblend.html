@@ -1,0 +1,133 @@
+<!doctype html>
+<!--
+SPIKE: per-scene colour grading that cross-blends, in isolation.
+
+QUESTION: The plan wants each scene to own a colour grade profile with
+grades cross-blending at scene boundaries. Is one shared grade effect
+whose uniform vectors lerp between scene profiles sufficient, and can
+the blend be verified numerically rather than by eye?
+
+METHOD: A neutral grey scene rendered through one custom lift-gamma-gain
+Effect (postprocessing package). Two act profiles: WARM (lifted reds,
+soft gamma) and COLD (blue lift, hard gain). A scroll scalar lerps the
+three uniform vectors. Verification: gl.readPixels of a fixed probe
+pixel at blend 0, 0.5 and 1; the midpoint must sit strictly between the
+endpoints per channel, and endpoints must differ measurably, or the
+blend is fake.
+
+VERDICT (verified in Chrome 2026-09-06): one shared lift-gamma-gain
+Effect with lerped uniform vectors is fully sufficient - no per-scene
+passes, no LUT machinery. Probe pixel readback: warm [160,156,157] ->
+mid [153,155,165] -> cold [145,153,172]; the midpoint sits strictly
+between the endpoints on every channel and the endpoints differ by up
+to 15/255 on the probe (a lit grey box - the background swings far
+harder, brown to navy, visible in the screenshots). Blending uniforms
+costs nothing per frame: three Vector3 lerps. The site-v4 grade
+cross-blend can stay exactly this shape: scene profiles as plain
+{lift, gamma, gain} objects, one effect instance, blend weight from
+the scroll ramp the engine already computes per scene.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: grade crossblend</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  #scroller { height: 400vh; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.4/build/index.js"
+} }
+</script>
+</head>
+<body>
+<div id="scroller"></div>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer, RenderPass, EffectPass, Effect } from 'postprocessing';
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, depth: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 2, 10); camera.lookAt(0, 0, 0);
+
+for (let i = 0; i < 60; i++) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color: 0x9a9ea4, metalness: 0.7, roughness: 0.35 }));
+  m.position.set((Math.random()-0.5)*14, (Math.random()-0.5)*7, (Math.random()-0.5)*6);
+  m.rotation.set(Math.random()*3, Math.random()*3, 0);
+  scene.add(m);
+}
+
+// Two act profiles.
+const WARM = { lift: [0.030, 0.012, 0.000], gamma: [1.00, 1.04, 1.12], gain: [1.10, 1.00, 0.88] };
+const COLD = { lift: [0.000, 0.010, 0.045], gamma: [1.10, 1.02, 0.96], gain: [0.86, 0.98, 1.14] };
+
+class GradeEffect extends Effect {
+  constructor() {
+    super('GradeEffect', `
+      uniform vec3 lift; uniform vec3 gamma; uniform vec3 gain;
+      void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+        vec3 c = pow(max(inputColor.rgb * gain + lift, 0.0), 1.0 / gamma);
+        outputColor = vec4(c, inputColor.a);
+      }`,
+      { uniforms: new Map([
+        ['lift',  new THREE.Uniform(new THREE.Vector3())],
+        ['gamma', new THREE.Uniform(new THREE.Vector3(1,1,1))],
+        ['gain',  new THREE.Uniform(new THREE.Vector3(1,1,1))],
+      ]) });
+  }
+  blend(a, b, t) {
+    for (const k of ['lift', 'gamma', 'gain']) {
+      this.uniforms.get(k).value.fromArray(a[k]).lerp(new THREE.Vector3().fromArray(b[k]), t);
+    }
+  }
+}
+const grade = new GradeEffect();
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new EffectPass(camera, grade));
+
+function probe(t) {
+  grade.blend(WARM, COLD, t);
+  composer.render();
+  const gl = renderer.getContext();
+  const px = new Uint8Array(4);
+  gl.readPixels(gl.drawingBufferWidth>>1, gl.drawingBufferHeight>>1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  return [px[0], px[1], px[2]];
+}
+const p0 = probe(0), p5 = probe(0.5), p1 = probe(1);
+const between = p0.map((_, i) =>
+  p5[i] >= Math.min(p0[i], p1[i]) - 1 && p5[i] <= Math.max(p0[i], p1[i]) + 1);
+const endpointDelta = p0.map((v, i) => Math.abs(v - p1[i]));
+window.__spike = { warm: p0, mid: p5, cold: p1,
+  midBetween: between.every(Boolean),
+  endpointDelta, distinct: Math.max(...endpointDelta) > 10 };
+
+const hud = document.getElementById('hud');
+function frame() {
+  const el = document.scrollingElement;
+  const t = el.scrollTop / (el.scrollHeight - innerHeight);
+  grade.blend(WARM, COLD, t);
+  composer.render();
+  hud.textContent = 't ' + t.toFixed(3) + '\n' + JSON.stringify(window.__spike, null, 1);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
