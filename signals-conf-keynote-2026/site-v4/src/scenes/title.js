@@ -17,6 +17,8 @@ export default {
   // The drawn landscape is full-bleed by design; the strip assertion does
   // not apply, same declaration as the type scene's washes.
   fullBleed: true,
+  // The page-shell grain overlay tracks this scene's weight (core/grain.js).
+  grain: true,
 
   build(ctx) {
     const fam = family('prose', ctx.renderer);

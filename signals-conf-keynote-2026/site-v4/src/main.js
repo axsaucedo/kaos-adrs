@@ -1,4 +1,5 @@
 import { Experience } from './core/experience.js';
+import { mountGrain } from './core/grain.js';
 import { family, defaultTreatment, FAMILIES } from './core/families.js';
 import lattice from './scenes/lattice.js';
 import incidents from './scenes/incidents.js';
@@ -14,6 +15,7 @@ import { LEDGER_SCENES } from './scenes/ledger-batch.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
+mountGrain(xp);
 
 // ?gallery=1 renders each family's defaultTreatment as its own scene: the
 // insurance policy view. Judge every family here before building scenes.

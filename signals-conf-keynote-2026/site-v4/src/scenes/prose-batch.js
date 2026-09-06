@@ -17,6 +17,7 @@ export function makeProseScene({ id, seed, side, palette }) {
   return {
     id,
     fullBleed: true, // the drawn landscape is full-bleed by design
+    grain: true,     // the page-shell grain overlay tracks this weight
 
     build(ctx) {
       const fam = family('prose', ctx.renderer);
