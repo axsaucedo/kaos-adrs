@@ -30,9 +30,22 @@ import { createFlatArtStack } from './flat-art.js';
 
 export const GRAIN = { opacity: 0.5, resolutionDivisor: 2, blendMode: 'overlay', alpha: 46 };
 
+// Three palettes cover the family's tonal range across sixteen scenes;
+// every one is verified for quiet-column edge count and type contrast in
+// the spike (side left AND right). Act mapping is the engine's call.
 export const DUSK = {
   skyTop: '#2b3a52', skyMid: '#c96f4a', skyLow: '#e8b46a', sun: '#f4e0b0',
   ridgeFar: '#7a5a6e', ridgeMid: '#4a3a55', ridgeNear: '#2a2438',
+};
+
+export const NIGHT = {
+  skyTop: '#0d1420', skyMid: '#1d2b45', skyLow: '#35486b', sun: '#dfe8f2',
+  ridgeFar: '#2c3a52', ridgeMid: '#1b2538', ridgeNear: '#0f1522',
+};
+
+export const DAWN = {
+  skyTop: '#2e3c5c', skyMid: '#8f5f74', skyLow: '#e8c9a0', sun: '#f7ecd4',
+  ridgeFar: '#8a7080', ridgeMid: '#5a4a62', ridgeNear: '#332b42',
 };
 
 // Deterministic per-seed rng so a scene always draws the same art.
