@@ -68,6 +68,13 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Spike: per-scene colour grading that cross-blends, in isolation (verdict: one shared effect with lerped lift/gamma/gain uniforms suffices, verified by pixel readback; see learnings/grade-crossblend.md)
 - [x] Spike: compose modular_fort_01 kit parts into an assembled citadel (verdict: code composition works, ~25 lines, seams pass numerically, explosion drops in unchanged; walls run along local Z and the gate is a half-length thin piece; see learnings/citadel-code-composition.md)
 
+## Treatments (spike track output, awaiting integration by the engine owner)
+
+- [x] `site-v4/src/treatments/explode.js` - attach()-safe exploded view; collectAssemblyParts guards the parent-node-vs-primitive trap
+- [x] `site-v4/src/treatments/citadel.js` - kit composition with per-part addressability, seam audit, and conduitAnchors() for the act-2 burn-out
+- [x] `site-v4/src/treatments/flat-art.js` - planar-projected art on low-poly relief; band-overlap guard and travel-proportional oversizing built in
+- [ ] Integration: engine owner wires treatments into scenes (explode/citadel into the act-2 marquee, flat-art as the non-metal family default)
+
 ## Assets
 
 - [x] Pull `modular_fort_01` from Poly Haven and verify its 22 meshes survive import (done in spikes/assets/; 22 named nodes survive, each carrying 2 mesh primitives)

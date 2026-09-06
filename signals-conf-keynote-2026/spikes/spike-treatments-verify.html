@@ -1,0 +1,161 @@
+<!doctype html>
+<!--
+SPIKE: verification harness for the promoted treatment modules.
+
+QUESTION: Do site-v4/src/treatments/{explode,citadel,flat-art}.js pass the
+same numeric checks their source spikes passed, through their production
+APIs, on the three version site-v4 pins (0.185)?
+
+CHECKS (all numeric, reported on window.__spike):
+  explode: parts collected are named nodes (not primitives); under a
+    rotated+scaled ancestor the displacement error at full explosion is 0;
+    update(0) after update(1) restores rest poses exactly.
+  citadel: auditSeams passes; 21 parts; conduitAnchors returns one point
+    per wall/gate segment at wall-top height.
+  flat-art: overlapping bands throw; oversize margin applied; relative
+    parallax between near and far probe is positive and material.
+
+VERDICT (verified in Chrome 2026-09-06): all three modules pass their
+source spikes' checks through the production APIs, on three 0.185.1
+(the version site-v4 pins; the spikes ran on 0.169/0.180):
+  explode:  22 parts collected, no primitive leak, worldErr 0.0 under a
+            1.7x-scaled 0.6-rad-rotated ancestor, reverse determinism 0.0
+  citadel:  17 parts (4 towers + 13 wall/gate pieces - the spike's "21"
+            was a miscount), seam audit passes (max gap 0.0), 13 conduit
+            anchors matching wall+gate segments at wall-top y=8.53
+  flatArt:  overlapping bands throw as designed, oversize margin applied
+            exactly (12.8 = 10 + 2*1.4 travel), relative parallax 0.1321
+            NDC between near and far probes
+The modules are ready for integration by the engine owner; nothing in
+core/ or scenes/ was touched.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: treatments verify</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">running...</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { collectAssemblyParts, createExplosion } from '../site-v4/src/treatments/explode.js';
+import { composeCitadel, auditSeams } from '../site-v4/src/treatments/citadel.js';
+import { createFlatArtStack } from '../site-v4/src/treatments/flat-art.js';
+
+const out = {};
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 2000);
+
+// ---- explode.js ----
+{
+  const gltf = await new GLTFLoader().loadAsync('./assets/modular_fort_01/modular_fort_01_1k.gltf');
+  const hostile = new THREE.Group();          // the trap ancestor
+  hostile.rotation.y = 0.6;
+  hostile.scale.setScalar(1.7);
+  hostile.add(gltf.scene);
+  const shelf = new THREE.Group(); shelf.add(hostile);
+  shelf.updateMatrixWorld(true);
+
+  const parts = collectAssemblyParts(gltf.scene, { prefix: 'modular_fort_01_' });
+  const primitiveLeak = parts.some(p => p.isMesh && p.parent && p.parent.name.startsWith('modular_fort_01_'));
+  const explosion = createExplosion(parts, { parent: shelf });
+
+  const probe = explosion.parts[0];
+  explosion.update(0); shelf.updateMatrixWorld(true);
+  const w0 = probe.node.getWorldPosition(new THREE.Vector3());
+  const rest0 = probe.node.position.clone();
+  explosion.update(1); shelf.updateMatrixWorld(true);
+  const w1 = probe.node.getWorldPosition(new THREE.Vector3());
+  explosion.update(0); // reverse determinism
+  const restBack = probe.node.position.clone();
+
+  out.explode = {
+    partCount: parts.length,
+    primitiveLeak,
+    intendedLen: +probe.offset.length().toFixed(3),
+    actualLen: +w1.clone().sub(w0).length().toFixed(3),
+    worldErr: +w1.sub(w0).sub(probe.offset).length().toFixed(6),
+    reverseErr: +restBack.sub(rest0).length().toFixed(6),
+  };
+}
+
+// ---- citadel.js ----
+{
+  const gltf = await new GLTFLoader().loadAsync('./assets/modular_fort_01/modular_fort_01_1k.gltf');
+  const citadel = composeCitadel(gltf.scene);
+  scene.add(citadel.group);
+  const seams = auditSeams(citadel);
+  const anchors = citadel.conduitAnchors();
+  const wallish = citadel.parts.filter(p => p.role !== 'tower').length;
+  out.citadel = {
+    parts: citadel.parts.length,
+    seamMaxGap: +seams.maxGap.toFixed(3),
+    seamPass: seams.pass,
+    anchors: anchors.length,
+    anchorsMatchSegments: anchors.length === wallish,
+    anchorTopY: +anchors[0].point.y.toFixed(2),
+  };
+  const R = citadel.half * 2.6;
+  camera.position.set(R*0.9, R*0.75, R*1.1);
+  camera.lookAt(0, citadel.half*0.25, 0);
+  renderer.render(scene, camera);
+}
+
+// ---- flat-art.js ----
+{
+  const art = document.createElement('canvas'); art.width = art.height = 256;
+  const x = art.getContext('2d');
+  x.fillStyle = '#c96f4a'; x.fillRect(0, 0, 256, 256);
+  let overlapThrew = false;
+  try {
+    createFlatArtStack({ art, layers: [ { z: 0, band: [0.4, 1] }, { z: -3, band: [0.3, 0.8] } ] });
+  } catch (e) { overlapThrew = true; }
+
+  const stack = createFlatArtStack({
+    art, width: 10, height: 10, cameraTravel: 1.4, cameraZ: 8,
+    layers: [
+      { z: -6, band: [0, 0.62] },
+      { z: -3, band: [0.62, 0.85], relief: (x0, y0) => 1.2*Math.abs(Math.sin(x0*0.9)), segments: 24 },
+      { z: 0,  band: [0.85, 1],   relief: (x0) => 1.8*Math.abs(Math.sin(x0*1.7)), segments: 24 },
+    ],
+  });
+  const probeCam = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 100);
+  probeCam.position.set(0, 0, 8);
+  const par = stack.measureParallax(probeCam);
+  const widest = Math.max(...stack.layers.map(l => {
+    l.mesh.geometry.computeBoundingBox();
+    const b = l.mesh.geometry.boundingBox;
+    return b.max.x - b.min.x;
+  }));
+  out.flatArt = {
+    overlapThrew,
+    oversizeApplied: +widest.toFixed(2),           // expect 10 + 2*1.4 = 12.8
+    relativeParallaxNDC: +par.relative.toFixed(4), // NDC fraction, > 0 required
+  };
+}
+
+window.__spike = out;
+document.getElementById('hud').textContent = JSON.stringify(out, null, 1);
+</script>
+</body>
+</html>
