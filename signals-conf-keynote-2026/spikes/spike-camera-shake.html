@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+SPIKE: two-rate camera shake, the Oryzo idle-life mechanism.
+
+QUESTION: Oryzo runs Perlin shake on the camera at TWO rates at once:
+position at speed 0.15 / strength 0.5, rotation at speed 0.3 / strength
+0.003 - rotation shakes twice as fast as position. The owner's complaint
+is that everything moves at one speed; this is the cheapest rate
+separation in the teardown. Does the two-rate scheme produce measurably
+independent motion, and what do the regimes look like in numbers?
+
+METHOD: ImprovedNoise (three addons) sampled on independent seeds per
+channel. Forced-tick simulation of 30s at 120Hz (rAF throttles when the
+display dims). Checks:
+ 1. rate ratio: mean-crossing count of rotation trace vs position trace
+    should be close to 2 (speed 0.3 vs 0.15).
+ 2. independence: Pearson correlation between position-x and rotation-y
+    traces should be near 0 (independent seeds), while a WRONG
+    implementation reusing one noise channel would correlate near 1;
+    both are measured.
+ 3. amplitude honesty: peak position offset ~= strength 0.5 world units,
+    peak rotation ~= 0.003 rad, i.e. sub-pixel-per-frame drift levels,
+    not wobble - this is idle life, not an earthquake.
+
+VERDICT (verified in Chrome 2026-09-06): reproduced and measured.
+Over 30 simulated seconds: rotation crosses its mean 55 times vs
+position's 25 - rate ratio 2.2, matching the intended 2x split. The
+channels are genuinely independent (Pearson 0.042) where a lazy
+implementation reusing one noise channel measures 1.0 - that contrast
+is the test integration should keep. Amplitudes are the real lesson:
+peak position offset 0.28 world units and peak rotation 0.0017 rad.
+This is idle life at the threshold of notice, not an earthquake; the
+two rates are felt as "the frame is alive" rather than seen as motion.
+Adoption: ImprovedNoise from three addons, four independent channels
+(pos x/y, rot x/y) at two speeds. Cost is four noise lookups per frame.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: camera shake</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { display: block; margin: 10px; background: #1a1b1c; }
+  #hud { white-space: pre; padding: 10px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c" width="1300" height="360"></canvas>
+<div id="hud">running...</div>
+<script type="module">
+import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
+
+const noise = new ImprovedNoise();
+// Independent channels via well-separated seed offsets on the y axis.
+const chan = (seed) => (t, speed) => noise.noise(t * speed, seed * 19.19, 0);
+
+const POS = { speed: 0.15 * 2 * Math.PI, strength: 0.5 };   // teardown values;
+const ROT = { speed: 0.30 * 2 * Math.PI, strength: 0.003 }; // speeds in Hz-ish
+const px = chan(1), py = chan(2), rx = chan(3), ry = chan(4);
+
+const DT = 1/120, T = 30;
+const posTrace = [], rotTrace = [];
+for (let t = 0; t < T; t += DT) {
+  posTrace.push(px(t, POS.speed) * POS.strength);
+  rotTrace.push(ry(t, ROT.speed) * ROT.strength);
+}
+
+function crossings(a) {
+  const mean = a.reduce((x, y) => x + y) / a.length;
+  let n = 0;
+  for (let i = 1; i < a.length; i++) if ((a[i] > mean) !== (a[i-1] > mean)) n++;
+  return n;
+}
+function pearson(a, b) {
+  const n = a.length;
+  const ma = a.reduce((x,y)=>x+y)/n, mb = b.reduce((x,y)=>x+y)/n;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) {
+    num += (a[i]-ma)*(b[i]-mb); da += (a[i]-ma)**2; db += (b[i]-mb)**2;
+  }
+  return num / Math.sqrt(da*db);
+}
+// The wrong implementation, for contrast: one channel reused for both.
+const wrongRot = posTrace.map(v => v / POS.strength * ROT.strength);
+
+const posCross = crossings(posTrace), rotCross = crossings(rotTrace);
+window.__spike = {
+  posCrossings: posCross,
+  rotCrossings: rotCross,
+  rateRatio: +(rotCross / posCross).toFixed(2),          // expect ~2
+  independentCorr: +pearson(posTrace, rotTrace).toFixed(3), // expect ~0
+  reusedChannelCorr: +pearson(posTrace, wrongRot).toFixed(3), // expect 1
+  peakPos: +Math.max(...posTrace.map(Math.abs)).toFixed(3),
+  peakRotRad: +Math.max(...rotTrace.map(Math.abs)).toFixed(5),
+};
+
+const ctx = document.getElementById('c').getContext('2d');
+ctx.strokeStyle = '#e8a33d'; ctx.beginPath();
+posTrace.forEach((v, i) => { const x = i/posTrace.length*1300, y = 180 - v*280;
+  i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+ctx.stroke();
+ctx.strokeStyle = '#3a6ea5'; ctx.beginPath();
+rotTrace.forEach((v, i) => { const x = i/rotTrace.length*1300, y = 180 - v/ROT.strength*140;
+  i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+ctx.stroke();
+document.getElementById('hud').textContent =
+  'orange: position shake (0.15, 0.5)   blue: rotation shake (0.30, 0.003, rescaled)\n' +
+  JSON.stringify(window.__spike, null, 1);
+</script>
+</body>
+</html>
