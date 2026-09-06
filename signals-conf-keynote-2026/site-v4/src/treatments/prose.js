@@ -54,42 +54,47 @@ function quietEnvelope(u, side, columnW) { // u: 0-1 across the art
 }
 
 export function drawProseArt({
-  size = 1024, seed = 1, palette = DUSK, side = 'left', columnW = 0.42, horizon = 0.55,
+  size = 1280, aspect = 16 / 9, seed = 1, palette = DUSK,
+  side = 'left', columnW = 0.42, horizon = 0.55,
 } = {}) {
+  // The canvas matches the plane's aspect - a square canvas stretched onto
+  // a 16:9 plane turns the sun into an ellipse (found in the worked
+  // example). Horizontal features use W, vertical use H, radii use H.
   const rnd = mulberry(seed * 7919 + 17);
-  const c = document.createElement('canvas'); c.width = c.height = size;
+  const W = size, H = Math.round(size / aspect);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d');
-  const sky = x.createLinearGradient(0, 0, 0, size);
+  const sky = x.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, palette.skyTop);
   sky.addColorStop(horizon, palette.skyMid);
   sky.addColorStop(Math.min(1, horizon + 0.2), palette.skyLow);
-  x.fillStyle = sky; x.fillRect(0, 0, size, size);
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
 
   // Sun/glow lives in the ART column, well clear of the quiet one.
   const sunU = side === 'left' ? columnW + (1 - columnW) * (0.35 + rnd() * 0.3)
                                : (1 - columnW) * (0.35 + rnd() * 0.3);
   x.fillStyle = palette.sun;
   x.beginPath();
-  x.arc(sunU * size, size * (horizon - 0.04), size * (0.06 + rnd() * 0.04), 0, 7);
+  x.arc(sunU * W, H * (horizon - 0.04), H * (0.08 + rnd() * 0.05), 0, 7);
   x.fill();
 
   const ridge = (yBase, amp, color, f1, f2, ph) => {
-    x.fillStyle = color; x.beginPath(); x.moveTo(0, size);
-    for (let px = 0; px <= size; px += 8) {
-      const u = px / size;
+    x.fillStyle = color; x.beginPath(); x.moveTo(0, H);
+    for (let px = 0; px <= W; px += 8) {
+      const u = px / W;
       const env = quietEnvelope(u, side, columnW);
       const y = yBase - amp * env * (0.6 * Math.sin(px * f1 + ph) + 0.4 * Math.sin(px * f2 + ph * 3));
       x.lineTo(px, y);
     }
-    x.lineTo(size, size); x.fill();
+    x.lineTo(W, H); x.fill();
   };
-  ridge(size * (horizon + 0.11), size * 0.055, palette.ridgeFar, 0.006, 0.017, rnd() * 9);
-  ridge(size * (horizon + 0.23), size * 0.075, palette.ridgeMid, 0.008, 0.021, rnd() * 9);
-  ridge(size * (horizon + 0.37), size * 0.065, palette.ridgeNear, 0.011, 0.027, rnd() * 9);
+  ridge(H * (horizon + 0.11), H * 0.055, palette.ridgeFar, 0.006, 0.017, rnd() * 9);
+  ridge(H * (horizon + 0.23), H * 0.075, palette.ridgeMid, 0.008, 0.021, rnd() * 9);
+  ridge(H * (horizon + 0.37), H * 0.065, palette.ridgeNear, 0.011, 0.027, rnd() * 9);
 
-  for (let i = 0; i < size * 20; i++) { // print dither
+  for (let i = 0; i < W * 20; i++) { // print dither
     x.fillStyle = rnd() > 0.5 ? 'rgba(255,240,220,0.05)' : 'rgba(20,10,30,0.06)';
-    x.fillRect(rnd() * size, rnd() * size, 1.5, 1.5);
+    x.fillRect(rnd() * W, rnd() * H, 1.5, 1.5);
   }
   return { canvas: c, sunU, horizon, columnW, side };
 }
@@ -99,12 +104,12 @@ export function createProseScene({
   cameraTravel = 1.2, cameraZ = 8, horizon = 0.55,
   fovDeg = 40, aspect = 16 / 9,
 } = {}) {
-  const art = drawProseArt({ seed, palette, side, columnW, horizon });
-  // Frustum-fit the planes to the DEEPEST layer so no plane edge can enter
-  // the frame (the spike found width 12 left the sky short at 16:9).
+  const art = drawProseArt({ seed, palette, side, columnW, horizon, aspect });
+  // Frustum-fit at the REFERENCE depth z=0; flat-art scales deeper layers
+  // up by their camera distance, so this single size covers every layer
+  // (the spike found a fixed width 12 left the sky short at 16:9).
   const deepest = -6;
-  const dist = cameraZ - deepest;
-  const height = 2 * dist * Math.tan((fovDeg * Math.PI) / 360) * 1.05;
+  const height = 2 * cameraZ * Math.tan((fovDeg * Math.PI) / 360) * 1.05;
   const width = height * aspect;
   // Bands: each nearer layer extends to the art's BOTTOM, overlapping the
   // farther one only inside solid ridge fill, where duplication is
@@ -114,7 +119,7 @@ export function createProseScene({
   const stack = createFlatArtStack({
     art: art.canvas, width, height, cameraTravel, cameraZ,
     layers: [
-      { z: deepest, band: [0, hMid] },                     // sky, sun, far ridge
+      { z: deepest, band: [0, hMid + 0.06], allowOverlap: true }, // sky, sun, far ridge; overlap into mid fill covers travel gaps
       { z: -3, band: [hMid - 0.01, 1], allowOverlap: true, segments: 24,
         relief: (x0, y0) => (y0 < 0 ? 0.9 * Math.abs(Math.sin(x0 * 0.9)) : 0) },
       { z: 0, band: [hNear - 0.01, 1], allowOverlap: true, segments: 24,

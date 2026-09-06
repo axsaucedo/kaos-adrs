@@ -27,6 +27,9 @@
 //     ],
 //   });
 //   scene.add(stack.group);
+//   Size width/height for the REFERENCE depth z=0; deeper layers are scaled
+//   up automatically so all layers cover the same screen rect at the hero
+//   camera (depth-proportional multiplane scaling).
 
 import * as THREE from 'three';
 
@@ -90,6 +93,14 @@ export function createFlatArtStack({
       transparent: true,
     }));
     mesh.position.z = z;
+    // Depth-proportional scaling - the load-bearing half of the multiplane
+    // trick found while building the prose treatment: without it, the same
+    // art row projects to DIFFERENT screen heights per depth (perspective
+    // divide), so band boundaries open into visible seams. Scaling each
+    // plane by its camera distance makes every layer subtend the same
+    // screen rect at the hero camera; layers then align pixel-perfectly
+    // and parallax comes only from camera travel.
+    mesh.scale.setScalar((cameraZ - z) / cameraZ);
     group.add(mesh);
     return { mesh, z, band };
   });

@@ -1,0 +1,167 @@
+<!doctype html>
+<!--
+SPIKE: worked example of the prose-family treatment (treatments/prose.js).
+
+QUESTION: What does a good prose scene look like, concretely, and does
+the "type owns a quiet column" opinion hold up numerically? Sixteen of
+the forty-four scenes are family prose - this treatment carries more of
+the talk than any other.
+
+METHOD: createProseScene() with the dusk palette, quiet column on the
+left, a real copy block (headline + body + footnote) absolutely
+positioned inside prose.typeColumn, camera sliding on the scroll scalar,
+grain overlay at the exported GRAIN parameters. Checks on window.__spike:
+ 1. quiet column is quiet: strong-edge count per probe row in the type
+    column must be under a third of the art column's.
+ 2. type has contrast: WCAG-ish ratio between the type color and the
+    mean luminance of the column's headline area must be >= 4.5.
+ 3. parallax is real but modest: stack.measureParallax() relative NDC
+    drift in (0.02, 0.30) - present, not carnival.
+ 4. determinism: two draws with the same seed produce identical pixels
+    (family consistency across rebuilds).
+
+VERDICT (verified in Chrome 2026-09-06): filled in after run.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: prose scene</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  #scroller { height: 500vh; }
+  #gl { position: fixed; inset: 0; }
+  #grain { position: fixed; inset: 0; mix-blend-mode: overlay; opacity: 0.5; pointer-events: none; }
+  #copy {
+    position: fixed; top: 18vh; z-index: 2; color: #e8e6df;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  #copy h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 1.2rem; font-weight: 600; }
+  #copy p { font-size: 1.05rem; line-height: 1.65; margin: 0 0 1rem; opacity: 0.92; }
+  #copy .foot { font-size: 0.8rem; opacity: 0.6; }
+  #hud { position: fixed; bottom: 10px; left: 10px; white-space: pre; z-index: 3; font: 11px/1.3 monospace; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="scroller"></div>
+<canvas id="grain"></canvas>
+<div id="copy">
+  <h1>The failure was in whether it was right</h1>
+  <p>The existing monitoring watched availability. The incident was about
+  correctness: merge commits that quietly reverted work, on repositories
+  that stayed green the whole time.</p>
+  <p>No dashboard was wrong. The contract underneath the dashboard was.</p>
+  <div class="foot">GitHub availability report, April 2026</div>
+</div>
+<div id="hud">running...</div>
+<script type="module">
+import * as THREE from 'three';
+import { createProseScene, drawProseArt, GRAIN } from '../site-v4/src/treatments/prose.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.domElement.id = 'gl';
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 8);
+
+const prose = createProseScene({ seed: 7, side: 'left' });
+scene.add(prose.group);
+
+// Copy block placed by the treatment's typeColumn contract.
+const copy = document.getElementById('copy');
+copy.style.left = (prose.typeColumn.x * 100) + 'vw';
+copy.style.width = (prose.typeColumn.w * 100) + 'vw';
+
+// Grain at the exported family parameters.
+const gc = document.getElementById('grain');
+gc.width = innerWidth / GRAIN.resolutionDivisor;
+gc.height = innerHeight / GRAIN.resolutionDivisor;
+const gctx = gc.getContext('2d');
+function grainFrame() {
+  const img = gctx.createImageData(gc.width, gc.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = 100 + Math.random() * 80;
+    d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = GRAIN.alpha;
+  }
+  gctx.putImageData(img, 0, 0);
+}
+
+// ---- numeric checks ----
+// 1+2 run on the ART canvas itself (device-independent).
+const a = prose.art.canvas;
+const actx = a.getContext('2d');
+function lum(d, i) { return 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2]; }
+function edgeCount(x0, x1) { // strong horizontal transitions in a region
+  let edges = 0;
+  const rows = 24;
+  for (let r = 0; r < rows; r++) {
+    const y = ((0.25 + 0.65 * r / rows) * a.height) | 0;
+    const d = actx.getImageData(x0 * a.width | 0, y, (x1 - x0) * a.width | 0, 1).data;
+    for (let i = 4; i < d.length; i += 4) {
+      if (Math.abs(lum(d, i) - lum(d, i - 4)) > 26) edges++;
+    }
+  }
+  return edges;
+}
+const colW = prose.art.columnW;
+const quietEdges = edgeCount(0.02, colW - 0.02);
+const artEdges = edgeCount(colW + 0.02, 0.98);
+
+// Type contrast: headline area = upper third of the quiet column.
+const head = actx.getImageData(0.03 * a.width, 0.22 * a.height, (colW - 0.06) * a.width, 0.22 * a.height).data;
+let sum = 0;
+for (let i = 0; i < head.length; i += 4) sum += lum(head, i);
+const bgLum = sum / (head.length / 4) / 255;
+const typeLum = 0.2126*(232/255)**2.2 + 0.7152*(230/255)**2.2 + 0.0722*(223/255)**2.2; // #e8e6df approx linear
+const rel = (l) => l <= 0.03928 ? l / 12.92 : ((l + 0.055) / 1.055) ** 2.4;
+const contrast = (Math.max(typeLum, rel(bgLum)) + 0.05) / (Math.min(typeLum, rel(bgLum)) + 0.05);
+
+// 3. parallax.
+const par = prose.stack.measureParallax(camera);
+// 4. determinism.
+const b = drawProseArt({ seed: 7, side: 'left' }).canvas;
+const da = actx.getImageData(0, 0, 64, 64).data;
+const db = b.getContext('2d').getImageData(0, 0, 64, 64).data;
+let diff = 0;
+for (let i = 0; i < da.length; i++) diff += Math.abs(da[i] - db[i]);
+
+window.__spike = {
+  quietEdges, artEdges,
+  quietRatio: +(quietEdges / artEdges).toFixed(2),
+  columnIsQuiet: quietEdges < artEdges / 3,
+  typeContrast: +contrast.toFixed(2),
+  contrastPasses: contrast >= 4.5,
+  relativeParallaxNDC: +par.relative.toFixed(4),
+  parallaxModest: par.relative > 0.02 && par.relative < 0.3,
+  seedDeterministic: diff === 0,
+};
+
+const hud = document.getElementById('hud');
+function frame() {
+  const el = document.scrollingElement;
+  const p = el.scrollTop / (el.scrollHeight - innerHeight);
+  camera.position.x = (p * 2 - 1) * prose.cameraTravel;
+  camera.lookAt(0, 0, -3);
+  grainFrame();
+  renderer.render(scene, camera);
+  hud.textContent = 'p ' + p.toFixed(3) + '  ' + JSON.stringify(window.__spike);
+  requestAnimationFrame(frame);
+}
+frame();
+window.__setProgress = (p) => {
+  camera.position.x = (p * 2 - 1) * prose.cameraTravel;
+  camera.lookAt(0, 0, -3);
+  renderer.render(scene, camera);
+};
+</script>
+</body>
+</html>
