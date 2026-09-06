@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+SPIKE: the gobo projected light on the slow spring tap - the last
+distinctive Oryzo mechanism not yet reproduced.
+
+QUESTION: Oryzo projects a patterned light (gobo) whose position follows
+the pointer through the slow, heavily underdamped spring tap (f=1.0,
+z=0.3, r=2.0), so the lighting wobbles behind the cursor and keeps
+moving after everything else has settled. Can stock three reproduce
+this with SpotLight.map and the engine's own spring, and is the
+"lighting arrives last" regime measurable?
+
+METHOD: A wall and floor, one SpotLight carrying a procedural blinds
+gobo texture. A step input drives two taps of the engine's spring form:
+crisp (2.0, 1.0, 1.0) moves a foreground cube, gobo (1.0, 0.3, 2.0)
+moves the light target. Forced ticks (rAF throttles when the display
+dims). Checks, all numeric:
+ 1. projection is real: luminance stddev across a 48-pixel strip on the
+    wall with the gobo map vs without it (variance collapses if the map
+    is not projecting).
+ 2. the lag regime: step the input, tick until the crisp tap has
+    settled (|value-target| < 0.2% and |vel| < 0.02); assert the gobo
+    tap is still measurably in motion (|vel| well above that) at that
+    moment, and record how much longer it keeps moving.
+
+VERDICT (verified in Chrome 2026-09-06): reproduced on stock three in
+one SpotLight. Projection is real: 4 light-dark transitions along the
+wall probe strip with the gobo map vs 1 without (a plain spotlight's
+radial falloff cannot alternate). The lag regime is exactly the Oryzo
+feel and now has numbers: on a step input the crisp tap (2.0,1.0,1.0)
+settles at 0.72s while the gobo tap (1.0,0.3,2.0) is still moving at
+6.7 units/s, and keeps moving for another 2.73s. The visible result is
+the blinds pattern sweeping past the settled subject and breathing to
+rest - the "lighting arrives last" depth cue for free.
+Notes: SpotLight.map does the whole projection job (no custom shader,
+no fork); one measurement trap recorded - variance is the WRONG check
+for projection since bare falloff has plenty, alternation count is the
+right one. Integration cost in the engine: one SpotLight with a canvas
+gobo + one extra spring tap, both already proven forms.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: gobo light</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">running...</div>
+<script type="module">
+import * as THREE from 'three';
+
+// Engine spring form (site-v4/src/core/spring.js shape, self-contained here
+// since spikes do not import engine internals the other agent is mid-flight on).
+class Spring {
+  constructor(initial, f, z, r) {
+    this.value = initial; this.valueVel = 0; this.prevTarget = initial;
+    const w = 2 * Math.PI * f;
+    this.k1 = z / (Math.PI * f); this.k2 = 1 / (w * w); this.k3 = (r * z) / w;
+  }
+  update(dt, target) {
+    const tv = (target - this.prevTarget) / dt;
+    this.prevTarget = target;
+    const k2s = Math.max(this.k2, (dt*dt)/2 + (dt*this.k1)/2, dt*this.k1);
+    this.value += this.valueVel * dt;
+    this.valueVel += (target + this.k3*tv - this.value - this.k1*this.valueVel) * (dt/k2s);
+  }
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 2.2, 9);
+camera.lookAt(0, 1.5, 0);
+
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x8d9196, roughness: 0.85 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 10), wallMat);
+wall.position.set(0, 4, -3);
+scene.add(wall);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), wallMat.clone());
+floor.rotation.x = -Math.PI/2;
+scene.add(floor);
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: 0xb8bcc2 }));
+scene.add(cube);
+cube.position.set(0, 0.5, 2);
+scene.add(new THREE.AmbientLight(0x404246, 0.6));
+
+// Procedural blinds gobo.
+const g = document.createElement('canvas'); g.width = g.height = 256;
+const gx = g.getContext('2d');
+gx.fillStyle = '#000'; gx.fillRect(0, 0, 256, 256);
+gx.fillStyle = '#fff';
+for (let i = 0; i < 6; i++) gx.fillRect(0, i*44 + 8, 256, 20);
+const goboTex = new THREE.CanvasTexture(g);
+
+const spot = new THREE.SpotLight(0xfff2dd, 260, 40, 0.5, 0.35, 1.4);
+spot.map = goboTex;
+spot.position.set(0, 6, 7);
+scene.add(spot, spot.target);
+spot.target.position.set(0, 3, -3);
+
+// ---- check 1: is the map genuinely projecting? ----
+function wallStripStddev() {
+  renderer.render(scene, camera);
+  const gl = renderer.getContext();
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const px = new Uint8Array(4);
+  const vals = [];
+  for (let i = 0; i < 48; i++) {
+    const y = h*0.35 + (i/48)*h*0.3;                 // vertical strip on the wall
+    gl.readPixels(w>>1, y|0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    vals.push(0.2126*px[0] + 0.7152*px[1] + 0.0722*px[2]);
+  }
+  // A plain spotlight already has high variance from radial falloff; the
+  // signature only a patterned projection produces is repeated light-dark
+  // ALTERNATION along the strip. Count mean-crossings.
+  const mean = vals.reduce((a,b)=>a+b)/vals.length;
+  let transitions = 0;
+  for (let i = 1; i < vals.length; i++) {
+    if ((vals[i] > mean) !== (vals[i-1] > mean)) transitions++;
+  }
+  return transitions;
+}
+const transitionsWith = wallStripStddev();
+spot.map = null;
+const transitionsWithout = wallStripStddev();
+spot.map = goboTex;
+
+// ---- check 2: the lag regime ----
+const DT = 1/120;
+const crisp = new Spring(0, 2.0, 1.0, 1.0);
+const gobo  = new Spring(0, 1.0, 0.3, 2.0);
+const TARGET = 4;
+let t = 0, crispSettledAt = null, goboVelAtCrispSettle = null, goboSettledAt = null;
+while (t < 8 && goboSettledAt === null) {
+  crisp.update(DT, TARGET); gobo.update(DT, TARGET); t += DT;
+  const cs = Math.abs(crisp.value - TARGET) < 0.008 && Math.abs(crisp.valueVel) < 0.02;
+  const gs = Math.abs(gobo.value - TARGET) < 0.008 && Math.abs(gobo.valueVel) < 0.02;
+  if (cs && crispSettledAt === null) { crispSettledAt = t; goboVelAtCrispSettle = gobo.valueVel; }
+  if (gs && crispSettledAt !== null && goboSettledAt === null) goboSettledAt = t;
+}
+
+window.__spike = {
+  projection: { transitionsWith, transitionsWithout,
+    projects: transitionsWith >= 4 && transitionsWithout <= 2 },
+  lag: {
+    crispSettledAt: +crispSettledAt.toFixed(2),
+    goboVelAtCrispSettle: +goboVelAtCrispSettle.toFixed(2),
+    goboSettledAt: +goboSettledAt.toFixed(2),
+    lightArrivesLast: Math.abs(goboVelAtCrispSettle) > 0.2,
+    extraSeconds: +(goboSettledAt - crispSettledAt).toFixed(2),
+  },
+};
+
+// Leave a live view: light target riding the gobo spring toward the cube.
+cube.position.x = crisp.value - 2;
+spot.target.position.x = gobo.value - 2;
+renderer.render(scene, camera);
+document.getElementById('hud').textContent = JSON.stringify(window.__spike, null, 1);
+</script>
+</body>
+</html>

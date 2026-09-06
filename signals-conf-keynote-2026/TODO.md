@@ -66,6 +66,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Spike: reproduce the Oryzo spring registry and velocity friction in isolation (verdict: engine springs are verbatim Oryzo and correct; engine friction swing is ~12x the reference effect and the engine lacks Oryzo's third slow lighting tap; see learnings/spring-and-friction-audit.md)
 - [x] Spike: reproduce the Sleep Well trick of UV-mapping flat art onto low-poly geometry (verdict: works, 251 px relative parallax while reading as one flat illustration; slice lines must avoid art features; see learnings/flat-art-on-lowpoly.md)
 - [x] Spike: per-scene colour grading that cross-blends, in isolation (verdict: one shared effect with lerped lift/gamma/gain uniforms suffices, verified by pixel readback; see learnings/grade-crossblend.md)
+- [x] Spike: gobo projected light on the slow (1.0,0.3,2.0) spring tap - the last distinctive Oryzo mechanism (verdict: SpotLight.map projects it outright, light keeps moving 2.73s after the crisp layer settles; see learnings/gobo-projected-light.md)
 - [x] Spike: compose modular_fort_01 kit parts into an assembled citadel (verdict: code composition works, ~25 lines, seams pass numerically, explosion drops in unchanged; walls run along local Z and the gate is a half-length thin piece; see learnings/citadel-code-composition.md)
 
 ## Treatments (spike track output, awaiting integration by the engine owner)
