@@ -55,9 +55,11 @@ export default {
     stamps = [];
     for (let i = 1; i < HOPS; i++) {
       const s = new THREE.Mesh(
-        new THREE.TorusGeometry(0.24, 0.02, 10, 28),
+        // Projector-distance legibility (dress rehearsal): tube 0.02 at
+        // 0.55 opacity was near-invisible from the room. One notch up.
+        new THREE.TorusGeometry(0.24, 0.04, 10, 28),
         new THREE.MeshBasicMaterial({
-          color: 0x5ee6a0, transparent: true, opacity: 0.55,
+          color: 0x5ee6a0, transparent: true, opacity: 0.85,
         })
       );
       s.position.copy(nodes[i].position);
