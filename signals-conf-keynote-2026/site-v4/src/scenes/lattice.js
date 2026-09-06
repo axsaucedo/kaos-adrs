@@ -6,6 +6,10 @@ import * as THREE from 'three';
 import { channelGroup, eases, clamp01 } from '../core/motion.js';
 import { family } from '../core/families.js';
 
+// Scene 1.1, the throughput marquee: the lattice grows on the real series,
+// then the agentic columns destabilize - the failure half that hands over
+// to the incident mirror (2.1). The grade itself slides from ledger blue
+// toward fracture red across the fail window.
 // Millions of global git pushes, from research-ref-2-3-verified-pr-sources.md
 const SERIES = [
   ['2020 Q1', 80.8], ['2021 Q1', 100.1], ['2022 Q1', 117.0],
@@ -16,7 +20,9 @@ const SERIES = [
 const UNIT = 20; // millions of pushes per cube
 const AGENTIC_FROM = 7; // 2025 Q2 onward gets the accent
 
-let mesh, group, channels, rises;
+let mesh, group, channels, rises, ledgerGrade;
+const FRACTURE_GRADE = { tint: new THREE.Color('#ff5a6e'), tintStrength: 0.12, contrast: 1.10, vignette: 0.45, lift: 0.005 };
+const RED = new THREE.Color('#ff5a6e');
 
 export default {
   id: 'lattice',
@@ -27,7 +33,6 @@ export default {
     ctx.root.add(group);
 
     const fam = family('ledger', ctx.renderer);
-    this.gradeProfile = fam.grade;
 
     const counts = SERIES.map(([, v]) => Math.round(v / UNIT));
     const total = counts.reduce((a, b) => a + b, 0);
@@ -61,10 +66,19 @@ export default {
         // left to right, cubes within a column bottom-up. Per-cube windows,
         // not one shared curve.
         const a = (col / SERIES.length) * 0.7 + (row / n) * 0.22;
+        // Failure stagger: agentic columns only, top cubes give first,
+        // rightmost (largest) column leads the collapse.
+        const agentic = col >= AGENTIC_FROM;
+        const f = agentic
+          ? ((counts.length - 1 - col) / counts.length) * 0.35 + (1 - row / n) * 0.3
+          : 1;
         rises.push({
           x: col * 0.62 - spanX / 2,
           y: row * 0.5 - 2.6,
           window: [a, Math.min(a + 0.28, 1)],
+          agentic,
+          failWindow: [f * 0.7, Math.min(f * 0.7 + 0.3, 1)],
+          jitter: (Math.random() - 0.5),
         });
         mesh.setColorAt(i, col >= AGENTIC_FROM ? accent : steel);
         dummy.position.set(0, -3, 0);
@@ -79,11 +93,24 @@ export default {
 
     // Four required parameters on every channel, per layer.
     channels = channelGroup({
-      build:  { window: [0.06, 0.72], ease: 'linear',       lag: 0.10, travel: 1 },
+      build:  { window: [0.06, 0.66], ease: 'linear',       lag: 0.10, travel: 1 },
       dolly:  { window: [0.00, 1.00], ease: 'sineInOut',    lag: 0.28, travel: 1.5 },
       orbit:  { window: [0.00, 1.00], ease: 'smootherstep', lag: 0.50, travel: 0.45 },
-      settle: { window: [0.55, 0.95], ease: 'smoothstep',   lag: 0.18, travel: 0.12 },
+      settle: { window: [0.45, 0.72], ease: 'smoothstep',   lag: 0.18, travel: 0.12 },
+      // The failure half. Foreground-tight lag so the collapse feels
+      // mechanical; the grade slides on its own slower channel.
+      fail:      { window: [0.76, 0.96], ease: 'smoothstep',   lag: 0.11, travel: 1 },
+      failGrade: { window: [0.74, 1.00], ease: 'smootherstep', lag: 0.35, travel: 1 },
     });
+
+    // Grade handover: this scene's profile is MUTATED per frame between the
+    // ledger and fracture grades; blendGrades reads it live.
+    this.gradeProfile = {
+      tint: fam.grade.tint.clone(), tintStrength: fam.grade.tintStrength,
+      contrast: fam.grade.contrast, vignette: fam.grade.vignette,
+      lift: fam.grade.lift,
+    };
+    ledgerGrade = fam.grade;
   },
 
   update(p, dt, ctx) {
@@ -93,17 +120,43 @@ export default {
     // Build channel is linear; per-cube windows own the easing so we do not
     // stack two strong curves (long pause then a rush).
     const b = channels.v('build');
+    const fail = channels.v('fail');
     const dummy = new THREE.Object3D();
+    const col = new THREE.Color();
     for (let i = 0; i < rises.length; i++) {
       const r = rises[i];
       const t = eases.smootherstep(clamp01((b - r.window[0]) / (r.window[1] - r.window[0])));
-      dummy.position.set(r.x, -2.6 + (r.y + 2.6) * t, 0);
+      let x = r.x, y = -2.6 + (r.y + 2.6) * t, rz = 0;
+      if (r.agentic && fail > 0) {
+        const ft = eases.smoothstep(clamp01((fail - r.failWindow[0]) / (r.failWindow[1] - r.failWindow[0])));
+        y -= ft * ft * (r.y + 2.6) * 0.9;         // give way downward
+        x += ft * r.jitter * 0.5;                  // shear sideways
+        rz = ft * r.jitter * 0.9;                  // tumble
+        col.copy(mesh.instanceColor ? RED : RED);
+        // color slides accent -> red with the same per-cube stagger
+        col.copy(RED);
+        const from = new THREE.Color('#5ee6a0');
+        col.lerpColors(from, RED, ft);
+        mesh.setColorAt(i, col);
+      }
+      dummy.position.set(x, y, 0);
+      dummy.rotation.set(0, 0, rz);
       const s = 0.001 + t * 0.999;
       dummy.scale.setScalar(s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
+    if (fail > 0 && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+
+    // Grade handover toward the incident mirror: mutate the live profile.
+    const g = channels.v('failGrade');
+    const gp = this.gradeProfile;
+    gp.tint.lerpColors(ledgerGrade.tint, FRACTURE_GRADE.tint, g);
+    gp.tintStrength = ledgerGrade.tintStrength + (FRACTURE_GRADE.tintStrength - ledgerGrade.tintStrength) * g;
+    gp.contrast = ledgerGrade.contrast + (FRACTURE_GRADE.contrast - ledgerGrade.contrast) * g;
+    gp.vignette = ledgerGrade.vignette + (FRACTURE_GRADE.vignette - ledgerGrade.vignette) * g;
+    gp.lift = ledgerGrade.lift + (FRACTURE_GRADE.lift - ledgerGrade.lift) * g;
 
     // Camera dolly and a slow wide orbit at very different rates.
     ctx.camera.position.z = 12.5 - channels.v('dolly');
