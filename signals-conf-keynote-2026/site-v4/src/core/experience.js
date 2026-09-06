@@ -275,6 +275,10 @@ export class Experience {
       const near = s.progress > 0 && s.progress < 1;
       if (near || s.weight > 0) s.mod.update(s.progress, dt, s.ctx);
     }
+    // Past the last scene (the outro) every weight is 0; best must be null
+    // there or the caption sticks on whichever scene registered first - the
+    // stale "slide 0.1 / ledger" the dress rehearsal saw under the close.
+    if (bestW <= 0) best = null;
     for (const s of this.scenes) s.root.visible = s === best && s.weight > 0;
     this.activeScene = best;
     if (best !== this.captionScene) {
