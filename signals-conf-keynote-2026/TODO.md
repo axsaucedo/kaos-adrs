@@ -28,11 +28,11 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [~] Sustained frame-time measurement across a full scroll, not just a static frame (blocked live: display dimmed and froze rAF mid-session; headless forced-tick benchmark instead shows 0.4-0.7 ms/frame per scene. Re-run live with the screen awake.)
 - [x] Console error capture wired into the verification loop
 
-- [ ] BUG, top priority: the page background renders mid-grey, not the near-black `#131414` the palette specifies. Caught by eye in the orchestrator's own browser pass, missed by the worker's checks. Everything sits washed out on top of it and it is the likely reason the metals read dull. First suspect is the studio environment leaking in as `scene.background` when it should only be `scene.environment`; second suspect is tone mapping applied to the clear colour.
+- [ ] BUG: at full scroll progress the tallest lattice bar clips off the top of the viewport. The frustum is fitted against the scene's initial extent rather than its maximum, and the 2026 Q1 spike roughly quadruples the starting height. Will recur on every data-driven scene, so fix it in the framing helper rather than in the lattice.
 - [ ] Live-feel pass with the screen awake: scroll by hand, judge friction and spring weight, tune frictionLambdaRest/Fast and look.amount
 - [x] Cross-fade scene roots at boundaries (dip-through-background driven by weight separation, verified at the handover point)
 - [x] Hero material still reads dark for aluminum (was the background color-space bug all along; env needed nothing further)
-- [ ] Three proof scenes built (lattice on real Innovation Graph data, bevelled material study, typography over multi-rate drift)
+- [x] Three proof scenes built (lattice on real Innovation Graph data, bevelled material study, typography over multi-rate drift)
 
 ## Phase 2 - visual families
 
