@@ -38,12 +38,15 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 - [x] Define the four or five families and write them up in `learnings/` (ledger, artifact, web, fracture, prose in src/core/families.js)
 - [x] Material set per family, built on the forked studio environment (per-family PMREM bake, cached by name)
-- [ ] Assign all 44 outline scenes to families
-- [~] A family default treatment good enough that an unfinished scene still looks composed (defaultTreatment() dust field exists; needs a look pass per family)
+- [x] Assign all 44 outline scenes to families
+- [x] A family default treatment good enough that an unfinished scene still looks composed (five distinct signature treatments, judged by eye via ?gallery=1)
+
+- [x] BUG: tallest lattice bar clipped the viewport at full progress (fit now computed in build from max extent at closest dolly z, pixel-asserted)
 
 ## Phase 3 - marquee scenes
 
-- [ ] Throughput lattice that grows on the real Innovation Graph series, then fails
+- [~] Throughput lattice that grows on the real Innovation Graph series, then fails (growth + collapse + live grade handover toward fracture done; collapse pile needs a resting-row pass so rubble reads as cubes, not a blob)
+- [ ] Incident mirror scene (2.1) that receives the lattice's red handover
 - [ ] The incident mirror: the same curve inverted into the outage series
 - [ ] Code-mode span collapse: nine spans becoming one opaque execute_code
 - [ ] Delegation chain with actor tokens stamped per hop
