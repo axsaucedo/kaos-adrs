@@ -99,6 +99,11 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Violent backward scroll from the bottom - lands at 0, all state finite, no errors
 - [x] (engine, 2026-09-06) HANDOFF: WebGL context loss is a silent permanent black canvas. Forced loseContext() never recovers because nothing calls preventDefault() on webglcontextlost, so the browser never fires the restore path. Fix in core: canvas.addEventListener('webglcontextlost', e => e.preventDefault()) plus a re-render kick on webglcontextrestored (three rebuilds GL state itself). Verified failing 2026-09-06.
 - [ ] HANDOFF to engine owner: citadel first-entry hitch, 42-200 ms across runs at scene entry - renderer.compile() compiles programs but does not upload the 9 fort JPG textures; call renderer.initTexture() on them at load (or during the intro) to move the upload off the playhead.
+- [x] Fallback drilled as a presentation: dead 0.2-depth frames cut (32 settled frames), scene-jump keys added, drill rewritten around a pre-opened tab; walked end to end
+- [x] Offline guarantee is now a regression test: tools/offline_check.py exits 1 on any remote request, failed request, error, or missing webfont - run after any index.html or asset change
+- [x] Printable preflight ritual written: site-v4/PREFLIGHT.md
+- [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
+- [ ] HANDOFF to engine owner (minor): the chain scene carries its story weakly from a still and at distance - actor stamps at 0.18 opacity are near-invisible on a projector; consider one notch up
 - [ ] Regenerate fallback frames after every content change and once more the night before (python3 tools/export_fallback.py against the final build) - stale fallback is worse than none
 - [ ] Final hand pass on the stage browser: one full scroll on the presenting laptop, plugged in, caffeinate -dis, Do Not Disturb, Cmd+0 zoom, other GPU apps closed, page loaded and warmed before walking on
 - [ ] Rehearse the ten-second fallback drill once
