@@ -25,6 +25,10 @@ let mesh, group, channels, drops;
 
 export default {
   id: 'incidents',
+  // The lattice hands over into this scene as one continuous story (the
+  // same curve inverted); a full dip left a single faint line on black for
+  // a whole beat. Dim to 45 percent instead of dipping out.
+  dipFloor: 0.45,
 
   build(ctx) {
     group = new THREE.Group();

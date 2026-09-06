@@ -294,14 +294,22 @@ export class Experience {
     this.post.blendGrades(gradeEntries);
 
     // Crossfade: separation between the two strongest weights drives canvas
-    // opacity; zero separation (the swap moment) is a full dip to background.
-    let w1 = 0, w2 = 0;
+    // opacity. The dip depth varies per handover (dress rehearsal finding:
+    // every swap dipped through the same near-black beat, monotony to the
+    // point of one language). A scene module may declare dipFloor (0..1):
+    // the swap only dims to that floor, so continuous-story handovers keep
+    // the outgoing scene ghost-visible while act-scale resets still dip
+    // fully to background.
+    let w1 = 0, w2 = 0, s1 = null, s2 = null;
     for (const s of this.scenes) {
-      if (s.weight > w1) { w2 = w1; w1 = s.weight; }
-      else if (s.weight > w2) { w2 = s.weight; }
+      if (s.weight > w1) { w2 = w1; s2 = s1; w1 = s.weight; s1 = s; }
+      else if (s.weight > w2) { w2 = s.weight; s2 = s; }
     }
     const sep = w1 - w2;
-    const fadeTarget = sep <= 0 ? 0 : Math.min(1, sep / 0.3);
+    const floor = w2 > 0
+      ? Math.max(s1?.mod.dipFloor ?? 0, s2?.mod.dipFloor ?? 0) : 0;
+    const rawFade = sep <= 0 ? 0 : Math.min(1, sep / 0.3);
+    const fadeTarget = floor + rawFade * (1 - floor);
     const fa = 1 - Math.exp(-dt / this.fade.lag);
     this.fade.value += (fadeTarget - this.fade.value) * fa;
     this.canvas.style.opacity = this.fade.value.toFixed(3);

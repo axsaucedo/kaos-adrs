@@ -25,6 +25,10 @@ export function makeLedgerScene(cfg) {
 
   return {
     id: cfg.id,
+    // Within the ledger block the scenes are chapters of one evidence
+    // ledger; full dips between them read as seven cold restarts (and the
+    // entries as sprites failing to load). Shallow dip inside the block.
+    dipFloor: 0.35,
 
     build(ctx) {
       fam = family('ledger', ctx.renderer);
