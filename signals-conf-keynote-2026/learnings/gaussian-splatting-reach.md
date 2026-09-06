@@ -20,3 +20,14 @@ The Spark library (`@sparkjsdev/spark` 2.1.0) renders a real pre-trained splat (
 ## Decision
 
 Not for this keynote as a hero technique. If a scene wants a volumetric one-off and a fitting CC-licensed pre-trained splat exists, dropping it in via Spark is a one-day add with known cost. Authoring or animating our own splat is out of scope, and now the reason is specific rather than vibes.
+
+## If we spend the one day: spend it on Slide 0.2, the title
+
+Decision recorded 2026-09-06 so it does not need working out later. The single scene worth the one-day static-splat spend is **Slide 0.2 - Title** (01-outline.md), for four reasons:
+
+1. Slide 0.1 is mandated full-bleed GitHub chart, so 0.2 is the first free canvas, held for ~30 seconds while the room reads the title - the highest-attention slot in the talk.
+2. A static pre-trained splat carries no semantic load there. Any evocative CC-licensed capture (an instrument, a statue, a workshop object) works as a title centerpiece, which is exactly the constraint a pre-trained asset imposes: we choose from what exists rather than authoring.
+3. It does not compete with the six marquee scenes, which are all meshes and data and need the bespoke build days.
+4. Measured cost is 0.2-0.4 ms/frame, so it runs under the full post stack and title typography without touching the budget.
+
+The volumetric, photographic texture against the near-black `#131414` and the machined-metal scenes that follow would state "this talk is built differently" in the first minute. If no fitting CC splat asset can be found in an hour of searching, drop the idea entirely rather than training one.
