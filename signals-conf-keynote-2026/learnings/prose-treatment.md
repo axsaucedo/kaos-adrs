@@ -24,6 +24,10 @@ Two checks were added to the harness for exactly these failure modes and should 
 
 Type owns a quiet column (42% of frame, ridges flatten and dip inside it, sun and contrast live on the other side, no scrim ever); the art is drawn, not loaded (procedural dusk parameterized by seed/palette/side, deterministic per seed); depth is modest (three layers, ~1.2 units of travel at cameraZ 8, 0.112 NDC relative parallax - felt, not carnival); grain fuses the layers and belongs to the page shell (`GRAIN` exports the settled parameters). The engine consumes `createProseScene({seed, side})`, adds `.group`, slides the camera by `.cameraTravel` on progress, and places copy inside `.typeColumn`.
 
+## The family parameter space is verified, not assumed
+
+Sixteen scenes will pull on `{palette, side, seed}`, so the whole space was swept (device-independent canvas checks, 3 palettes x 2 sides x 3 seeds = 18 combos): quiet column 0 strong edges in all 18, type contrast DUSK 4.81 / NIGHT 12.87 / DAWN 5.71. `side: 'right'` exercises real side-dependent code paths (envelope, sun placement, column rect) and had never been run before this sweep. DAWN failed its first draft at 4.14 contrast - the rose mid-sky was too bright where the headline sits - and was darkened to pass; that is the palette-authoring rule: any new palette must clear 4.5 contrast against #e8e6df in the headline area of the quiet column before it ships.
+
 ## What did not work
 
 - Trusting "overlap only lands in solid fill" as a design argument. It was falsifiable in one measurement and false.
