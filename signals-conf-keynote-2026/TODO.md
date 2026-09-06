@@ -79,7 +79,8 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] `site-v4/src/treatments/citadel.js` - kit composition with per-part addressability, seam audit, and conduitAnchors() for the act-2 burn-out
 - [x] `site-v4/src/treatments/flat-art.js` - planar-projected art on low-poly relief; band-overlap guard and travel-proportional oversizing built in
 - [x] `site-v4/src/treatments/prose.js` - prose family default: per-layer canvas art (no slice-line duplication by construction), quiet type column, 3 contrast-verified palettes x 2 sides x seeds, GRAIN params; CLEARED for the engine to build the 16 prose scenes on (`createProseScene({seed, side, palette})`, slide camera by `.cameraTravel`, copy in `.typeColumn`)
-- [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open)
+- [x] `site-v4/src/treatments/divider.js` - act divider hue shutter: per-act hues aligned to families.js, D2 red curtain, D3 five contract bands, gradeAt() palette handover, exported TIMING; spike-act-divider.html all green on all five acts (see learnings/act-divider.md)
+- [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open; divider needs its five short windows at act boundaries, replacing the standard dip there)
 
 ## Assets
 
@@ -110,7 +111,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [ ] Ledger block same-ness: seven consecutive scenes share one identical blue radial glow (same size, position, tint) - the watched deck's biggest problem; vary per scene or shift per act via the grade
 - [ ] Spans collapse endgame reads as a RENDERING FAILURE to a viewer: pure-black rectangle with a partial outline on an empty frame; the box needs to read as an object (fill, edge treatment, or its label) at full progress
 - [ ] Citadel is off-palette: raw warm terracotta brick, flat-lit, in a cool graded deck - needs grade integration (desaturate/cool) or restaged lighting
-- [ ] Act structure does not read without captions: no divider, palette shift, or rhythm change at act boundaries (outline has act dividers; not built yet)
+- [~] Act structure does not read without captions: TREATMENT BUILT (treatments/divider.js, the hue shutter - additive full-bleed act-hue sweep with numeral, never dark, gradeAt() lands the act tint; spike green, frames watched); awaiting engine integration per learnings/act-divider.md sequencing notes
 - [ ] All scene handovers dip through the same near-black beat; the incidents entry holds a single faint line for a full beat - vary the transition language or shorten the dips
 - [ ] Hero and citadel each hold ~7 percent of total scroll with no development in their second half - candidates for the timing cut
 - [ ] Outro is placeholder; the talk currently ends by petering out on the seventh glow scene
