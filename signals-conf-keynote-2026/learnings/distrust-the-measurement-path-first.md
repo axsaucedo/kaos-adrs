@@ -26,3 +26,13 @@ attributed to the thing being measured.
 The inverse discipline also holds: when the instrument is verified and still
 disagrees with your expectation, believe it and go look - that is how the
 spring-tap "audit finding" turned out to be wrong and the code right.
+
+
+## Corollary: recovery checks compare against before, not against nothing
+
+The context-loss fix "verified" with a non-black assertion and was still
+wrong: geometry returned but every PMREM-lit material came back a black
+silhouette, because GPU-only render-target textures have no CPU-side source
+for three to re-upload. Non-black was true and the talk was still broken.
+After any recovery path the assertion is "does it look like it did before"
+- capture a reference frame first and diff against it (tools/verify_restore.py).
