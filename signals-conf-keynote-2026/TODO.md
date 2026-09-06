@@ -30,7 +30,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [~] Sustained frame-time measurement across a full scroll, not just a static frame (blocked live: display dimmed and froze rAF mid-session; headless forced-tick benchmark instead shows 0.4-0.7 ms/frame per scene. Re-run live with the screen awake.)
 - [x] Console error capture wired into the verification loop
 
-- [ ] BUG: at full scroll progress the tallest lattice bar clips off the top of the viewport. The frustum is fitted against the scene's initial extent rather than its maximum, and the 2026 Q1 spike roughly quadruples the starting height. Will recur on every data-driven scene, so fix it in the framing helper rather than in the lattice.
+- [x] BUG: lattice clipped at full progress (fixed in the shared fit helper against maximum extent, then recurred twice more - on the citadel and on the ladder's climbing camera - and now carries a lift parameter so it should not recur a fourth time)
 - [ ] Live-feel pass with the screen awake: scroll by hand, judge friction and spring weight, tune frictionLambdaRest/Fast and look.amount
 - [x] Cross-fade scene roots at boundaries (dip-through-background driven by weight separation, verified at the handover point)
 - [x] Hero material still reads dark for aluminum (was the background color-space bug all along; env needed nothing further)
@@ -54,7 +54,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [ ] Verify incident-mirror and new scenes by feel in the real browser once the tab group is uncontended
 - [x] The incident mirror: the same curve inverted into the outage series
 - [x] Code-mode span collapse: nine spans becoming one opaque execute_code
-- [ ] Delegation chain with actor tokens stamped per hop
+- [x] Delegation chain with actor tokens stamped per hop (built; stamp opacity later corrected to the measured projector-distance prescription)
 - [x] The reconcile loop assembling, observability drawn as its sensing half (split ring: aluminum actuating half, accent sensing half, five sensor spokes drawing in; passes the house verifier)
 - [x] One exploded assembly from Poly Haven `modular_fort_01` as the citadel (composed via treatments/citadel, assembled on scroll via treatments/explode, seam audit clean, house verifier green; per-segment conduit burn-out still open for act 2)
 
