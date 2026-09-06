@@ -6,6 +6,8 @@ Read this first. It is a map, not a summary. The corrections themselves are in `
 
 Whole set is about 4 hours, of which 3.11 is the only real rebuild.
 
+**Separately, and bigger than any of it: the talk does not fit.** The outline's own per-slide times sum to 47.8 minutes, not the 44-45 its header claims, and realistically it is a 60-minute talk in a 45-minute slot. That needs a structural decision, not seven trims. `research/timing-audit.md` has the numbers and a ranked cut list. **Do the cuts before applying the patch**, or you will fix citations on slides that will not be in the deck.
+
 ---
 
 ## 1. What must change, ranked
@@ -14,10 +16,12 @@ If you only have an hour, do the first six. They are all text swaps and they cov
 
 | # | Slide | What | Entry | Time |
 |---|---|---|---|---|
+| 0 | - | Decide the cuts first - see the timing audit | timing | 20 min |
 | 1 | 3.10 | EU AI Act Art. 12 is not in application. Deferred to Dec 2027 | B9 | 10 min |
 | 2 | 2.2 | The quoted sentence is LeadDev's, not GitHub's | B1 | 10 min |
 | 3 | 2.4 | We name Postmark as shipping a backdoor. It was an impersonation | B12 | 15 min |
 | 4 | 3.1 | Majors walked back "1.0", not "2.0", and her post title is wrong | B14 | 10 min |
+|   |     | *(the timing audit recommends cutting 3.1 outright, which retires this)* | | |
 | 5 | 1.2 | Pichai never said ">30%". Real figure is 75% | B11 | 5 min |
 | 6 | 5.5 | Alex Palcuie's talk title is invented | B6 | 5 min |
 
@@ -85,6 +89,7 @@ Do not re-audit these. All checked against primaries, all load-bearing.
 
 - `research/correction-patch.md` - **the file to act from.** 36 entries, severity order, each one quotes the current text and gives drop-in replacement wording plus the real footnote. Self-verification section at the end.
 - `research/verification-report.md` - pass 1, the 11 checklist items and the 4 TODOs.
+- `research/timing-audit.md` - why it does not fit, and what to cut.
 - `research/verification-report-2.md` - pass 2, everything else in the outline.
 - `01-outline.md` - untouched.
 
