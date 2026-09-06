@@ -37,6 +37,20 @@ export class Experience {
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.setClearColor(0x131414, 1);
 
+    // Context-loss survival: without preventDefault() on webglcontextlost the
+    // browser never fires webglcontextrestored, so a GPU reset mid-talk is a
+    // permanent, silent black canvas. With it, three.js rebuilds GL state on
+    // restore; we kick one render and log so the failure is at least visible.
+    this.canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      console.warn('[xp] webgl context lost - awaiting restore');
+    });
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      console.warn('[xp] webgl context restored - resuming');
+      this.post?.setSize?.(innerWidth, innerHeight);
+      this.tick(performance.now() / 1000, 16.7);
+    });
+
     // One shared world; each scene owns a root group inside it.
     this.world = new THREE.Scene();
     // Palette background as scene.background, NOT clear color: the clear
