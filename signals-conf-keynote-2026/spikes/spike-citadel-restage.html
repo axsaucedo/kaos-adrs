@@ -1,0 +1,152 @@
+<!doctype html>
+<!--
+SPIKE: citadel material restage (treatments/citadel.js restageMaterials).
+
+QUESTION: Can the fort's raw photoreal terracotta - the dress rehearsal's
+"asset dropped in from another product" - be made to belong to this deck
+by reprocessing its albedo toward the house stone tone and lighting it
+with the studio env, WITHOUT losing the masonry detail that makes it an
+object rather than a grey box, and without painting it red (act 2's red
+belongs to the grade and the conduit accents, not the albedo)?
+
+METHOD: real modular_fort_01 kit composed via composeCitadel(), rendered
+twice under the same PMREM studio environment and a fracture-grade-like
+red-tinted backdrop: once raw, once after restageMaterials(). Pixel
+readback in-task over the citadel's frame region. Checks on __spike:
+ 1. albedo chroma collapses: restage's own per-map stats report
+    meanChromaAfter well under half of meanChromaBefore.
+ 2. rendered warmth gone: mean (r-b) over citadel pixels drops from the
+    terracotta's strong positive to near-neutral.
+ 3. detail survives: luminance stddev over citadel pixels stays at least
+    half of the raw render's - desaturated stone, not a flat grey box.
+ 4. env wired: every material carries the studio envMap after restage.
+ 5. zero console/page errors.
+
+VERDICT (verified headless Chromium 2026-09-06, numbers + watched frames):
+ANSWER: yes, and at defaults desaturate 0.78 / tintStrength 0.30 on the
+first run. Albedo mean chroma 0.119 -> 0.010 (0.084x) across the kit's
+2 albedo maps (the 22 nodes share 2 materials). Rendered warmth
+mean(r-b) +31.7/255 raw -> +2.6/255 restaged; the small positive
+residual is the red act backdrop's spill on the stone, which is the
+point - the act now tints the citadel instead of the citadel fighting
+the act. Luminance stddev 25.5 -> 23.1 (0.91x, far above the 0.5x
+grey-box floor): the masonry survives as carved tonal detail. Both
+materials carry the studio env. Zero console or page errors.
+WATCHED: the raw frame reads exactly as the dress rehearsal said - a
+warm sandy model kit from someone else's product. The restaged frame
+reads as cool grey masonry inside the act-2 backdrop, the same material
+language as the hero slab; crenellation, arch and stone courses all
+clearly present. Act 2's red stays reserved for the grade and the
+conduit burn-out, which will now be the only saturated things on
+screen, as designed.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: citadel restage</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #131414; overflow: hidden; }
+  #hud { position: fixed; top: 8px; left: 8px; color: #9aa; font: 12px monospace; z-index: 10; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { composeCitadel, restageMaterials } from '../site-v4/src/treatments/citadel.js';
+
+const errors = [];
+window.addEventListener('error', (e) => errors.push(String(e.message)));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const scene = new THREE.Scene();
+// fracture-grade-like act-2 backdrop: near-dark leaning red, as the grade
+// would tint the frame around the citadel
+scene.background = new THREE.Color('#201416');
+scene.environment = env;
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 1.6, 11);
+camera.lookAt(0, 0.2, 0);
+
+const group = new THREE.Group();
+group.scale.setScalar(0.14);
+group.position.y = -1.7;
+group.rotation.y = 0.6;
+scene.add(group);
+
+function frameStats() {
+  renderer.render(scene, camera);
+  const c = document.createElement('canvas');
+  c.width = 320; c.height = 180;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(renderer.domElement, 0, 0, 320, 180);
+  const d = ctx.getImageData(0, 0, 320, 180).data;
+  // citadel region: central band of the frame
+  let n = 0, rb = 0, lsum = 0, lsq = 0;
+  for (let y = 45; y < 150; y++) for (let x = 60; x < 260; x++) {
+    const i = (y * 320 + x) * 4;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    // skip pure backdrop pixels (dark red, low luma)
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (luma < 26) continue;
+    n++; rb += r - b; lsum += luma; lsq += luma * luma;
+  }
+  const mean = lsum / n;
+  return { meanRB: rb / n, lumaStd: Math.sqrt(lsq / n - mean * mean), samples: n };
+}
+
+const gltf = await new GLTFLoader().loadAsync('./assets/modular_fort_01/modular_fort_01_1k.gltf');
+const citadel = composeCitadel(gltf.scene);
+group.add(citadel.group);
+
+window.__spike = {
+  run() {
+    const checks = {};
+    const raw = frameStats();
+    checks.rawMeanRB = +raw.meanRB.toFixed(1);
+    checks.rawLumaStd = +raw.lumaStd.toFixed(1);
+
+    const restage = restageMaterials(citadel.group, { env });
+    checks.mapCount = restage.maps.length;
+    checks.materialCount = restage.materials.length;
+    checks.albedoChromaBefore = +restage.meanChromaBefore.toFixed(3);
+    checks.albedoChromaAfter = +restage.meanChromaAfter.toFixed(3);
+    checks.chromaOk = restage.meanChromaAfter < 0.5 * restage.meanChromaBefore;
+
+    const after = frameStats();
+    checks.restagedMeanRB = +after.meanRB.toFixed(1);
+    checks.restagedLumaStd = +after.lumaStd.toFixed(1);
+    checks.warmthOk = Math.abs(after.meanRB) < 12 && raw.meanRB > 20;
+    checks.detailOk = after.lumaStd >= 0.5 * raw.lumaStd;
+    checks.envOk = restage.materials.every((m) => m.envMap === env);
+
+    checks.errors = errors.slice();
+    checks.errorsOk = errors.length === 0;
+    checks.allOk = checks.chromaOk && checks.warmthOk && checks.detailOk &&
+      checks.envOk && checks.errorsOk;
+    return checks;
+  },
+  renderRaw() { renderer.render(scene, camera); },
+};
+renderer.render(scene, camera);
+document.getElementById('hud').textContent = 'citadel restage - __spike.run()';
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
