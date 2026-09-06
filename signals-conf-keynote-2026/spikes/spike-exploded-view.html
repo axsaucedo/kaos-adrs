@@ -1,0 +1,194 @@
+<!doctype html>
+<!--
+SPIKE: exploded view driven by a scroll scalar, with staggered part timing.
+
+QUESTION: Is the exploded view really ~60 lines of core logic, and is the
+world-space vs parent-space offset confusion the trap the research claims,
+fixed by Object3D.attach()?
+
+SETUP: Poly Haven modular_fort_01 (CC0, 22 separately named mesh nodes),
+loaded from ./assets/, NOT run through gltf-transform optimize. The loaded
+scene is wrapped in a deliberately rotated+scaled group to make parent space
+diverge from world space.
+
+  ?fix=0  -> the trap: radial offsets computed in WORLD space are added to
+             node.position (which lives in PARENT space). Under the rotated
+             scaled wrapper the parts fly in wrong directions and wrong
+             distances (scaled by the wrapper's 1.7x, rotated by its 0.6rad).
+  ?fix=1  -> the fix: every part is explodeRoot.attach()-ed into a clean
+             unrotated unit-scale root before offsets are computed. attach()
+             preserves world transforms while reparenting, so parent space
+             becomes a sane frame and the same 60 lines work.
+
+Numeric check: window.__spike reports, for part 0 at progress=1, the actual
+world-space displacement vs the intended one. Trap run should mismatch,
+fix run should match.
+
+VERDICT (verified in Chrome 2026-09-06): CONFIRMED. Core explode logic is
+~35 lines. With ?fix=0 the intended 14-unit world displacement measured
+23.8 units actual (exactly the wrapper's 1.7x scale) pointing 0.5772 rad
+off axis (the wrapper's 0.6 rad y-rotation as seen from part 0's own
+offset direction). With ?fix=1 posErr is 0.0 and the staggered cascade
+reads correctly. attach() is the whole fix, one line per part.
+
+TWO EXTRA FINDINGS the research did not mention:
+1. The 22 nice names in modular_fort_01 are on parent NODES; each node
+   holds 2 mesh primitives (one per material). Traversing isMesh and
+   exploding those tears every wall into its two materials. Explode the
+   named nodes, not the meshes.
+2. modular_fort_01 is a KIT LAYOUT, not an assembled fort: the 22 parts
+   sit side by side on the ground across a ~90-unit-radius area. Using it
+   as "the citadel" means composing an assembly from the parts first;
+   there is no assembled pose to explode from in the file.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: exploded view</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  #scroller { height: 600vh; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scroller"></div>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const FIX = new URLSearchParams(location.search).get('fix') !== '0';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 2000);
+camera.position.set(16, 14, 20);
+camera.lookAt(0, 0, 0);
+
+// Deliberately awkward wrapper: parent space != world space.
+const wrapper = new THREE.Group();
+wrapper.rotation.y = 0.6;
+wrapper.scale.setScalar(1.7);
+scene.add(wrapper);
+
+// Clean frame for the fix path: no rotation, no scale.
+const explodeRoot = new THREE.Group();
+scene.add(explodeRoot);
+
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const smootherstep = x => x * x * x * (x * (x * 6 - 15) + 10);
+
+let parts = [];
+const gltf = await new GLTFLoader().loadAsync('./assets/modular_fort_01/modular_fort_01_1k.gltf');
+wrapper.add(gltf.scene);
+
+// The 22 nice names are on parent nodes, each holding 2 mesh primitives.
+// Exploding raw meshes would tear every wall into its two materials.
+const meshes = [];
+gltf.scene.traverse(o => { if (o.name.startsWith('modular_fort_01_')) meshes.push(o); });
+
+// Center the assembly around origin (in world terms) for radial offsets.
+scene.updateMatrixWorld(true);
+const bounds = new THREE.Box3().setFromObject(gltf.scene);
+const center = bounds.getCenter(new THREE.Vector3());
+const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+// Frame the union of assembled and exploded bounds (research 5: no per-frame autofit).
+const dist = sphere.radius * 2.4;
+camera.position.set(center.x + dist * 0.7, center.y + dist * 0.55, center.z + dist * 0.8);
+camera.lookAt(center);
+
+// ---- the ~60 lines the research promised start here ----
+parts = meshes.map((node, i) => {
+  if (FIX) explodeRoot.attach(node);   // THE FIX: reparent, world pose kept
+  const world = node.getWorldPosition(new THREE.Vector3());
+  const dir = world.clone().sub(center);
+  dir.y = Math.abs(dir.y) + 1.5;       // lift everything, spread radially
+  dir.normalize();
+  const dist = 14 + (i % 5) * 4;
+  const t0 = (i / meshes.length) * 0.55;           // staggered windows
+  return {
+    node,
+    offsetWorld: dir.multiplyScalar(dist),         // intended WORLD offset
+    rest: node.position.clone(),                   // parent-space rest pose
+    start: t0,
+    end: Math.min(1, t0 + 0.4),
+  };
+});
+
+function applyExplosion(progress) {
+  for (const p of parts) {
+    const u = clamp01((progress - p.start) / (p.end - p.start));
+    const t = smootherstep(u);
+    // Both paths do the same naive thing: add a world-space offset to a
+    // parent-space position. Only the fix path made parent space sane first.
+    p.node.position.copy(p.rest).addScaledVector(p.offsetWorld, t);
+  }
+}
+// ---- end core logic ----
+
+// Numeric verification of the trap, independent of eyeballs.
+function measure() {
+  applyExplosion(0);
+  scene.updateMatrixWorld(true);
+  const w0 = parts[0].node.getWorldPosition(new THREE.Vector3());
+  applyExplosion(1);
+  scene.updateMatrixWorld(true);
+  const w1 = parts[0].node.getWorldPosition(new THREE.Vector3());
+  const actual = w1.sub(w0);
+  const intended = parts[0].offsetWorld;
+  return {
+    fix: FIX,
+    intendedLen: +intended.length().toFixed(4),
+    actualLen: +actual.length().toFixed(4),
+    angleErrRad: +actual.angleTo(intended).toFixed(4),
+    posErr: +actual.clone().sub(intended).length().toFixed(6),
+  };
+}
+window.__spike = measure();
+window.__debug = () => {
+  scene.updateMatrixWorld(true);
+  return {
+    radius: +sphere.radius.toFixed(2),
+    center: center.toArray().map(v => +v.toFixed(2)),
+    parts: parts.map(p => ({
+      n: p.node.name.replace('modular_fort_01_', ''),
+      w: p.node.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(1)),
+    })),
+  };
+};
+
+const hud = document.getElementById('hud');
+let progress = 0;
+function frame() {
+  const el = document.scrollingElement;
+  progress = el.scrollTop / (el.scrollHeight - innerHeight);
+  applyExplosion(progress);
+  hud.textContent =
+    `mode: ${FIX ? 'FIX (attach)' : 'TRAP (raw parent-space)'}\n` +
+    `progress: ${progress.toFixed(3)}\n` +
+    JSON.stringify(window.__spike, null, 1);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

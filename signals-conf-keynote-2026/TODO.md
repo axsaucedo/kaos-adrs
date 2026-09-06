@@ -50,7 +50,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 ## Spikes
 
-- [ ] Spike: exploded view, ~60 lines, with the `Object3D.attach()` parent-space trap handled
+- [x] Spike: exploded view, ~60 lines, with the `Object3D.attach()` parent-space trap handled (verified numerically in Chrome; see learnings/exploded-view-attach-trap.md - note modular_fort_01 is a kit layout, not an assembled fort)
 - [ ] Spike: forked three.js and a bespoke engine, to test the claim that it is too much - the owner wants this verified rather than assumed
 - [ ] Spike: Gaussian splatting, to see how close we can get to the Oryzo hero feel
 - [ ] Spike: reproduce the Oryzo spring registry and velocity friction in isolation
@@ -59,7 +59,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 ## Assets
 
-- [ ] Pull `modular_fort_01` from Poly Haven and verify its 22 meshes survive import
+- [x] Pull `modular_fort_01` from Poly Haven and verify its 22 meshes survive import (done in spikes/assets/; 22 named nodes survive, each carrying 2 mesh primitives)
 - [ ] Confirm no `gltf-transform optimize` anywhere in the pipeline, since join silently merges assemblies
 - [ ] Generate matcaps procedurally rather than downloading, to sidestep the licence problem
 - [ ] `monochrome_studio_02` HDRI as the fallback if the forked RoomEnvironment is not enough
