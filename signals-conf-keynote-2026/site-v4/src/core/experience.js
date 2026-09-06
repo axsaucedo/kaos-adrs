@@ -84,8 +84,15 @@ export class Experience {
     this.scenes = [];
     this.activeScene = null;
 
+    // Scene-boundary crossfade: only the dominant scene renders, and the
+    // canvas dips through the page background exactly at the handover point
+    // (weight curves crossing), so there is never a visible hard cut. The
+    // dip is driven by weight separation and smoothed with its own lag.
+    this.fade = { value: 1, lag: 0.18 };
+
     // Frame stats for verification: sustained frame time across a scroll.
-    this.stats = { frames: 0, totalMs: 0, worstMs: 0, samples: [] };
+    this.stats = { frames: 0, totalMs: 0, worstMs: 0, samples: [], recent: [] };
+    this.buildHud();
     window.__frameStats = this.stats;
     window.__xp = this; // debug handle for headless verification
 
@@ -94,6 +101,22 @@ export class Experience {
 
     gsap.ticker.lagSmoothing(0);
     gsap.ticker.add((time, deltaMS) => this.tick(time, deltaMS));
+  }
+
+  // Frame-time HUD, toggled with the F key.
+  buildHud() {
+    const el = document.createElement('pre');
+    el.style.cssText =
+      'position:fixed;top:10px;right:12px;z-index:9;margin:0;padding:6px 10px;' +
+      'font:11px/1.5 "Geist Mono",monospace;color:rgba(244,242,238,.66);' +
+      'background:rgba(15,16,15,.72);border:1px solid rgba(244,242,238,.18);' +
+      'border-radius:4px;pointer-events:none;white-space:pre;';
+    el.hidden = true;
+    document.body.appendChild(el);
+    this.hud = el;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') el.hidden = !el.hidden;
+    });
   }
 
   resize() {
@@ -209,6 +232,19 @@ export class Experience {
     this.activeScene = best;
     this.post.blendGrades(gradeEntries);
 
+    // Crossfade: separation between the two strongest weights drives canvas
+    // opacity; zero separation (the swap moment) is a full dip to background.
+    let w1 = 0, w2 = 0;
+    for (const s of this.scenes) {
+      if (s.weight > w1) { w2 = w1; w1 = s.weight; }
+      else if (s.weight > w2) { w2 = s.weight; }
+    }
+    const sep = w1 - w2;
+    const fadeTarget = sep <= 0 ? 0 : Math.min(1, sep / 0.3);
+    const fa = 1 - Math.exp(-dt / this.fade.lag);
+    this.fade.value += (fadeTarget - this.fade.value) * fa;
+    this.canvas.style.opacity = this.fade.value.toFixed(3);
+
     const t0 = performance.now();
     this.post.composer.render(dt);
     const ms = performance.now() - t0;
@@ -220,5 +256,17 @@ export class Experience {
     if (deltaMS > st.worstMs) st.worstMs = deltaMS;
     if (st.samples.length < 4000) st.samples.push(+deltaMS.toFixed(2));
     st.renderMs = +ms.toFixed(2);
+    st.recent.push(deltaMS);
+    if (st.recent.length > 120) st.recent.shift();
+    if (this.hud && !this.hud.hidden && time - (this.hudAt || 0) > 0.25) {
+      this.hudAt = time;
+      const sorted = [...st.recent].sort((a, b) => a - b);
+      const p95 = sorted[Math.floor(sorted.length * 0.95)] || 0;
+      const avg = st.recent.reduce((a, b) => a + b, 0) / (st.recent.length || 1);
+      const info = this.renderer.info.render;
+      this.hud.textContent =
+        `${(1000 / avg).toFixed(0)} fps  avg ${avg.toFixed(1)}ms  p95 ${p95.toFixed(1)}ms\n` +
+        `render ${st.renderMs}ms  calls ${info.calls}  tris ${info.triangles}`;
+    }
   }
 }
