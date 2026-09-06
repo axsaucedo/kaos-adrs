@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { channelGroup, eases, clamp01 } from '../core/motion.js';
-import { studioEnvironment } from '../core/environment.js';
+import { family } from '../core/families.js';
 
 // Millions of global git pushes, from research-ref-2-3-verified-pr-sources.md
 const SERIES = [
@@ -20,13 +20,6 @@ let mesh, group, channels, rises;
 
 export default {
   id: 'lattice',
-  gradeProfile: {
-    tint: new THREE.Color('#4ac7ff'),
-    tintStrength: 0.10,
-    contrast: 1.04,
-    vignette: 0.28,
-    lift: 0.015,
-  },
 
   build(ctx) {
     group = new THREE.Group();
@@ -34,19 +27,17 @@ export default {
     group.position.y = 0.4;
     ctx.root.add(group);
 
-    const env = studioEnvironment(ctx.renderer, 'act1');
+    const fam = family('ledger', ctx.renderer);
+    this.gradeProfile = fam.grade;
 
     const counts = SERIES.map(([, v]) => Math.round(v / UNIT));
     const total = counts.reduce((a, b) => a + b, 0);
 
     const geo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xb9bcc2, metalness: 0.85, roughness: 0.32, envMap: env,
-    });
-    mesh = new THREE.InstancedMesh(geo, mat, total);
+    mesh = new THREE.InstancedMesh(geo, fam.materials.unit, total);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
-    const accent = new THREE.Color('#5ee6a0');
+    const accent = fam.accent;
     const steel = new THREE.Color('#8b9096');
     rises = [];
     const dummy = new THREE.Object3D();

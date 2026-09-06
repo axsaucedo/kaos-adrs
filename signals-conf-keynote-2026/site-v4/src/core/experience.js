@@ -146,7 +146,7 @@ export class Experience {
       mod, el, root,
       progress: 0,
       weight: 0,
-      grade: mod.gradeProfile || NEUTRAL_GRADE,
+      grade: NEUTRAL_GRADE,
       built: false,
     };
 
@@ -162,6 +162,8 @@ export class Experience {
     record.ctx = ctx;
     mod.build(ctx);
     record.built = true;
+    // Read after build: scenes normally take their grade from their family.
+    record.grade = mod.gradeProfile || NEUTRAL_GRADE;
 
     ScrollTrigger.create({
       trigger: el,

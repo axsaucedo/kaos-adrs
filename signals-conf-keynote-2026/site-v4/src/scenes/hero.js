@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { channelGroup } from '../core/motion.js';
-import { studioEnvironment } from '../core/environment.js';
+import { family } from '../core/families.js';
 
 let group, channels;
 
@@ -23,26 +23,18 @@ function contactShadowTexture() {
 
 export default {
   id: 'hero',
-  gradeProfile: {
-    tint: new THREE.Color('#e8b45c'),
-    tintStrength: 0.14,
-    contrast: 1.07,
-    vignette: 0.38,
-    lift: 0.02,
-  },
 
   build(ctx) {
     group = new THREE.Group();
     ctx.root.add(group);
 
-    const env = studioEnvironment(ctx.renderer, 'act2', { keyTint: 0xfff3e2 });
+    const fam = family('artifact', ctx.renderer);
+    this.gradeProfile = fam.grade;
 
     // Aluminum slab with a real bevel; judge the highlight, not the shader.
     const slab = new THREE.Mesh(
       new RoundedBoxGeometry(3.2, 0.62, 3.2, 5, 0.09),
-      new THREE.MeshStandardMaterial({
-        color: 0xb5b8bd, metalness: 1.0, roughness: 0.28, envMap: env, envMapIntensity: 1.5,
-      })
+      fam.materials.aluminum
     );
     group.add(slab);
 
@@ -50,9 +42,7 @@ export default {
     // assembly, not a greeble.
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(1.05, 0.11, 24, 96),
-      new THREE.MeshStandardMaterial({
-        color: 0x202329, metalness: 0.0, roughness: 0.48, envMap: env,
-      })
+      fam.materials.polymer
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.30;
@@ -61,10 +51,7 @@ export default {
     // Accent dot, the one emissive feature bloom would be for (no bloom yet).
     const dot = new THREE.Mesh(
       new THREE.SphereGeometry(0.07, 24, 16),
-      new THREE.MeshStandardMaterial({
-        color: 0x5ee6a0, emissive: 0x5ee6a0, emissiveIntensity: 1.6,
-        roughness: 0.4, envMap: env,
-      })
+      fam.materials.emissive
     );
     dot.position.set(1.25, 0.36, 1.25);
     group.add(dot);

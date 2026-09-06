@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { channelGroup } from '../core/motion.js';
+import { family } from '../core/families.js';
 
 let group, channels, blobs, field, headline, kicker;
 
@@ -25,15 +26,10 @@ function blobTexture(hex) {
 
 export default {
   id: 'type',
-  gradeProfile: {
-    tint: new THREE.Color('#b694ff'),
-    tintStrength: 0.10,
-    contrast: 1.02,
-    vignette: 0.34,
-    lift: 0.03,
-  },
 
   build(ctx) {
+    const fam = family('prose', ctx.renderer);
+    this.gradeProfile = fam.grade;
     group = new THREE.Group();
     ctx.root.add(group);
 
@@ -63,10 +59,7 @@ export default {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    field = new THREE.Points(geo, new THREE.PointsMaterial({
-      color: 0xf4f2ee, size: 0.035, transparent: true, opacity: 0.35,
-      depthWrite: false,
-    }));
+    field = new THREE.Points(geo, fam.materials.dust);
     group.add(field);
 
     headline = ctx.el.querySelector('.headline');
