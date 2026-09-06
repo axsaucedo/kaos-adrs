@@ -39,6 +39,13 @@ export class Experience {
 
     // One shared world; each scene owns a root group inside it.
     this.world = new THREE.Scene();
+    // Palette background as scene.background, NOT clear color: the clear
+    // color path into the composer buffer skips color-space conversion and
+    // double-encodes into mid grey. scene.background converts correctly.
+    // Compensated so that after ACES tone mapping and the neutral grade the
+    // rendered pixel equals palette #131414 = rgb(19,20,20). Fitted
+    // empirically by readPixels; raw #131414 renders (3,3,4) under ACES.
+    this.world.background = new THREE.Color(0.02188, 0.02099, 0.0191);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
     this.camera.position.set(0, 0, 10);
     this.world.add(this.camera);

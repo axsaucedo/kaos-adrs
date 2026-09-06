@@ -4,8 +4,12 @@
 // are graded like scenes in a film instead of all looking the same.
 
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, Effect, BlendFunction } from 'postprocessing';
+import { EffectComposer, RenderPass, EffectPass, Effect, BlendFunction, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
 
+// The grade is authored in DISPLAY space (lift and a 0.5-pivot contrast are
+// perceptual controls), but postprocessing buffers are linear. Convert in,
+// grade, convert back out; the final pass encodes once. Doing these ops on
+// linear values crushes shadows (contrast pivot 0.5 linear is ~73% grey).
 const fragment = /* glsl */ `
 uniform vec3 tint;
 uniform float tintStrength;
@@ -13,8 +17,15 @@ uniform float contrast;
 uniform float vignette;
 uniform float lift;
 
+vec3 l2s(vec3 c) {
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+vec3 s2l(vec3 c) {
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec3 c = inputColor.rgb;
+  vec3 c = l2s(clamp(inputColor.rgb, 0.0, 1.0));
   // lift the blacks slightly (film feel), then contrast around mid grey
   c = c + lift * (1.0 - c);
   c = (c - 0.5) * contrast + 0.5;
@@ -23,7 +34,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   // vignette
   float d = distance(uv, vec2(0.5));
   c *= 1.0 - vignette * smoothstep(0.35, 0.85, d);
-  outputColor = vec4(c, inputColor.a);
+  outputColor = vec4(s2l(clamp(c, 0.0, 1.0)), inputColor.a);
 }
 `;
 
@@ -51,10 +62,16 @@ export const NEUTRAL_GRADE = {
 };
 
 export function createPost(renderer, scene, camera) {
-  const composer = new EffectComposer(renderer);
+  // HalfFloat buffers keep the whole chain linear until the final pass
+  // encodes once. The default UnsignedByte path double-encodes sRGB with
+  // three's modern color management and washes the frame grey.
+  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
   const renderPass = new RenderPass(scene, camera);
   const grade = new GradeEffect();
-  const gradePass = new EffectPass(camera, grade);
+  // Render targets skip renderer.toneMapping, so ACES is applied here over
+  // the linear buffer, before the grade.
+  const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
+  const gradePass = new EffectPass(camera, tone, grade);
   composer.addPass(renderPass);
   composer.addPass(gradePass);
 
