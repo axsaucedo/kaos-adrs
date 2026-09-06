@@ -1,0 +1,209 @@
+<!doctype html>
+<!--
+SPIKE: composing the modular_fort_01 kit into an assembled citadel in code.
+
+QUESTION: The exploded-view spike found that modular_fort_01 ships as a
+flat kit layout (22 parts side by side), not an assembly. The citadel is
+a marquee scene in act 2. Can code-composition produce a convincing
+fortified structure (walls, towers, a gate) worth exploding, or does
+this genuinely need a modelling step in Blender?
+
+METHOD: Index the named parts, re-wrap clones in pivot groups so each
+part's footprint center sits at its wrapper origin with the base at y=0,
+then lay out a square fort: cloned round towers on four corners, runs of
+thick wall segments between them, a gate piece centered on the front
+edge. Verify seams numerically: adjacent wall segments' bounding boxes
+must abut within a tolerance, not by eyeball. Then drive the proven
+exploded-view logic (staggered windows, smootherstep, offsets in a clean
+root space) from the scroll scalar.
+
+VERDICT (verified in Chrome 2026-09-06): code composition WORKS and the
+result is genuinely convincing - four round corner towers, crenellated
+wall runs, an arched gate on the front face, no Blender step needed.
+The whole layout is ~25 lines once each part is wrapped so its footprint
+center sits at the wrapper origin with base at y=0. Seam check passes
+numerically: max positive gap 0.0, only small overlaps (-0.06 to -0.13)
+which stone absorbs invisibly. The explosion from spike-exploded-view
+drops in unchanged and reads well.
+Facts the layout depends on (measured, not assumed):
+  - kit walls run along LOCAL Z: thick straight is 4.17 x 8.53 x 14.56,
+    so wall runs along x need ry = PI/2. Guessing x cost one iteration.
+  - the gate is a HALF-length thin piece (7.41 long); pair it with
+    wall_thin_straight_04 (also 7.41) to fill one 14.56 slot. The thin
+    pieces are 2.55 thick vs 4.17 - the thickness step on the front run
+    reads as intentional gatehouse detailing, not as a bug.
+  - tower_round is 15.84 across, which comfortably absorbs corner slack.
+Clones share geometry, so 21 placed parts cost no extra memory.
+For the act-2 breach scene: conduits between towers can be drawn as
+emissive Line2 runs along the wall tops; parts are individually
+addressable for burn-out since each is its own wrapper group.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: citadel compose</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  #scroller { height: 600vh; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scroller"></div>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 2000);
+
+const gltf = await new GLTFLoader().loadAsync('./assets/modular_fort_01/modular_fort_01_1k.gltf');
+const kit = {};
+gltf.scene.traverse(o => {
+  if (o.name.startsWith('modular_fort_01_')) kit[o.name.replace('modular_fort_01_', '')] = o;
+});
+
+// Make a placeable clone: footprint center at wrapper origin, base at y=0.
+function place(name) {
+  const src = kit[name];
+  if (!src) throw new Error('missing part ' + name);
+  const clone = src.clone(true);
+  clone.position.set(0, 0, 0);
+  clone.rotation.set(0, 0, 0);
+  const box = new THREE.Box3().setFromObject(clone);
+  const c = box.getCenter(new THREE.Vector3());
+  const wrapper = new THREE.Group();
+  wrapper.add(clone);
+  clone.position.set(-c.x, -box.min.y, -c.z);
+  wrapper.userData.size = box.getSize(new THREE.Vector3());
+  wrapper.userData.part = name;
+  return wrapper;
+}
+
+// Measure the vocabulary once; sizes drive the layout.
+window.__sizes = Object.fromEntries(Object.keys(kit).map(n => {
+  const box = new THREE.Box3().setFromObject((() => {
+    const c = kit[n].clone(true); c.position.set(0,0,0); c.rotation.set(0,0,0); return c;
+  })());
+  const s = box.getSize(new THREE.Vector3());
+  return [n, [+s.x.toFixed(2), +s.y.toFixed(2), +s.z.toFixed(2)]];
+}));
+
+// ---- the composition ----
+const citadel = new THREE.Group();
+scene.add(citadel);
+const placed = [];
+function put(name, x, z, ry = 0) {
+  const w = place(name);
+  w.position.set(x, 0, z);
+  w.rotation.y = ry;
+  citadel.add(w);
+  placed.push(w);
+  return w;
+}
+
+const wallName = 'wall_thick_straight_01';
+const gateName = 'wall_thin_gate_01';
+const halfName = 'wall_thin_straight_04';
+const towerName = 'tower_round';
+// Measured: kit walls run along LOCAL Z (thick straight = 4.17 x 8.53 x 14.56).
+// The gate is a half-length thin piece (7.41), paired with the half-length
+// thin straight to fill one full slot.
+const wallLen = (() => { const w = place(wallName); return w.userData.size.z; })();
+const SEG = 3;
+const half = (SEG * wallLen) / 2;
+
+for (const [sx, sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) put(towerName, sx*half, sz*half);
+for (let i = 0; i < SEG; i++) {
+  const along = -half + wallLen * (i + 0.5);
+  put(wallName, along, -half, Math.PI / 2);        // back run, along x
+  if (i === (SEG - 1) / 2) {                       // front middle: gate + half wall
+    put(gateName, along - wallLen / 4, half, Math.PI / 2);
+    put(halfName, along + wallLen / 4, half, Math.PI / 2);
+  } else {
+    put(wallName, along, half, Math.PI / 2);
+  }
+  put(wallName, -half, along, 0);                  // left run, along z
+  put(wallName, half, along, 0);                   // right run, along z
+}
+
+// ---- numeric seam check: adjacent AABBs along each run must abut ----
+scene.updateMatrixWorld(true);
+function seamCheck() {
+  const eps = wallLen * 0.06;
+  const runs = { back: [], front: [], left: [], right: [] };
+  for (const w of placed) {
+    if (w.userData.part === towerName) continue;
+    if (Math.abs(w.position.z + half) < 0.01) runs.back.push(w);
+    else if (Math.abs(w.position.z - half) < 0.01) runs.front.push(w);
+    else if (Math.abs(w.position.x + half) < 0.01) runs.left.push(w);
+    else runs.right.push(w);
+  }
+  const gaps = [];
+  for (const [runName, ws] of Object.entries(runs)) {
+    const axis = (runName === 'back' || runName === 'front') ? 'x' : 'z';
+    ws.sort((a, b) => a.position[axis] - b.position[axis]);
+    for (let i = 1; i < ws.length; i++) {
+      const a = new THREE.Box3().setFromObject(ws[i-1]);
+      const b = new THREE.Box3().setFromObject(ws[i]);
+      gaps.push(+(b.min[axis] - a.max[axis]).toFixed(3));
+    }
+  }
+  return { gaps, maxGap: Math.max(...gaps), tolerance: +eps.toFixed(3), pass: Math.max(...gaps) < eps };
+}
+window.__seams = seamCheck();
+
+// ---- explode the composition (proven pattern from spike-exploded-view) ----
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const smootherstep = x => x * x * x * (x * (x * 6 - 15) + 10);
+const parts = placed.map((w, i) => {
+  const dir = w.position.clone(); dir.y = 2.5; dir.normalize();
+  const t0 = (i / placed.length) * 0.55;
+  return { node: w, rest: w.position.clone(),
+           offset: dir.multiplyScalar(half * (0.9 + (i % 4) * 0.25)),
+           start: t0, end: Math.min(1, t0 + 0.4) };
+});
+function applyExplosion(p) {
+  for (const q of parts) {
+    const u = clamp01((p - q.start) / (q.end - q.start));
+    q.node.position.copy(q.rest).addScaledVector(q.offset, smootherstep(u));
+  }
+}
+
+// Frame assembled + exploded union.
+const R = half * 2.6;
+camera.position.set(R * 0.9, R * 0.75, R * 1.1);
+camera.lookAt(0, half * 0.25, 0);
+
+const hud = document.getElementById('hud');
+function frame() {
+  const el = document.scrollingElement;
+  const progress = el.scrollTop / (el.scrollHeight - innerHeight);
+  applyExplosion(progress);
+  hud.textContent = `progress ${progress.toFixed(3)}  seams ${JSON.stringify(window.__seams.gaps)} pass=${window.__seams.pass}`;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+window.__setProgress = p => { applyExplosion(p); renderer.render(scene, camera); };
+</script>
+</body>
+</html>

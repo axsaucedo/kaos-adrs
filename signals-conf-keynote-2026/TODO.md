@@ -58,7 +58,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [ ] Spike: reproduce the Oryzo spring registry and velocity friction in isolation
 - [ ] Spike: reproduce the Sleep Well trick of UV-mapping flat art onto low-poly geometry
 - [ ] Spike: per-scene colour grading that cross-blends, in isolation
-- [ ] Spike: compose modular_fort_01 kit parts into an assembled citadel - the file ships a kit LAYOUT (22 parts side by side on the ground), not an assembly, so the citadel scene needs a composition step before any explosion
+- [x] Spike: compose modular_fort_01 kit parts into an assembled citadel (verdict: code composition works, ~25 lines, seams pass numerically, explosion drops in unchanged; walls run along local Z and the gate is a half-length thin piece; see learnings/citadel-code-composition.md)
 
 ## Assets
 
