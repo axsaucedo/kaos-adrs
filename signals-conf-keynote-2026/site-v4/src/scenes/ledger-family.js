@@ -1,0 +1,160 @@
+// Ledger family generator: data as physical evidence. One scene per config,
+// but each config picks its own layout (columns, rows, matrix), camera move,
+// accent logic and channel rhythm - the anti-monotony levers. Thirty-six
+// scenes sharing one visual grammar must not share one rhythm.
+
+import * as THREE from 'three';
+import { channelGroup, eases, clamp01 } from '../core/motion.js';
+import { family } from '../core/families.js';
+
+const FOV = 38;
+
+function fitScale(extentY, extentX, closestZ, margin = 0.86) {
+  const halfH = closestZ * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * margin;
+  const halfW = halfH * (innerWidth / innerHeight);
+  return Math.min(1, halfH / Math.max(extentY, 0.001), halfW / Math.max(extentX, 0.001));
+}
+
+// cfg: { id, layout, data, accent(i,row)->color|null, unit, gap,
+//        camera: {move:'dolly'|'track'|'orbit'|'rise', travel, lag},
+//        rhythm: {window, lag, perItem}, tilt }
+export function makeLedgerScene(cfg) {
+  let group, mesh, items, channels, fam;
+
+  return {
+    id: cfg.id,
+
+    build(ctx) {
+      fam = family('ledger', ctx.renderer);
+      this.gradeProfile = fam.grade;
+      group = new THREE.Group();
+      ctx.root.add(group);
+
+      const unit = cfg.unit ?? 0.4;
+      const gap = cfg.gap ?? 0.16;
+      const step = unit + gap;
+      items = [];
+
+      // Expand the layout into item seats with per-item build windows.
+      const seat = (x, y, win, color) => items.push({ x, y, win, color });
+      const steel = new THREE.Color('#8b9096');
+
+      if (cfg.layout === 'bars') {
+        // Solid slab per column, height animated: same data grammar, a
+        // different physical object than the cube stacks. Anti-monotony.
+        const n = cfg.data.length;
+        const maxV = Math.max(...cfg.data);
+        cfg.data.forEach((v, col) => {
+          const a = (col / n) * (cfg.rhythm?.perItem ?? 0.6);
+          items.push({
+            x: (col - (n - 1) / 2) * step * 1.4,
+            y: 0, h: v * step * 0.5, base: -(maxV * step) / 4,
+            win: [a, Math.min(a + 0.38, 1)],
+            color: cfg.accent?.(col, 0) ?? steel, bar: true,
+          });
+        });
+      } else if (cfg.layout === 'columns') {
+        const n = cfg.data.length;
+        const maxV = Math.max(...cfg.data);
+        cfg.data.forEach((v, col) => {
+          const rows = Math.max(1, Math.round(v));
+          for (let r = 0; r < rows; r++) {
+            const a = (col / n) * (cfg.rhythm?.perItem ?? 0.65) + (r / rows) * 0.22;
+            seat((col - (n - 1) / 2) * step, r * step - (maxV * step) / 2,
+              [a, Math.min(a + 0.3, 1)], cfg.accent?.(col, r) ?? steel);
+          }
+        });
+      } else if (cfg.layout === 'rows') {
+        const n = cfg.data.length;
+        const maxV = Math.max(...cfg.data);
+        cfg.data.forEach((v, row) => {
+          const cells = Math.max(1, Math.round(v));
+          for (let c = 0; c < cells; c++) {
+            const a = (row / n) * 0.45 + (c / cells) * (cfg.rhythm?.perItem ?? 0.4);
+            seat(c * step - (maxV * step) / 2, ((n - 1) / 2 - row) * step * 1.6,
+              [a, Math.min(a + 0.32, 1)], cfg.accent?.(row, c) ?? steel);
+          }
+        });
+      } else if (cfg.layout === 'matrix') {
+        const rows = cfg.data.length, cols = cfg.data[0].length;
+        cfg.data.forEach((line, r) => line.forEach((v, c) => {
+          if (!v) return;
+          const a = (r / rows) * 0.4 + (c / cols) * 0.35;
+          seat((c - (cols - 1) / 2) * step * 1.9, ((rows - 1) / 2 - r) * step * 1.6,
+            [a, Math.min(a + 0.35, 1)], cfg.accent?.(r, c) ?? steel);
+        }));
+      }
+
+      // Computed frustum fit against FINAL extent at the camera's closest z.
+      const xs = items.map((i) => Math.abs(i.x));
+      const ys = items.map((i) => (i.bar ? Math.abs(i.base) + i.h : Math.abs(i.y)));
+      const camTravel = cfg.camera?.travel ?? 1.4;
+      const closest = 12 - (cfg.camera?.move === 'dolly' ? camTravel : 0);
+      const s = fitScale(Math.max(...ys) + unit, Math.max(...xs) + unit, closest);
+      group.scale.setScalar(s);
+
+      const geo = new THREE.BoxGeometry(unit, unit, unit);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff, metalness: 0.75, roughness: 0.34, envMap: fam.env,
+      });
+      mesh = new THREE.InstancedMesh(geo, mat, items.length);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const d = new THREE.Object3D();
+      items.forEach((it, i) => {
+        mesh.setColorAt(i, it.color);
+        d.position.set(it.x, it.y, 0); d.scale.setScalar(0.001); d.updateMatrix();
+        mesh.setMatrixAt(i, d.matrix);
+      });
+      mesh.instanceColor.needsUpdate = true;
+      group.add(mesh);
+      group.rotation.x = cfg.tilt ?? 0;
+
+      channels = channelGroup({
+        build: { window: cfg.rhythm?.window ?? [0.08, 0.68], ease: 'linear',
+                 lag: cfg.rhythm?.lag ?? 0.1, travel: 1 },
+        cam:   { window: [0.0, 1.0], ease: 'sineInOut',
+                 lag: cfg.camera?.lag ?? 0.3, travel: camTravel },
+        drift: { window: [0.0, 1.0], ease: 'smootherstep', lag: 0.52, travel: 0.3 },
+      });
+    },
+
+    update(p, dt, ctx) {
+      channels.setProgress(p);
+      channels.tick(dt);
+      const b = channels.v('build');
+      const d = new THREE.Object3D();
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const t = eases.smootherstep(clamp01((b - it.win[0]) / (it.win[1] - it.win[0])));
+        if (it.bar) {
+          // Slab bar: height grows from its baseline.
+          const h = 0.001 + it.h * t;
+          d.position.set(it.x, it.base + h / 2, 0);
+          d.scale.set(1.15, h / (cfg.unit ?? 0.4), 1.15);
+        } else {
+          // Enter from depth, not from below: a vertical enter offset walks
+          // straight out of the frustum on tall layouts.
+          d.position.set(it.x, it.y, -(1 - t) * 0.9);
+          d.scale.setScalar(0.001 + t * 0.999);
+        }
+        d.updateMatrix();
+        mesh.setMatrixAt(i, d.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+
+      const cam = channels.v('cam');
+      const move = cfg.camera?.move ?? 'dolly';
+      ctx.camera.position.z = move === 'dolly' ? 12 - cam : 12;
+      ctx.camera.position.x = move === 'track' ? cam - (cfg.camera.travel ?? 1.4) / 2 : 0;
+      if (move === 'orbit') group.rotation.y = -0.2 + cam * 0.35;
+      if (move === 'rise') ctx.camera.position.y = -0.4 + cam * 0.8;
+      group.rotation.z = (channels.v('drift') - 0.15) * 0.05;
+      group.position.x = ctx.pointerX.tap('wobble').value * 0.2;
+    },
+
+    dispose() {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    },
+  };
+}

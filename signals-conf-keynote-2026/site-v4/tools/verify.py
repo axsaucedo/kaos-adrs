@@ -57,7 +57,12 @@ with sync_playwright() as p:
                 }
                 return { maxLum, nonBg };
               };
-              const top = strip(0.97), bottom = strip(0.03), mid = strip(0.5);
+              const top = strip(0.97), bottom = strip(0.03);
+              // Presence over a band, not one row: cube layouts have gaps a
+              // single row can fall into (false 'empty' on real content).
+              let midNonBg = 0;
+              for (const fy of [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) midNonBg += strip(fy).nonBg;
+              const mid = { nonBg: midNonBg };
               const t = sc.grade.tint;
               return {
                 topLum: +top.maxLum.toFixed(1), bottomLum: +bottom.maxLum.toFixed(1),

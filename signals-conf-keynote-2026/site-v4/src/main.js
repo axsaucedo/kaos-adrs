@@ -8,6 +8,7 @@ import spans from './scenes/spans.js';
 import chain from './scenes/chain.js';
 import reconcile from './scenes/reconcile.js';
 import citadel from './scenes/citadel.js';
+import { LEDGER_SCENES } from './scenes/ledger-batch.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
@@ -36,6 +37,21 @@ if (new URLSearchParams(location.search).has('gallery')) {
     });
   }
 } else {
+  // Phase-4 batches register dynamically created sections, appended before
+  // the outro; final narrative ordering happens in the assembly phase.
+  const main = document.querySelector('main');
+  const outro = main.querySelector('.outro');
+  const addSection = (id, label) => {
+    const sec = document.createElement('section');
+    sec.className = 'scene';
+    sec.dataset.scene = id;
+    sec.innerHTML = `<div class="pin"><div class="label">${label}</div></div>`;
+    main.insertBefore(sec, outro);
+  };
+  for (const mod of LEDGER_SCENES) {
+    addSection(mod.id, `slide ${mod.id} / ledger`);
+    xp.register(mod);
+  }
   xp.register(lattice);
   xp.register(incidents);
   xp.register(hero);

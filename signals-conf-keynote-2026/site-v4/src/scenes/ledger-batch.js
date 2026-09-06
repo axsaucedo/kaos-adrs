@@ -1,0 +1,90 @@
+// The six remaining ledger scenes, each a config over the family generator.
+// Data provenance is noted per scene; numbers come from the outline and the
+// verified 2D site content.
+
+import * as THREE from 'three';
+import { makeLedgerScene } from './ledger-family.js';
+
+const GREEN = new THREE.Color('#5ee6a0');
+const AMBER = new THREE.Color('#e8b45c');
+const RED = new THREE.Color('#ff5a6e');
+const BLUE = new THREE.Color('#4ac7ff');
+const STEEL = new THREE.Color('#8b9096');
+const DIM = new THREE.Color('#3a3d40');
+
+export const LEDGER_SCENES = [
+  // 0.1 Record Acceleration - the cold-open sliver of the pushes series
+  // (same verified Innovation Graph numbers as 1.1, scaled to cubes).
+  makeLedgerScene({
+    id: '0.1', label: 'record acceleration',
+    layout: 'columns', data: [4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 16],
+    accent: (col) => (col >= 7 ? GREEN : null),
+    unit: 0.36, camera: { move: 'dolly', travel: 1.6, lag: 0.26 },
+    rhythm: { window: [0.1, 0.7], lag: 0.1, perItem: 0.6 },
+  }),
+
+  // 1.2 Who's writing it - Uber 70%+, Zalando 33 percent auto-approved,
+  // Nadella 20-30, Pichai >30 (outline slide 1.2). Rows of ten cells,
+  // filled to the share.
+  makeLedgerScene({
+    id: '1.2', label: "who's writing it",
+    layout: 'rows', data: [10, 10, 10, 10],
+    accent: (row, c) => (c < [7, 3.3, 3, 3][row] ? GREEN : DIM),
+    unit: 0.5, gap: 0.2, camera: { move: 'track', travel: 1.8, lag: 0.34 },
+    rhythm: { perItem: 0.5 },
+  }),
+
+  // 2.7 The pattern - four failures, three columns, every telemetry cell a
+  // no. Matrix: col 0 the failure (steel), col 1 visibility (red, the no),
+  // col 2 the reason (blue).
+  makeLedgerScene({
+    id: '2.7', label: 'the pattern',
+    layout: 'matrix',
+    data: [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]],
+    accent: (r, c) => (c === 1 ? RED : c === 2 ? BLUE : STEEL),
+    unit: 0.6, gap: 0.3, tilt: 0.1,
+    camera: { move: 'rise', travel: 1.0, lag: 0.3 },
+    rhythm: { window: [0.1, 0.62], lag: 0.12 },
+  }),
+
+  // 3.5 Evals x telemetry - correctness is a distribution, not a status
+  // code: a bell of green with a wrong tail in red, all bars "available".
+  makeLedgerScene({
+    id: '3.5', label: 'correctness distribution',
+    layout: 'columns', data: [1, 2, 4, 7, 9, 7, 4, 2, 2, 3],
+    accent: (col) => (col >= 8 ? RED : GREEN),
+    unit: 0.34, camera: { move: 'orbit', travel: 1.0, lag: 0.3 },
+    rhythm: { window: [0.06, 0.6], lag: 0.09, perItem: 0.5 },
+  }),
+
+  // 3.7 Memory - Tuesday's hallucination becomes Friday's ground truth:
+  // one cube, then the downstream workflows stack on top of it (outline
+  // 3.7 four-day timeline). The founding cube is red; what trusts it, steel.
+  makeLedgerScene({
+    id: '3.7', label: 'stored state as fact',
+    layout: 'columns', data: [1, 1, 3, 5, 9],
+    accent: (col, row) => (row === 0 ? RED : null),
+    unit: 0.5, gap: 0.22, camera: { move: 'dolly', travel: 2.0, lag: 0.24 },
+    rhythm: { window: [0.1, 0.6], lag: 0.13, perItem: 0.6 },
+  }),
+
+  // 3.11 Cost - 6x AI infra since 2024, productivity flat (outline 3.11).
+  // The ramp in amber, the flat productivity line in steel behind it.
+  makeLedgerScene({
+    id: '3.11', label: 'the cost ramp',
+    layout: 'bars', data: [2, 3, 5, 8, 12, 12, 12, 12],
+    accent: (col) => (col < 5 ? AMBER : STEEL),
+    unit: 0.38, camera: { move: 'dolly', travel: 1.2, lag: 0.28 },
+    rhythm: { window: [0.08, 0.66], lag: 0.11, perItem: 0.7 },
+  }),
+
+  // 5.3 The ladder - Google's L0..L4 autonomy levels ascending, credited
+  // on the slide DOM; practitioner reality (L1-L2) carries the accent.
+  makeLedgerScene({
+    id: '5.3', label: 'the ladder and its mirror',
+    layout: 'bars', data: [2, 4, 6, 8, 10],
+    accent: (col) => (col === 1 || col === 2 ? GREEN : null),
+    unit: 0.52, gap: 0.24, camera: { move: 'track', travel: 2.2, lag: 0.36 },
+    rhythm: { window: [0.1, 0.58], lag: 0.12, perItem: 0.5 },
+  }),
+];
