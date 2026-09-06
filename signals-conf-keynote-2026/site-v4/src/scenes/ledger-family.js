@@ -81,6 +81,22 @@ export function makeLedgerScene(cfg) {
               [a, Math.min(a + 0.32, 1)], cfg.accent?.(row, c) ?? steel);
           }
         });
+      } else if (cfg.layout === 'stack') {
+        // Inverted tower: slab i rests on slab i-1, widths from the data,
+        // the whole structure balanced on the founding unit at the bottom.
+        // A single object whose silhouette carries the value - the ledger
+        // family's escape from cubes-in-a-grid (contact-sheet finding:
+        // the repetition was in the FORM, not the lighting).
+        const n = cfg.data.length;
+        cfg.data.forEach((v, i) => {
+          const a = (i / n) * (cfg.rhythm?.perItem ?? 0.7);
+          items.push({
+            x: 0, y: (i - (n - 1) / 2) * step * 0.85,
+            win: [a, Math.min(a + 0.35, 1)],
+            color: cfg.accent?.(i, 0) ?? steel, slab: true,
+            sx: Math.max(v, 1) * 1.1,
+          });
+        });
       } else if (cfg.layout === 'matrix') {
         const rows = cfg.data.length, cols = cfg.data[0].length;
         cfg.data.forEach((line, r) => line.forEach((v, c) => {
@@ -92,7 +108,7 @@ export function makeLedgerScene(cfg) {
       }
 
       // Computed frustum fit against FINAL extent at the camera's closest z.
-      const xs = items.map((i) => Math.abs(i.x));
+      const xs = items.map((i) => Math.abs(i.x) + (i.slab ? (i.sx * unit) / 2 : 0));
       const ys = items.map((i) => (i.bar ? Math.abs(i.base) + i.h : Math.abs(i.y)));
       const camTravel = cfg.camera?.travel ?? 1.4;
       const closest = 12 - (cfg.camera?.move === 'dolly' ? camTravel : 0);
@@ -159,6 +175,10 @@ export function makeLedgerScene(cfg) {
           const h = 0.001 + it.h * t;
           d.position.set(it.x, it.base + h / 2, 0);
           d.scale.set(1.15, h / (cfg.unit ?? 0.4), 1.15);
+        } else if (it.slab) {
+          // Tower slab: grows outward from its centreline as it lands.
+          d.position.set(it.x, it.y, -(1 - t) * 0.9);
+          d.scale.set(0.001 + it.sx * t, 1.05, 1.4);
         } else {
           // Enter from depth, not from below: a vertical enter offset walks
           // straight out of the frustum on tall layouts.

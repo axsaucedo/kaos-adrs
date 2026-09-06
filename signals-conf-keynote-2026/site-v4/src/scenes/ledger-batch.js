@@ -70,8 +70,10 @@ export const LEDGER_SCENES = [
   // 3.7 four-day timeline). The founding cube is red; what trusts it, steel.
   makeLedgerScene({
     id: '3.7', label: 'stored state as fact',
-    layout: 'columns', data: [1, 1, 3, 5, 9],
-    accent: (col, row) => (row === 0 ? RED : null),
+    layout: 'stack', data: [1, 1, 3, 5, 9],
+    // Only the FOUNDING slab is red - the hallucinated record everything
+    // above it rests on. Stack accents are indexed by slab, not row.
+    accent: (i) => (i === 0 ? RED : null),
     unit: 0.5, gap: 0.22, camera: { move: 'dolly', travel: 2.0, lag: 0.24 },
     rhythm: { window: [0.1, 0.6], lag: 0.13, perItem: 0.6 },
     glow: { tint: { inner: 'rgba(255,90,110,0.30)', outer: 'rgba(200,70,95,0.08)' },
