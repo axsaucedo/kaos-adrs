@@ -6,20 +6,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { channelGroup } from '../core/motion.js';
 import { family } from '../core/families.js';
+import { contactShadowTexture, goboTexture } from '../core/lightcraft.js';
 
 let group, channels, gobo;
-
-function contactShadowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx2 = c.getContext('2d');
-  const g = ctx2.createRadialGradient(128, 128, 8, 128, 128, 120);
-  g.addColorStop(0, 'rgba(0,0,0,0.55)');
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx2.fillStyle = g;
-  ctx2.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-}
 
 export default {
   id: 'hero',
@@ -71,17 +60,7 @@ export default {
     // Gobo: a soft projected-light glow behind the object, driven by the
     // slow underdamped wobble tap so it wobbles along BEHIND the cursor and
     // keeps moving after you stop - the reference's depth-layering trick.
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const g2d = c.getContext('2d');
-    const grad = g2d.createRadialGradient(128, 128, 6, 128, 128, 126);
-    grad.addColorStop(0, 'rgba(255, 236, 200, 0.55)');
-    grad.addColorStop(0.5, 'rgba(255, 224, 170, 0.14)');
-    grad.addColorStop(1, 'rgba(255, 224, 170, 0)');
-    g2d.fillStyle = grad;
-    g2d.fillRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    const tex = goboTexture('rgba(255, 236, 200, 0.55)', 'rgba(255, 224, 170, 0.14)');
     gobo = new THREE.Mesh(
       new THREE.PlaneGeometry(10, 10),
       new THREE.MeshBasicMaterial({

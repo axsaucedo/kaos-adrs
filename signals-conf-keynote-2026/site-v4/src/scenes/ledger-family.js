@@ -4,8 +4,10 @@
 // scenes sharing one visual grammar must not share one rhythm.
 
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { channelGroup, eases, clamp01 } from '../core/motion.js';
 import { family } from '../core/families.js';
+import { lightProps } from '../core/lightcraft.js';
 
 const FOV = 38;
 
@@ -19,7 +21,7 @@ function fitScale(extentY, extentX, closestZ, margin = 0.86) {
 //        camera: {move:'dolly'|'track'|'orbit'|'rise', travel, lag},
 //        rhythm: {window, lag, perItem}, tilt }
 export function makeLedgerScene(cfg) {
-  let group, mesh, items, channels, fam;
+  let group, mesh, items, channels, fam, gobo;
 
   return {
     id: cfg.id,
@@ -93,9 +95,13 @@ export function makeLedgerScene(cfg) {
       const s = fitScale(Math.max(...ys) + unit, Math.max(...xs) + unit, closest);
       group.scale.setScalar(s);
 
-      const geo = new THREE.BoxGeometry(unit, unit, unit);
+      // Bevelled units so the studio environment has edges to catch - the
+      // flat BoxGeometry default is why the family floor read unlit next to
+      // the material study.
+      const geo = new RoundedBoxGeometry(unit, unit, unit, 3, unit * 0.14);
       const mat = new THREE.MeshStandardMaterial({
-        color: 0xffffff, metalness: 0.75, roughness: 0.34, envMap: fam.env,
+        color: 0xffffff, metalness: 0.65, roughness: 0.3, envMap: fam.env,
+        envMapIntensity: 1.35,
       });
       mesh = new THREE.InstancedMesh(geo, mat, items.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -107,7 +113,18 @@ export function makeLedgerScene(cfg) {
       });
       mesh.instanceColor.needsUpdate = true;
       group.add(mesh);
-      group.rotation.x = cfg.tilt ?? 0;
+      group.rotation.x = cfg.tilt ?? 0.06;
+
+      // Grounding + rear glow, scaled with the composition. Cool tint for
+      // the ledger family (the hero's warm pool belongs to artifact).
+      const ext = Math.max(...xs) + unit;
+      gobo = lightProps(ctx.root, {
+        shadowY: (-(Math.max(...ys) + unit) - 0.35) * s,
+        shadowSize: ext * 2.6 * s,
+        goboTint: cfg.goboTint ?? {
+          inner: 'rgba(150, 220, 255, 0.42)', outer: 'rgba(120, 200, 235, 0.12)',
+        },
+      });
 
       channels = channelGroup({
         build: { window: cfg.rhythm?.window ?? [0.08, 0.68], ease: 'linear',
@@ -149,7 +166,13 @@ export function makeLedgerScene(cfg) {
       if (move === 'orbit') group.rotation.y = -0.2 + cam * 0.35;
       if (move === 'rise') ctx.camera.position.y = -0.4 + cam * 0.8;
       group.rotation.z = (channels.v('drift') - 0.15) * 0.05;
+      // Constant slow yaw so the env highlights travel across the bevels.
+      if ((cfg.camera?.move ?? 'dolly') !== 'orbit') {
+        group.rotation.y = -0.12 + channels.v('drift') * 0.24;
+      }
       group.position.x = ctx.pointerX.tap('wobble').value * 0.2;
+      gobo.position.x = ctx.pointerX.tap('wobble').value * 2.4;
+      gobo.position.y = 0.4 - ctx.pointerY.tap('wobble').value * 1.4;
     },
 
     dispose() {
