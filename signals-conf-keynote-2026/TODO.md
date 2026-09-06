@@ -58,6 +58,15 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] The reconcile loop assembling, observability drawn as its sensing half (split ring: aluminum actuating half, accent sensing half, five sensor spokes drawing in; passes the house verifier)
 - [x] One exploded assembly from Poly Haven `modular_fort_01` as the citadel (composed via treatments/citadel, assembled on scroll via treatments/explode, seam audit clean, house verifier green; per-segment conduit burn-out still open for act 2)
 
+## Phase 4 - ledger form and the prose family
+
+- [x] Ledger form pass: 5.3 rebuilt as a climbable ladder (rails then rungs bottom-up, occupancy accent stops at L2), 2.7 rebuilt as absence in a field (four holes rimmed red in a telemetry field). Kills the 3.11/5.3 colour-swap pair, the closest on the contact sheet (3.92 -> 7.05)
+- [x] First real prose scene: slide 0.2 title on createProseScene (seed 11, DUSK, left column), reference wiring for the other fifteen
+- [ ] The remaining fifteen prose scenes (D1-D5, 0.3, 1.3, 2.6, 3.4, 3.6, 3.12, 5.4-5.7), copying the 0.2 wiring; vary seed/side/palette per scene
+- [ ] Page-shell grain overlay from prose.js GRAIN exports (the treatment assumes the shell owns it; nothing does yet)
+- [ ] Remaining near pair on the sheet: spans/chain both read dark-and-sparse side by side (dress-rehearsal item, chain is the weakest visual in the deck)
+- [ ] 2.7 judge-by-feel: the rim reveal at presenting pace - rims land last by design so the holes read as a reveal, confirm it does not read as cells failing to load
+
 ## Spikes
 
 - [x] Spike: exploded view, ~60 lines, with the `Object3D.attach()` parent-space trap handled (verified numerically in Chrome; see learnings/exploded-view-attach-trap.md - note modular_fort_01 is a kit layout, not an assembled fort)
