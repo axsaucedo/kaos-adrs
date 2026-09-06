@@ -104,13 +104,13 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Offline guarantee is now a regression test: tools/offline_check.py exits 1 on any remote request, failed request, error, or missing webfont - run after any index.html or asset change
 - [x] Printable preflight ritual written: site-v4/PREFLIGHT.md
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
-- [ ] HANDOFF to engine owner (minor): the chain scene carries its story weakly from a still and at distance - actor stamps at 0.18 opacity are near-invisible on a projector; consider one notch up
+- [ ] HANDOFF to engine owner (measured, no longer minor): chain stamps - set opacity 0.55 -> 1.0 AND tube 0.02 -> 0.035 in scenes/chain.js. Swept in spike-chain-stamp-visibility.html: opacity is the only lever at projector distance (tube width has zero effect sub-pixel), 'one notch up' measures insufficient (49/255 vs token 70), full opacity matches the token which is the right semantic (each stamp IS the token re-minted). The 0.18 in the rehearsal note is the PRINCIPAL's deliberate fade - leave it. See learnings/projector-distance-visibility.md
 
 ## Dress rehearsal findings (watched start to finish; learnings/dress-rehearsal.md) - engine handoffs, priority order
 
 - [ ] Ledger block same-ness: seven consecutive scenes share one identical blue radial glow (same size, position, tint) - the watched deck's biggest problem; vary per scene or shift per act via the grade
 - [ ] Spans collapse endgame reads as a RENDERING FAILURE to a viewer: pure-black rectangle with a partial outline on an empty frame; the box needs to read as an object (fill, edge treatment, or its label) at full progress
-- [ ] Citadel is off-palette: raw warm terracotta brick, flat-lit, in a cool graded deck - needs grade integration (desaturate/cool) or restaged lighting
+- [~] Citadel is off-palette: TREATMENT BUILT - restageMaterials() in treatments/citadel.js (albedo chroma 0.119->0.010, warmth gone, masonry detail 0.91x preserved, studio env wired; spike-citadel-restage.html green, frames watched). ENGINE: swap the manual envMap traverse in scenes/citadel.js for restageMaterials(citadel.group, { env: fam.env }); see learnings/citadel-restage.md
 - [~] Act structure does not read without captions: TREATMENT BUILT (treatments/divider.js, the hue shutter - additive full-bleed act-hue sweep with numeral, never dark, gradeAt() lands the act tint; spike green, frames watched); awaiting engine integration per learnings/act-divider.md sequencing notes
 - [ ] All scene handovers dip through the same near-black beat; the incidents entry holds a single faint line for a full beat - vary the transition language or shorten the dips
 - [ ] Hero and citadel each hold ~7 percent of total scroll with no development in their second half - candidates for the timing cut
