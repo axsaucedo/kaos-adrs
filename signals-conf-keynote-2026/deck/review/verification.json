@@ -1,0 +1,215 @@
+{
+  "presentationId": "12DVBuL88fRE0AHVunNUWCLXicz71n8q7bmKktbBKTn8",
+  "presentationUrl": "https://docs.google.com/presentation/d/12DVBuL88fRE0AHVunNUWCLXicz71n8q7bmKktbBKTn8/edit",
+  "expectedSlides": 41,
+  "slides": [
+    {
+      "pageObjectId": "s01_image_full_bleed",
+      "elements": 7
+    },
+    {
+      "pageObjectId": "s02_cover",
+      "elements": 7
+    },
+    {
+      "pageObjectId": "s03_section_divider",
+      "elements": 6
+    },
+    {
+      "pageObjectId": "s04_line_chart",
+      "elements": 33
+    },
+    {
+      "pageObjectId": "s05_metric_row",
+      "elements": 21
+    },
+    {
+      "pageObjectId": "s06_timeline",
+      "elements": 19
+    },
+    {
+      "pageObjectId": "s07_metric_row",
+      "elements": 17
+    },
+    {
+      "pageObjectId": "s08_statement",
+      "elements": 4
+    },
+    {
+      "pageObjectId": "s09_narrative_text",
+      "elements": 8
+    },
+    {
+      "pageObjectId": "s10_card_grid",
+      "elements": 21
+    },
+    {
+      "pageObjectId": "s11_section_divider",
+      "elements": 6
+    },
+    {
+      "pageObjectId": "s12_screenshot",
+      "elements": 19
+    },
+    {
+      "pageObjectId": "s13_metric_row",
+      "elements": 20
+    },
+    {
+      "pageObjectId": "s14_comparison",
+      "elements": 20
+    },
+    {
+      "pageObjectId": "s15_card_grid",
+      "elements": 15
+    },
+    {
+      "pageObjectId": "s16_timeline",
+      "elements": 24
+    },
+    {
+      "pageObjectId": "s17_quote",
+      "elements": 11
+    },
+    {
+      "pageObjectId": "s18_data_table",
+      "elements": 5
+    },
+    {
+      "pageObjectId": "s19_section_divider",
+      "elements": 6
+    },
+    {
+      "pageObjectId": "s20_timeline",
+      "elements": 24
+    },
+    {
+      "pageObjectId": "s21_single_metric",
+      "elements": 9
+    },
+    {
+      "pageObjectId": "s22_narrative_text",
+      "elements": 11
+    },
+    {
+      "pageObjectId": "s23_labelled_list",
+      "elements": 15
+    },
+    {
+      "pageObjectId": "s24_text_band",
+      "elements": 7
+    },
+    {
+      "pageObjectId": "s25_statement",
+      "elements": 4
+    },
+    {
+      "pageObjectId": "s26_timeline",
+      "elements": 19
+    },
+    {
+      "pageObjectId": "s27_labelled_list",
+      "elements": 12
+    },
+    {
+      "pageObjectId": "s28_card_grid",
+      "elements": 15
+    },
+    {
+      "pageObjectId": "s29_narrative_text",
+      "elements": 8
+    },
+    {
+      "pageObjectId": "s30_metric_row",
+      "elements": 17
+    },
+    {
+      "pageObjectId": "s31_card_grid",
+      "elements": 18
+    },
+    {
+      "pageObjectId": "s32_section_divider",
+      "elements": 6
+    },
+    {
+      "pageObjectId": "s33_single_metric",
+      "elements": 9
+    },
+    {
+      "pageObjectId": "s34_statement",
+      "elements": 4
+    },
+    {
+      "pageObjectId": "s35_section_divider",
+      "elements": 6
+    },
+    {
+      "pageObjectId": "s36_labelled_list",
+      "elements": 15
+    },
+    {
+      "pageObjectId": "s37_process",
+      "elements": 26
+    },
+    {
+      "pageObjectId": "s38_data_table",
+      "elements": 5
+    },
+    {
+      "pageObjectId": "s39_labelled_list",
+      "elements": 12
+    },
+    {
+      "pageObjectId": "s40_data_table",
+      "elements": 5
+    },
+    {
+      "pageObjectId": "s41_closing",
+      "elements": 4
+    }
+  ],
+  "thumbnails": [
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/01-s01_image_full_bleed.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/02-s02_cover.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/03-s03_section_divider.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/04-s04_line_chart.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/05-s05_metric_row.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/06-s06_timeline.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/07-s07_metric_row.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/08-s08_statement.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/09-s09_narrative_text.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/10-s10_card_grid.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/11-s11_section_divider.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/12-s12_screenshot.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/13-s13_metric_row.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/14-s14_comparison.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/15-s15_card_grid.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/16-s16_timeline.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/17-s17_quote.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/18-s18_data_table.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/19-s19_section_divider.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/20-s20_timeline.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/21-s21_single_metric.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/22-s22_narrative_text.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/23-s23_labelled_list.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/24-s24_text_band.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/25-s25_statement.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/26-s26_timeline.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/27-s27_labelled_list.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/28-s28_card_grid.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/29-s29_narrative_text.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/30-s30_metric_row.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/31-s31_card_grid.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/32-s32_section_divider.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/33-s33_single_metric.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/34-s34_statement.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/35-s35_section_divider.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/36-s36_labelled_list.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/37-s37_process.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/38-s38_data_table.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/39-s39_labelled_list.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/40-s40_data_table.png",
+    "/Users/asaucedo/Programming/agentic/kaos-ai-docs/signals-conf-keynote-2026/deck/review/41-s41_closing.png"
+  ],
+  "contactSheet": null
+}
