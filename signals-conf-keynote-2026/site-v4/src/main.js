@@ -8,6 +8,7 @@ import spans from './scenes/spans.js';
 import chain from './scenes/chain.js';
 import reconcile from './scenes/reconcile.js';
 import citadel from './scenes/citadel.js';
+import title from './scenes/title.js';
 import { LEDGER_SCENES } from './scenes/ledger-batch.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -52,6 +53,7 @@ if (new URLSearchParams(location.search).has('gallery')) {
     addSection(mod.id, `slide ${mod.id} / ledger`);
     xp.register(mod);
   }
+  xp.register(title);
   xp.register(lattice);
   xp.register(incidents);
   xp.register(hero);
