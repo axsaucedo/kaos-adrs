@@ -61,8 +61,13 @@ export class Experience {
     // Velocity-dependent friction, lifted from the oryzo teardown: at rest
     // the follow is tight (high lambda), at speed it loosens so a hard flick
     // coasts further than a gentle nudge. That is where the weight lives.
+    // Retuned against the spike's measurement: the reference's coefficient
+    // change buys ~7 percent extra coast on a hard flick; the first cut here
+    // (9 -> 5) bought ~80 percent and felt floaty. 9 -> 8.3 lands at ~7-8
+    // percent; narrow toward 7.5 only if hard flicks feel dead in the live
+    // feel pass. A number to tune, not a system to rebuild.
     this.frictionLambdaRest = 9.0;
-    this.frictionLambdaFast = 5.0;
+    this.frictionLambdaFast = 8.3;
     this.scrollVelNorm = 0; // viewport heights per second, smoothed by Lenis
 
     // Pointer spring inputs with oryzo's three tunings pre-registered.

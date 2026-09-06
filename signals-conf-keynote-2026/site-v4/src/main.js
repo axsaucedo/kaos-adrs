@@ -6,6 +6,8 @@ import hero from './scenes/hero.js';
 import type from './scenes/type.js';
 import spans from './scenes/spans.js';
 import chain from './scenes/chain.js';
+import reconcile from './scenes/reconcile.js';
+import citadel from './scenes/citadel.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
@@ -39,6 +41,8 @@ if (new URLSearchParams(location.search).has('gallery')) {
   xp.register(hero);
   xp.register(spans);
   xp.register(chain);
+  xp.register(reconcile);
+  xp.register(citadel);
   xp.register(type);
 }
 

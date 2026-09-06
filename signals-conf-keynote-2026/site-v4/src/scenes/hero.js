@@ -7,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { channelGroup } from '../core/motion.js';
 import { family } from '../core/families.js';
 
-let group, channels;
+let group, channels, gobo;
 
 function contactShadowTexture() {
   const c = document.createElement('canvas');
@@ -68,6 +68,30 @@ export default {
     group.add(shadow);
 
 
+    // Gobo: a soft projected-light glow behind the object, driven by the
+    // slow underdamped wobble tap so it wobbles along BEHIND the cursor and
+    // keeps moving after you stop - the reference's depth-layering trick.
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g2d = c.getContext('2d');
+    const grad = g2d.createRadialGradient(128, 128, 6, 128, 128, 126);
+    grad.addColorStop(0, 'rgba(255, 236, 200, 0.55)');
+    grad.addColorStop(0.5, 'rgba(255, 224, 170, 0.14)');
+    grad.addColorStop(1, 'rgba(255, 224, 170, 0)');
+    g2d.fillStyle = grad;
+    g2d.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    gobo = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, opacity: 0.5,
+      })
+    );
+    gobo.position.set(0, 0.5, -6);
+    ctx.root.add(gobo);
+
     channels = channelGroup({
       turn:  { window: [0.08, 0.90], ease: 'cubicInOut', lag: 0.12, travel: Math.PI * 0.85 },
       dolly: { window: [0.00, 1.00], ease: 'sineInOut',  lag: 0.26, travel: 2.4 },
@@ -87,6 +111,10 @@ export default {
     // Pointer through the settle tap: the object leans toward the cursor
     // with a small overshoot; camera stays quiet while the object turns.
     group.rotation.z = ctx.pointerX.tap('settle').value * 0.05;
+
+    // The gobo arrives late and loose - wobble tap, large travel, far layer.
+    gobo.position.x = ctx.pointerX.tap('wobble').value * 2.6;
+    gobo.position.y = 0.5 - ctx.pointerY.tap('wobble').value * 1.6;
 
     ctx.camera.position.z = 9.4 - channels.v('dolly');
   },
