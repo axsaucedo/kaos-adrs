@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+SPIKE: spring registry + velocity friction, in isolation, side by side.
+
+QUESTION: The engine (site-v4) already implements the Oryzo
+SecondOrderDynamics registry and velocity-dependent scroll friction.
+This harness drives the same input through several tunings at once so
+divergence is measurable, and compares the engine's friction constants
+against Oryzo's, to find out whether the current tunings are wrong.
+
+METHOD, springs: one shared step + sine target drives four taps:
+  oryzo default  (1.35, 0.5, 1.25)  == engine 'settle'
+  oryzo drag     (2.0,  1.0, 1.0 )  == engine 'crisp'
+  oryzo gobo     (1.0,  0.3, 2.0 )  no engine equivalent
+  engine extra   none - the engine ships only the first two taps
+Step-response metrics per tap, computed not eyeballed: overshoot %,
+settle time to within 2%, ringing count. Expectations from theory:
+z=1 no overshoot; z=0.5 single overshoot then settle; z=0.3 rings.
+
+METHOD, friction: both models simulated on a 1-viewport flick.
+  Oryzo: v' = -mix(2.1, 1.9, clamp(|v|/vh/5)) * v; coast distance per
+         unit velocity = 1/c, so hard flicks glide ~10% further.
+  Engine: lenis lerp with lambda mix(9, 5, clamp(velNorm/0.05));
+         settle time scales 1/lambda, so hard flicks take ~80% longer.
+Same direction, very different magnitude.
+
+VERDICT (verified in Chrome 2026-09-06): measured step responses match
+theory exactly and the divergence is plainly visible on one chart:
+  default/settle: 20.9% overshoot, settles 0.87s, 5 band crossings
+  drag/crisp:     0% overshoot,   settles 0.33s
+  gobo:           45.6% overshoot, settles 2.07s, visible ringing
+Engine audit: site-v4's SecondOrderSpring is the correct Juckett form
+and its two taps ARE the Oryzo tunings verbatim - nothing wrong there.
+Two findings:
+1. The engine ships only two taps; Oryzo's third, slow-underdamped
+   lighting tap (1.0, 0.3, 2.0) is what makes light wobble behind the
+   cursor and keep moving after it stops. Cheap to add, real depth.
+2. The friction magnitudes are NOT equivalent. Oryzo's velocity-
+   dependent coefficient (2.1 -> 1.9) changes coast distance per unit
+   velocity by only +6.8% on a hard flick. The engine's lenis lambda
+   (9 -> 5) changes settle time by +80% - roughly 12x the reference
+   effect, on a different mechanism (target-chasing lerp vs velocity
+   decay). Not provably wrong, but the live-feel pass should know the
+   swing is an order of magnitude beyond the site being imitated; if
+   hard flicks feel floaty, narrow toward 9 -> 7.5 before touching
+   anything else.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: spring registry</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { display: block; margin: 10px; background: #1a1b1c; }
+  #hud { white-space: pre; padding: 10px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1300" height="420"></canvas>
+<div id="hud">running...</div>
+<script>
+class Spring {
+  constructor(initial, f, z, r) {
+    this.value = initial; this.valueVel = 0; this.prevTarget = initial;
+    const w = 2 * Math.PI * f;
+    this.k1 = z / (Math.PI * f); this.k2 = 1 / (w * w); this.k3 = (r * z) / w;
+  }
+  update(dt, target) {
+    const targetVel = (target - this.prevTarget) / dt;
+    this.prevTarget = target;
+    const k2s = Math.max(this.k2, (dt*dt)/2 + (dt*this.k1)/2, dt*this.k1);
+    this.value += this.valueVel * dt;
+    this.valueVel += (target + this.k3*targetVel - this.value - this.k1*this.valueVel) * (dt/k2s);
+    return this.value;
+  }
+}
+
+const TAPS = [
+  { name: 'default/settle (1.35,0.5,1.25)', f: 1.35, z: 0.5, r: 1.25, color: '#e8a33d' },
+  { name: 'drag/crisp   (2.0,1.0,1.0)',     f: 2.0,  z: 1.0, r: 1.0,  color: '#3a6ea5' },
+  { name: 'gobo         (1.0,0.3,2.0)',     f: 1.0,  z: 0.3, r: 2.0,  color: '#5aa87a' },
+];
+
+// ---- step response, fixed dt so results are deterministic ----
+const DT = 1/120, T_END = 4.0, STEP_T = 0.25;
+function stepResponse(tap) {
+  const s = new Spring(0, tap.f, tap.z, tap.r);
+  const series = [];
+  let overshoot = 0, settle = null, rings = 0, prevAbove = false;
+  for (let t = 0; t < T_END; t += DT) {
+    const target = t >= STEP_T ? 1 : 0;
+    const v = s.update(DT, target);
+    series.push(v);
+    if (t >= STEP_T) {
+      overshoot = Math.max(overshoot, v - 1);
+      const above = v > 1;
+      if (above && !prevAbove) rings++;
+      prevAbove = above;
+      if (Math.abs(v - 1) > 0.02) settle = t - STEP_T; // last time outside band
+    }
+  }
+  return { series, overshootPct: +(overshoot*100).toFixed(1),
+           settleS: +(settle ?? 0).toFixed(2), rings };
+}
+
+// ---- friction models ----
+function oryzoCoast(v0vh) { // v in viewport-heights/s; returns distance in vh
+  let v = v0vh, x = 0;
+  for (let t = 0; t < 10 && Math.abs(v) > 1e-4; t += DT) {
+    const c = 2.1 + (1.9 - 2.1) * Math.min(1, Math.abs(v) / 5);
+    v += -c * v * DT; x += v * DT;
+  }
+  return x;
+}
+function engineSettle(velNorm) { // time for lenis lerp to cover 95% of a 1vh jump
+  let x = 0, t = 0;
+  const w = Math.min(1, velNorm / 0.05);
+  const lambda = 9 + (5 - 9) * w;
+  while (x < 0.95 && t < 10) { x += (1 - x) * (1 - Math.exp(-lambda * DT)); t += DT; }
+  return t;
+}
+
+const results = {
+  springs: Object.fromEntries(TAPS.map(t => {
+    const r = stepResponse(t);
+    return [t.name, { overshootPct: r.overshootPct, settleS: r.settleS, rings: r.rings }];
+  })),
+  friction: {
+    oryzo: {
+      gentleCoastPerV: +(oryzoCoast(0.5)/0.5).toFixed(3),
+      hardCoastPerV: +(oryzoCoast(8)/8).toFixed(3),
+      hardVsGentlePct: +(((oryzoCoast(8)/8)/(oryzoCoast(0.5)/0.5) - 1)*100).toFixed(1),
+    },
+    engine: {
+      restSettleS: +engineSettle(0).toFixed(3),
+      fastSettleS: +engineSettle(0.2).toFixed(3),
+      fastVsRestPct: +((engineSettle(0.2)/engineSettle(0) - 1)*100).toFixed(1),
+    },
+  },
+};
+window.__spike = results;
+
+// ---- draw the divergence ----
+const ctx = document.getElementById('c').getContext('2d');
+ctx.strokeStyle = '#333'; ctx.strokeRect(0,0,1300,420);
+ctx.setLineDash([4,4]); ctx.beginPath();
+ctx.moveTo(0, 420 - 1*300 - 60); ctx.lineTo(1300, 420 - 1*300 - 60); ctx.stroke();
+ctx.setLineDash([]);
+for (const tap of TAPS) {
+  const r = stepResponse(tap);
+  ctx.strokeStyle = tap.color; ctx.beginPath();
+  r.series.forEach((v, i) => {
+    const x = i / r.series.length * 1300, y = 420 - v*300 - 60;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
+}
+document.getElementById('hud').textContent =
+  TAPS.map(t => t.name).join('\n') + '\n\n' + JSON.stringify(results, null, 1);
+</script>
+</body>
+</html>
