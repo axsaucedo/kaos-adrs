@@ -32,7 +32,7 @@ Framing: each component is an assumption that broke; every repair has the same s
 3. **Memory** (deep — speaker's series): stored state assumed to be fact. Poisoning temporally decoupled from injection; the no-attacker story (hallucination stored Tuesday → ground truth Friday → 11 days to recover); "fail soft on state, fail closed on trust".
 4. **Identity** (deep — speaker's territory): caller assumed to be the principal. Three questions (Who are you? Whose agent? What can you do?); "the declaration is the authorization"; delegation chains as observable events (SPIFFE actor tokens — the security primitive and the trace are the same artifact); EU AI Act Art. 12 as one-line forcing function.
 5. **Cost** (short ~2 min): billing assumed a human decided to spend. Uber 6x infra cost; Meta budget-confirmation guardrail; runaway-loop blowups (illustrative, flagged); cost as kill-switch telemetry. SREcon continuity: cost-per-token prediction filed under 2030.
-6. **Guardrails / governance / safety / alignment** (provisional — ASSESS; the named flex if timing tightens): enforcement assumed a perimeter check; agents act from inside. Meta's bespoke inventory; Anthropic swarm-collusion and evidence-tampering findings; overlaps identity + S3 inversion, so may compress into those.
+6. ~~Guardrails as standalone beat~~ — **FOLDED per findings-13**: the material distributes instead — Anthropic's production constitutional classifiers (false-refusal 0.38%→0.05%, overhead →~1%) strengthens the evals beat's guardrail-as-control-and-monitor point; audit-trail tooling and Gartner's AI-governance Magic Quadrant become one-line strengtheners on the EU AI Act mention in identity; the alignment/deception angle (no operational deception monitor exists anywhere) becomes the sharper closing line on the Anthropic-swarm point. Frees ~2-3 min back into the buffer.
 
 ### 4. MLOps callback (~3-4 min)
 
@@ -44,7 +44,7 @@ Framing: each component is an assumption that broke; every repair has the same s
 
 - **Operator-pattern extrapolation** (visionary spine; speaker's own KAOS territory): declarative desired state + reconciliation loop extended to agentic systems; observability as the reconciler's sensing loop — the broken contracts are what the reconciler cannot yet sense (findings-12 pending on prior art).
 - **Autonomy ladder**: cite Google's SRE AI Autonomy Levels (L0-L4); the mirror axis as the take-home — what you must be able to SEE before you may climb; trust research (each rung degrades the overseeing human). Findings-4 vendor mapping as the evidence layer.
-- **Who gets paged?** — the human interface of the ladder: at each rung, who is woken, at what threshold, with what context. Seeds the Thu panel.
+- **Who gets paged?** — the human interface of the ladder, framed per findings-13 as an honest absence: no vendor publishes an actual escalation policy for agent failures; Meta built its agent to be quieter than its failure rate ("rather than surfacing routine interruptions to engineers"); no agent-attribution field in incident schemas; aviation's automation-complacency research never applied to agent on-call. One slide, and it seeds the Thu panel.
 - One-line Gartner-vs-Gartner (85% adoption vs 40% cancellation; verify attribution or soften to "analyst projections").
 - **Handoff ending** (opener obligation): name what Majors, Palcuie, Murphy, Kalache answer over the next two days. Echo device: "that's an entire talk in itself."
 
