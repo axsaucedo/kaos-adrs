@@ -23,7 +23,6 @@ export default {
 
   build(ctx) {
     group = new THREE.Group();
-    group.scale.setScalar(0.85);
     group.position.y = 0.4;
     ctx.root.add(group);
 
@@ -32,6 +31,19 @@ export default {
 
     const counts = SERIES.map(([, v]) => Math.round(v / UNIT));
     const total = counts.reduce((a, b) => a + b, 0);
+
+    // Frustum fit against the MAXIMUM extent the scene ever reaches, not
+    // the state it starts in. The 2026 spike is ~4x the 2020 column, and
+    // the camera dolly ends at its CLOSEST z, so the budget is computed at
+    // final build, closest camera. This bit once: fitting by eye against
+    // an early frame clipped the finished chart.
+    const maxCount = Math.max(...counts);
+    const topLocal = -2.6 + maxCount * 0.5 + 0.21; // top face of tallest column
+    const closestZ = 12.5 - 1.5; // camera rest minus full dolly travel
+    const halfH = closestZ * Math.tan(THREE.MathUtils.degToRad(38 / 2));
+    const budget = halfH * 0.88; // margin for camera look wobble
+    const scale = Math.min(0.85, (budget - group.position.y) / topLocal);
+    group.scale.setScalar(scale);
 
     const geo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
     mesh = new THREE.InstancedMesh(geo, fam.materials.unit, total);
