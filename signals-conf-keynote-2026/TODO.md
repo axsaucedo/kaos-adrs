@@ -106,6 +106,14 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
 - [x] HANDOFF to engine owner (measured, no longer minor): chain stamps - DONE, opacity 1.0 (transparent dropped) and tube 0.035 applied in scenes/chain.js. Swept in spike-chain-stamp-visibility.html: opacity is the only lever at projector distance (tube width has zero effect sub-pixel), 'one notch up' measures insufficient (49/255 vs token 70), full opacity matches the token which is the right semantic (each stamp IS the token re-minted). The 0.18 in the rehearsal note is the PRINCIPAL's deliberate fade - leave it. See learnings/projector-distance-visibility.md
 
+## Ledger form diversification (contact-sheet finding, deeper than the glow)
+
+The repetition in the ledger block is in the FORM, not the lighting: one idea (cubes/bars in a grid) repeated. Glow variation landed but is the symptom fix. 3.7 now uses the new 'stack' layout (tower on the founding cube). Remaining:
+
+- [ ] 5.3/lattice is now the most-similar pair on the contact sheet (4.37) - give 5.3 a non-grid form (candidates: ribbon/line, read against a horizon rule, field from above, negative space)
+- [ ] Run spikes/contact_sheet.py after every scene batch and read the similarity list - it catches in seconds what the watch-through took forty minutes to find
+- [ ] The prose family default (color blobs behind a headline) is a stand-in: treatments/prose.js createProseScene is CLEARED but no scene uses it yet; the 16 prose scenes and the type scene should build on the real treatment
+
 ## Dress rehearsal findings (watched start to finish; learnings/dress-rehearsal.md) - engine handoffs, priority order
 
 - [x] Ledger block same-ness - fixed: per-scene glow keyed to data accent and act (tint/seat/size/level via lightProps levers); tools/verify_glow.py asserts pairwise chroma/seat distinctness and that no glow outshines the data
