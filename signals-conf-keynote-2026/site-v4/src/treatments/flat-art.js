@@ -51,13 +51,17 @@ export function createFlatArtStack({
   height = 10,
   cameraTravel = 0,
   cameraZ = 8,
+  overscan = 1,
   layers = [],
 }) {
   if (!layers.length) throw new Error('createFlatArtStack: no layers');
 
-  // Trap 1: reject accidental band overlap.
+  // Trap 1: reject accidental band overlap. Layers carrying their OWN art
+  // (l.art) are exempt: they are not slices of the shared canvas, so a
+  // feature cannot cross between them - per-layer art is in fact the
+  // strongest fix for the duplication trap (see treatments/prose.js).
   const bands = layers
-    .filter((l) => !l.allowOverlap)
+    .filter((l) => !l.allowOverlap && !l.art)
     .map((l) => l.band ?? [0, 1])
     .sort((a, b) => a[0] - b[0]);
   for (let i = 1; i < bands.length; i++) {
@@ -76,7 +80,12 @@ export function createFlatArtStack({
     // at cameraZ shifted by cameraTravel sees the plane at depth z shifted
     // laterally by cameraTravel * (1 + |z| / (cameraZ - z)) at most; a plain
     // 2x cameraTravel margin over-covers every depth and stays simple.
-    const over = cameraTravel * 2;
+    // `overscan` scales the margin up for callers whose camera also YAWS
+    // (lookAt while travelling): rotation widens the needed coverage on
+    // deep layers beyond what pure translation predicts. Measured in the
+    // prose spike: yaw atan(travel/11) leaked plane edges at 2x travel;
+    // 1.6x overscan covers it with margin.
+    const over = cameraTravel * 2 * overscan;
     const g = new THREE.PlaneGeometry(width + over, height, segments, segments);
     if (relief) {
       const pos = g.attributes.position;
@@ -89,7 +98,7 @@ export function createFlatArtStack({
     const scale = (width + over) / width;
     for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) - 0.5) * scale + 0.5);
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-      map: bandTexture(art, band),
+      map: bandTexture(l.art ?? art, band),
       transparent: true,
     }));
     mesh.position.z = z;
