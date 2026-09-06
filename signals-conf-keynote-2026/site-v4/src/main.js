@@ -1,13 +1,40 @@
 import { Experience } from './core/experience.js';
+import { family, defaultTreatment, FAMILIES } from './core/families.js';
 import lattice from './scenes/lattice.js';
 import hero from './scenes/hero.js';
 import type from './scenes/type.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
-xp.register(lattice);
-xp.register(hero);
-xp.register(type);
+
+// ?gallery=1 renders each family's defaultTreatment as its own scene: the
+// insurance policy view. Judge every family here before building scenes.
+if (new URLSearchParams(location.search).has('gallery')) {
+  const main = document.querySelector('main');
+  main.querySelectorAll('.scene').forEach((el) => el.remove());
+  const outro = main.querySelector('.outro');
+  for (const name of Object.keys(FAMILIES)) {
+    const sec = document.createElement('section');
+    sec.className = 'scene';
+    sec.dataset.scene = `default-${name}`;
+    sec.innerHTML = `<div class="pin"><div class="label">default / ${name}</div></div>`;
+    main.insertBefore(sec, outro);
+    xp.register({
+      id: `default-${name}`,
+      build(ctx) {
+        const fam = family(name, ctx.renderer);
+        this.gradeProfile = fam.grade;
+        this.treatment = defaultTreatment(fam, ctx.root);
+      },
+      update(p, dt, ctx) { this.treatment.update(p, dt, ctx); },
+      dispose() {},
+    });
+  }
+} else {
+  xp.register(lattice);
+  xp.register(hero);
+  xp.register(type);
+}
 
 // Compile every scene ahead of the playhead so first entry never hitches.
 xp.warm().then(() => {
