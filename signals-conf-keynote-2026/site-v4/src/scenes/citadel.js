@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { channelGroup } from '../core/motion.js';
 import { family } from '../core/families.js';
-import { composeCitadel, auditSeams } from '../treatments/citadel.js';
+import { composeCitadel, auditSeams, restageMaterials } from '../treatments/citadel.js';
 import { createExplosion, radialOffsets } from '../treatments/explode.js';
 
 let group, explosion, channels, ready = false;
@@ -30,9 +30,11 @@ export default {
         const seams = auditSeams(citadel);
         if (!seams.pass) console.error('citadel seam audit FAILED', seams);
         group.add(citadel.group);
-        citadel.group.traverse((o) => {
-          if (o.material) { o.material.envMap = fam.env; o.material.envMapIntensity = 0.5; }
-        });
+        // Restage the photoreal terracotta into house stone (dress rehearsal:
+        // the raw warm brick was the only off-palette object in the deck).
+        // The treatment desaturates albedo maps toward the house tone and
+        // wires the family env; act 2's red arrives via the fracture grade.
+        restageMaterials(citadel.group, { env: fam.env });
         // Explode over the placed wrappers; scene drives assembly 1 -> 0.
         explosion = createExplosion(citadel.parts.map((p) => p.wrapper), {
           parent: citadel.group,
