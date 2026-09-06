@@ -1,6 +1,7 @@
 import { Experience } from './core/experience.js';
 import { family, defaultTreatment, FAMILIES } from './core/families.js';
 import lattice from './scenes/lattice.js';
+import incidents from './scenes/incidents.js';
 import hero from './scenes/hero.js';
 import type from './scenes/type.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -32,6 +33,7 @@ if (new URLSearchParams(location.search).has('gallery')) {
   }
 } else {
   xp.register(lattice);
+  xp.register(incidents);
   xp.register(hero);
   xp.register(type);
 }
