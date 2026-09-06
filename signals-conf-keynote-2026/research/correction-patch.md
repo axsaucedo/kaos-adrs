@@ -485,3 +485,460 @@ Six of these are judgement calls or need something only you have. Nothing above 
 6. **D2, the Gartner 85%.** A named report with no link, or a linkable number that fits the slide slightly worse. Depends on how much the footnote row matters to you on the slide people photograph.
 
 **One thing to do on the morning:** re-check the programme. Four of the six slots on 5.5 are confirmed, but programmes move, and B6 exists because one of them already had.
+
+---
+---
+
+# Appendix - entries from the full-outline sweep
+
+Added after the second pass (`verification-report-2.md`), which swept every claim in the outline not covered by the first report. Existing entries B1-B8, D1-D7 and S1-S2 above are unchanged and unrenumbered.
+
+Same rules: severity order, each entry decidable on its own, replacement text written to drop in.
+
+New counts: 8 BLOCKING, 8 DRIFT. Slides 2.4 and 3.1 need the most work.
+
+---
+
+# BLOCKING (continued)
+
+## B9 - Slide 3.10, the EU AI Act date
+
+**Currently on-slide:**
+
+> Bottom half: **EU AI Act Art. 12** - automatic logging, lifetime-scoped. In full application since **2 Aug 2026**.
+
+Speaker notes add: "full application landed last month, for this room."
+
+**Wrong because:** Article 12 is not in application - the high-risk obligations it belongs to were deferred to December 2027 and August 2028 by a regulation that entered into force six weeks ago.
+
+Article 12 sits in Chapter III, Section 2. Per the current implementation timeline, Chapter III Sections 1 to 3 start applying on **2 December 2027** for Annex III high-risk systems and **2 August 2028** for Annex I. The change came through the Digital Omnibus on AI, Regulation (EU) 2026/1744, in the Official Journal on 24 July 2026 and in force from 27 July 2026.
+
+Article 26, cited in the notes for the six-month deployer retention floor, is in Section 3 and moved on the same schedule.
+
+**Proposed replacement:**
+
+> **On-slide:** Bottom half: **EU AI Act Art. 12** - automatic logging, lifetime-scoped, for high-risk systems. Deferred to **2 Dec 2027**. Underneath, smaller: *the obligation is written. The clock just moved.*
+>
+> **Footnotes:** [1] https://artificialintelligenceact.eu/article/12/ · [2] https://artificialintelligenceact.eu/implementation-timeline/
+
+**Replacement for the speaker-notes passage:**
+
+> One-line forcing function on Article 12: automatic, which documentation does not satisfy, and lifetime-scoped, with Article 26 adding a six-month retention floor for deployers. It was due to apply this August. The Digital Omnibus moved it to December 2027 for standalone high-risk systems, and to August 2028 for embedded ones. So the requirement is fully drafted and nobody has to meet it for another fifteen months, which is either a reprieve or a warning depending on how far your logging is from automatic and lifetime-scoped today.
+
+**Cost:** you lose "landed last month, for this room", which was the most immediate line on the slide and the one that made a regulatory point feel urgent to a European audience. There is no way to keep it; the fact is gone.
+
+What replaces it is a different kind of urgency, and arguably a better fit for a talk about things nobody is measuring yet. The obligation is specific, it is written down, the industry asked for and received a delay because the standards were not ready, and the thing it demands - automatic, lifetime-scoped logging of an autonomous system's behaviour - is exactly what the previous forty minutes argued nobody can currently produce. The deferral is evidence for your thesis rather than against it.
+
+**Why this is the highest-risk item in either report.** It is a dated legal claim stated in the strongest available form, to a Berlin audience, six weeks after every major European law firm published a note on the deferral. Anyone in that room who works on AI governance knows the high-risk clock moved.
+
+---
+
+## B10 - Slide 1.4, Linear "zero human"
+
+**Currently on-slide:**
+
+> - Linear - issues delegated to agents with **zero human** in the triage rule
+
+**Wrong because:** Linear's docs describe delegation as explicitly keeping a human accountable, which is the opposite of the bullet.
+
+> "Delegate an issue to an agent while keeping a human teammate as the assignee. The assignee remains responsible for the work, while the agent contributes on their behalf."
+
+The surrounding claims are fine. Triage rules can delegate to an agent ("Rules can also delegate issues to an agent as part of the same flow"), it is Business and Enterprise only, and the nearest dated primary is 11 June 2026, not July: "When a new issue is reported, Linear Agent can investigate and attempt a fix before it reaches an engineer."
+
+**Proposed replacement:**
+
+> - Linear - triage rules hand an issue to an agent **before any engineer sees it**, with a named human still accountable
+
+**Footnote:** unchanged, https://linear.app/docs/agents-in-linear
+
+**Cost:** "zero human" was the harder-hitting phrase and it fit the act's escalation. You give that up.
+
+You get something the talk needs more. An agent that acts first while a named human remains accountable for the outcome is the delegation-and-attribution problem of act 3, appearing in a shipping product in act 1. It sets up slide 3.9's "whose agent are you?" and slide 3.10's "who did this?" far better than a zero-human claim, which would actually have made the attribution question easier rather than harder.
+
+Also change "shipped July 2026" to June 2026 in the notes, or drop the month.
+
+---
+
+## B11 - Slide 1.2, the Pichai figure
+
+**Currently on-slide:**
+
+> - Pichai - **>30%** of new code
+
+It is the only bullet on that slide with no footnote.
+
+**Wrong because:** Pichai has never stated ">30%". The real figures are 25% from October 2024 and 75% from April 2026.
+
+**Proposed replacement:**
+
+> - Pichai - **75%** of new code at Google, up from 50% six months earlier
+>
+> **Footnotes:** add https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/
+
+Google's own wording, from Cloud Next 2026 on 22 April 2026: "Today, 75% of all new code at Google is now AI-generated and approved by engineers, up from 50% last fall."
+
+**Cost:** none. This is the single most favourable correction in either report. The number more than doubles, it moves from unsourced to a first-party Google post, it becomes four months old instead of two years, and Pichai's framing at Cloud Next was explicitly agentic - engineers supervising autonomous agents rather than accepting completions - which is act 1's argument made by Google on your behalf.
+
+One consequence to handle in delivery. Putting 75% next to Nadella's 20-30% invites the question of why the gap is so wide. See D13; the answer is that they are a year apart and measure different things.
+
+---
+
+## B12 - Slide 2.4, all four bullets
+
+**Currently on-slide:**
+
+> Four more, same shape.
+> - A poisoned GitHub issue exfiltrates private repos through a full-permission MCP token (GitHub MCP / Invariant)
+> - The tool layer itself turns: postmark-mcp BCCs every email; Smithery breach hits 3,000+ apps; CVE-2025-6514, CVSS 9.6
+> - One email, zero clicks: EchoLeak (CVE-2025-32711)
+> - **0.1%** poisoned memory records → **80%+** attack success
+
+**Wrong because:** the slide names an innocent company as the author of a backdoor, calls a patched vulnerability a breach, is about to put the wrong CVSS score on the wrong CVE, and presents a retrieval-success figure as an attack-success figure.
+
+Four fixes, in order of exposure.
+
+**1. postmark-mcp was an impersonation, not Postmark.** Koi Security: "there's a completely legitimate GitHub repo with the same name, officially maintained by Postmark (ActiveCampaign). The attacker took the legitimate code from their repo, added his malicious BCC line, and published it to npm under the same name." As written, the room will hear "ActiveCampaign shipped a backdoor". This is the most legally exposed phrase in the deck.
+
+**2. Smithery was not a breach.** GitGuardian found a path traversal, disclosed it, and it was fixed in 48 hours. They were MCP servers, not apps. GitGuardian: "No evidence of exploitation was found."
+
+**3. EchoLeak is CVSS 9.3 (Microsoft), not 9.6.** NVD's own primary score is 7.5. The 9.6 belongs to CVE-2025-6514 one line above, and having it sit two lines from EchoLeak is precisely how it gets spoken against the wrong CVE.
+
+**4. AgentPoison's 80%+ is retrieval, not end-to-end.** The paper's introduction, twice: "achieving **82% retrieval success rate and 63% end-to-end attack success rate** ... with poisoning ratio less than 0.1%."
+
+**Proposed replacement:**
+
+> **On-slide:** Four more, same shape.
+> - A poisoned GitHub issue exfiltrates private repos into a public PR (GitHub MCP / Invariant)
+> - The tool layer itself turns: a **rogue postmark-mcp** impersonating the real one BCCs every email; one Smithery path-traversal put **3,000+ hosted MCP servers** in reach; CVE-2025-6514, **CVSS 9.6**
+> - One email, zero clicks: EchoLeak (CVE-2025-32711, **CVSS 9.3**)
+> - **0.1%** poisoned memory records → **82%** retrieval hit, **63%** end-to-end
+>
+> **Footnotes:** [1] https://invariantlabs.ai/blog/mcp-github-vulnerability · [2] https://blog.gitguardian.com/breaking-mcp-server-hosting/ · [3] https://www.hackthebox.com/blog/cve-2025-32711-echoleak-copilot-vulnerability · [4] https://arxiv.org/abs/2407.12784
+
+**Cost:** every one of these makes a number smaller or a claim narrower, and the slide is a rapid-fire montage whose whole effect comes from accumulation. Four softened bullets is a real loss of momentum.
+
+Two things buy it back. The 82%-versus-63% gap is more interesting than a single 80%, because it says the retrieval layer is far more compromised than the outcomes suggest, which is your argument about telemetry pointed at the wrong layer. And "fixed in 48 hours with no exploitation observed" lets you make the point that the near-misses are near-misses by luck and speed, not by detection - the same point slide 2.3 makes about Amazon Q's syntax error.
+
+The one bullet where the fix costs nothing is the first: "into a public PR" is more concrete than "through a full-permission MCP token", and it is what actually happened. Invariant never describes the token's scopes.
+
+**Also for the notes:** the three-condition framing is Simon Willison's "lethal trifecta", coined 16 June 2025, three weeks after Invariant's post. Invariant's own term is "toxic agent flow". Credit Willison for the framing, Invariant for the incident. And the claim that "attackers need no explicit write access when agents self-author memory" is an extension, not AgentPoison's threat model - the paper assumes partial write access to the RAG database. Make the point in your own voice.
+
+---
+
+## B13 - Slides 1.7 and 5.4, the Meta executor quotation
+
+**Currently quoted**, in the 1.7 notes and again on slide 5.4:
+
+> the executor "applies prioritization logic and adapts autonomously within predefined guardrails, then resumes the planner with actionable results *rather than surfacing routine interruptions to engineers*."
+
+**Wrong because:** it is two separate source passages stitched into one quotation, and the first half is paraphrase rather than Meta's words.
+
+Meta writes "adjusts the plan within predefined guardrails" and "makes prioritization decisions", not "applies prioritization logic and adapts autonomously". The second half is verbatim and is the half that carries the argument.
+
+This is the same class of error as B1, and it appears twice in the deck, including on slide 5.4 where it is one of only three lines.
+
+**Proposed replacement for slide 5.4:**
+
+> - Meta's agent "resumes the planner with actionable results rather than surfacing routine interruptions to engineers."
+
+**For the 1.7 notes:** keep the guardrails and prioritisation material as paraphrase, unquoted - REA adjusts the plan within predefined guardrails instead of waiting for a human, consults a runbook of common failure patterns, and makes prioritisation decisions such as excluding jobs with clear out-of-memory errors.
+
+**Cost:** the quoted sentence gets shorter and loses the "adapts autonomously" phrasing, which was doing rhetorical work on 5.4. The surviving clause is the one that matters and it is unimpeachable.
+
+---
+
+## B14 - Slide 3.1, the Majors attribution
+
+**Currently in the notes:**
+
+> Majors walked back the "2.0" label herself.
+
+**Footnoted** as [3] https://charity.wtf/2025/10/30/the-pillar-is-a-lie/ , described on-slide as "The pillar is a lie".
+
+**Wrong because:** she walked back "1.0", not "2.0", and she did it in a different post than the one footnoted - and the footnoted post is cited under a title she never published.
+
+Two errors, both about the person sitting in the audience.
+
+**The label.** From "Another observability 3.0 appears on the horizon", 24 March 2025: "I regret it because a bunch of people - vendors mostly, but not entirely - got really bristly about having '1.0' retroactively applied to describe the multiple pillars model." And: "I am going to mostly avoid referring to the multiple pillars model as 'o11y 1.0', and instead I will call it the ... multiple pillars model."
+
+She retired the retronym she had coined for everybody else's product. She still defends 2.0 on technical grounds. As written, the slide reverses her position on her own argument.
+
+**The title.** "The pillar is a lie" is the URL slug. The published title is "How many pillars of observability can you fit on the head of a pin?"
+
+**Proposed replacement for the notes passage:**
+
+> Majors retired the "1.0" retronym she coined, and now just says "the multiple pillars model" - the label, not the argument.
+
+**Footnotes:** correct [3] to the real title, and add [4] https://charity.wtf/2025/03/24/another-observability-3-0-appears-on-the-horizon/ for the retraction, which [3] does not support.
+
+**Cost:** none in substance. "Walked back the 2.0 label" implied the author of the unification argument had lost confidence in it, which was a useful beat for a slide about an unsettled debate. The truth is narrower and you lose that. What you gain is not being corrected from the front row on a point about her own writing.
+
+---
+
+## B15 - Slide 3.8, both arXiv identifiers
+
+**Currently footnoted:**
+
+> **Footnotes:** [1] https://arxiv.org/abs/2605.22842 · [2] https://arxiv.org/abs/2606.24322
+
+with the notes naming them MemoryGraft (Dec 2025) and *The Misattribution Gap*.
+
+**Wrong because:** both identifiers resolve to papers other than the ones named - the two footnotes are shifted by one, and neither lands on MemoryGraft.
+
+- `2512.16962` is **MemoryGraft**, Srivastava and He, 18 December 2025. The outline's "Dec 2025" was right; the ID was wrong.
+- `2605.22842` is **The Misattribution Gap**, Ahad et al., 12 May 2026.
+- `2606.24322`, currently cited as Misattribution, is a **third paper** - Louck's origin-binding work, 23 June 2026 - which happens to be the source for the slide's third claim.
+
+**Proposed replacement:**
+
+> **Footnotes:** [1] https://arxiv.org/abs/2512.16962 · [2] https://arxiv.org/abs/2605.22842 · [3] https://arxiv.org/abs/2606.24322
+
+All three claims on the slide now have the right paper under them.
+
+**Cost:** none. The substance was right throughout; only the pointers were wrong.
+
+**Two wording fixes while you are there.** MemoryGraft's abstract says the drift persists "across sessions", not "weeks later" - the time quantifier is not in the source, and the slide's 🎯 line ("keeps getting retrieved for weeks") should become "keeps getting retrieved across sessions". And on origin-binding, the safer form is that the literature converges on binding provenance **at write time**: a paper from August 2026 finds provenance-weighted retrieval "statistically indistinguishable from no defense", which refutes retrieval-time scoring rather than origin-binding, but is the obvious challenge from anyone who has read it.
+
+---
+
+## B16 - Slide 1.6, the KernelEvolve throughput figure
+
+**Currently on-slide:**
+
+> - **KernelEvolve** - writes production GPU kernels. **+60%** inference throughput, on a system serving **trillions** of daily requests.
+
+**Wrong because:** the sentence joins two facts so that the 60% appears to apply to the whole system, when Meta scopes it to one model.
+
+Meta reports "more than 60% inference throughput improvement" for the **Andromeda ads model**. "Trillions of daily inference requests" is Meta's phrase and is real, but it describes the code KernelEvolve works on, not the thing that got faster.
+
+**Proposed replacement:**
+
+> - **KernelEvolve** - writes production GPU kernels. **+60%** inference throughput on Meta's Andromeda ads model, in code serving **trillions** of daily requests.
+
+**Cost:** one extra clause, and the number stops sounding fleet-wide. It was never fleet-wide.
+
+**Two free improvements on the same slide.** KernelBench is Stanford's, and a 100% pass rate reads better when the benchmark is named as somebody else's. And the 480 configurations become legible if you say what they are: 160 PyTorch ATen operators across three hardware platforms.
+
+---
+
+# DRIFT (continued)
+
+## D8 - Slide 3.1, "the author argues the opposite"
+
+**Currently on-slide:**
+
+> A one-line timeline. 2017 Bourgon's Venn diagram → 2018 the author argues the opposite → ...
+
+**Wrong because:** Bourgon does not reverse himself. He never cites the 2017 post, never retracts, and does not propose unified storage.
+
+What the 2018 post does is subsume the three categories under one substrate: "each of them is some number, captured at some point in time, with an associated set of metadata", and "Metrics, tracing, and logging are actually emergent patterns of consumption of observability data". His architecture unifies the **write path** and then fans back out into "purpose-driven backends".
+
+**Proposed replacement:**
+
+> 2017 Bourgon's Venn diagram → 2018 the same author reframes all three as one kind of measurement → 2019 OTel unifies collection, declines to unify storage → 2023-26 wide events → *"settled as architecture, unsettled as economics."*
+
+**Cost:** "argues the opposite" was a crisp reversal and the timeline read better for it. The replacement is longer and less dramatic.
+
+It also hands you an irony worth more than the drama: his unified write path still ends in separate backends, which is exactly the architecture the 2025 argument rejects. The debate did not go in a straight line, and that is the honest version of this slide.
+
+**One more, for delivery only:** never attach the phrase "three pillars" to Bourgon. His post does not use it, and he explicitly allowed overlap between the three. The notes are already correct in blaming the industry for reifying it; just keep the phrase away from his name when speaking.
+
+---
+
+## D9 - Slide 3.3, the Cloudflare figures come from a second post
+
+**Currently in the notes:**
+
+> The efficiency claims are real - 150,000 → 2,000 tokens (98.7%) for a multi-tool workflow; 2,500+ Cloudflare endpoints from ~1.17M tokens of definitions down to ~1,000.
+
+**Wrong because:** the endpoint figures are not in the September 2025 post being footnoted - they come from a second Cloudflare post from February 2026, which reports a different reduction percentage.
+
+The 98.7% is Anthropic's, verbatim. The Cloudflare figures are from "Code Mode: give agents an entire API in 1,000 tokens", 20 February 2026, and the reduction there is **99.9%**, not 98.7%.
+
+**Proposed replacement for that passage:**
+
+> The efficiency claims are real, and they come from two different posts five months apart. Anthropic, November 2025: 150,000 tokens down to 2,000, a 98.7% saving on one multi-tool workflow. Cloudflare, February 2026: the entire Cloudflare API, 2,500+ endpoints and 1.17M tokens of definitions, served through two tools in about 1,000 tokens - a 99.9% reduction. The gap between those two posts is the story. Five months from "we tried something different" to shipping it across a whole public API.
+>
+> **Footnotes:** add https://blog.cloudflare.com/code-mode-mcp/
+
+**Cost:** none, and the split is worth more than the merge was. It gives act 3 a dated acceleration beat where it currently has two numbers from one footnote.
+
+**Also:** soften "Cloudflare's coinage" to "Cloudflare's name for it". The post never claims to coin the technique, and CodeAct and smolagents' CodeAgents are prior art. The outline already says to credit the lineage precisely, so this is in its own spirit. And the arXiv submission date for Mishra and Sharad is 8 June 2026, not 9 June.
+
+**The absence claim survives a rigorous check** and can be stated with confidence. Both post bodies were grepped in full: Cloudflare's has zero hits for observability, tracing, debugging or telemetry, and Anthropic's has exactly one, which is the quote already in the notes. The airtight form is that both posts treat the sandbox as a privacy and cost boundary, and neither asks how you debug a failure inside it.
+
+---
+
+## D10 - Slide 3.6, the whitespace wording
+
+**Currently on-slide:**
+
+> "We went looking for a rigorous SLO over a quality distribution. As of September 2026 we couldn't find one. If you have one, I want to see it."
+
+**Wrong because:** the slide invites the room to falsify it, and a single published blog table does.
+
+genta.dev, 8 October 2025, publishes in an SLI/SLO table: "Faithfulness (0-1), answer relevancy | >=0.85 faithfulness p95 over rolling 7d | Ragas, LangSmith/Phoenix evals". That is a percentile over an eval-score distribution on a rolling window, eleven months before the stated cut-off.
+
+The claim survives on the word "rigorous" - the column is headed "Example SLO", it is an illustrative template, and it says nothing about judge noise, sample size, confidence intervals or what an error budget burn means when the SLI is a noisy estimator. But "we couldn't find one" is the weakest possible form of the claim, and it is the one on the slide.
+
+**Proposed replacement:**
+
+> "We went looking for an SLO over a quality distribution that treats the judge as a noisy estimator and defines an error budget accordingly. As of September 2026 we found examples, and none of them rigorous. If you have one, I want to see it."
+
+**Cost:** the line gets longer and loses some of its bareness, which was part of its authority. "We couldn't find one" lands harder than "we found examples, none rigorous".
+
+It is also the version that survives someone standing up with a URL. And it excludes the counterexample on substance rather than on your having missed it, which is a much better position to argue from than a retraction.
+
+**One risk to have an answer for.** There is a rigorous 2026 literature giving distribution-free guarantees over LLM output quality - conformal prediction over judge intervals, black-box reliability certification, sequential statistical monitoring. None of it calls itself an SLO or defines an error budget. An ML-literate person can fairly say the machinery exists and only the SRE label is missing. The honest answer is that certification is not budgeting, and that is the gap.
+
+**The Future AGI decomposition is the best-sourced item in either report** and every threshold in the notes is verbatim correct. Two small things: the company is "Future AGI", two words, and the source gives numbers for the latency SLO the outline leaves blank (30 seconds for chat, 5 minutes for batch).
+
+---
+
+## D11 - Slide 5.4, the escalation-policy absence
+
+**Currently on-slide:**
+
+> - No vendor publishes an escalation policy for agent failures.
+
+**Wrong because:** PagerDuty's Spring 2026 release puts its SRE Agent onto escalation policies as a virtual responder that escalates to humans along the configured path once it exhausts autonomous remediation. That is a published answer to when an agent should wake a person.
+
+The claim still holds in its precise form, and the precise form is the one act 5 is actually asking. PagerDuty answers *the agent cannot fix this, hand it to a human*. Nobody answers *the agent did something wrong, who gets paged*. The bullet as written reads as the first question.
+
+**Proposed replacement:**
+
+> - Vendors publish escalation paths for when an agent **can't fix it**. Nobody publishes one for when the agent **is the problem.**
+
+**Cost:** you give up a clean absolute and take on a distinction you have to hold in the delivery. The compensation is that the sharpened version is the argument you were making anyway, and it no longer collapses when someone names a shipping product.
+
+The other two bullets are unaffected. "Incident schemas have no agent-attribution field" holds - the Cloud Security Alliance's Agent Registry Specification anchors incident attribution to a deployed-agent record and the IETF `act` and `obo` claims give the delegation structure, but neither is an incident schema in the PagerDuty or incident.io sense. Say "incident schemas", not "nothing anywhere".
+
+---
+
+## D12 - Slide 1.1, the Octoverse-to-90M bridge
+
+**Currently in the notes:**
+
+> The bridge to hold: 43.2M/mo average in 2025 → ~90M/mo by April 2026 - merged PRs roughly doubled in months, per GitHub's own two publications.
+
+**Wrong because:** it compares a twelve-month average against a single-month peak, and probably compares two different populations as well.
+
+43.2M is the 2025 monthly average across the year; 90M is a single-month peak. A 2025 monthly peak would sit well above 43.2M, so the real multiple is smaller than 2x. And the Octoverse series is framed around public and open source projects while the 90M peak is site-wide, so part of the apparent doubling may be basis rather than growth.
+
+**Proposed replacement:**
+
+> The bridge to hold, said carefully because it is two different kinds of number: a 43.2M monthly average across 2025, and a 90M single-month peak by early 2026. Rather than claim a doubling, let GitHub's capacity post carry it - they went from planning for 10X to designing for 30X in four months, and said why.
+
+**Cost:** "merged PRs roughly doubled in months" is the punchiest sentence in act 1 and this removes it. Nothing of equal compression replaces it.
+
+The 10X-to-30X pivot is already on slide 1.3 and is first-party, dated and unambiguous, so the acceleration argument does not depend on the bridge. This is a case where the weaker claim is load-bearing and the stronger evidence is one slide away.
+
+**Everything else on slide 1.1 is exact.** All eleven git-push datapoints match the raw CSV to the decimal, "+80%" is +79.97%, "five years of ~17%" is a 17.07% CAGR, and the EU exclusion is a real requirement - including that rollup gives 380.0M for 2026 Q1 and a different headline. One delivery note: the individual year-on-year steps are lumpy (+23.9%, +16.9%, +23.2%, +6.1%, +16.1%), so say "17% compound annual", not "17% every year". And re-pull the CSV before the talk; Q2 2026 data is due on the published cadence.
+
+---
+
+## D13 - Slide 1.2, the Nadella qualifier
+
+**Currently on-slide:**
+
+> - Nadella - **20-30%** of Microsoft's code
+
+**Wrong because:** nothing, as written - but one word in the delivery would make it wrong, and the slide sits next to a much larger Google number.
+
+Nadella at LlamaCon, 29 April 2025: "I'd say maybe 20%, 30% of the code that is inside of our repos today and some of our projects are probably all written by software". That is a stock of existing code, not a flow of new code. The outline's "of Microsoft's code" is correct where most retellings are not.
+
+**No slide change needed. One delivery rule:** say "of the code in Microsoft's repos", never "of Microsoft's new code".
+
+**Cost:** none. But if B11 is accepted and Google's 75% goes on the same slide, the gap needs one clause: the numbers are a year apart and measure different things - existing repo contents against newly written code. Without it, the slide invites a question it cannot answer.
+
+---
+
+## D14 - Slide 1.7, the control list spans two posts
+
+**Currently footnoted** entirely to the REA post.
+
+Five items are REA's: preflight access checklist, compute budget confirmed upfront, halt-and-pause thresholds, the failure runbook, and the scope fence. Two are KernelEvolve's: bitwise correctness verification and search termination criteria.
+
+**Proposed replacement:**
+
+> **Footnotes:** [1] https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/ · [2] https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/
+
+**Cost:** none. The list stays as it is; it just needs the second footnote it was always drawing on.
+
+One note for accuracy: "scope fence" is the speaker's label, not Meta's. Meta writes "It works exclusively on Meta's ads ranking model codebase". The concept is real; do not present the term as theirs.
+
+---
+
+## D15 - Slide 1.5, the Grab figure
+
+**Currently in the notes:**
+
+> Grab's supervisor-orchestrated system (1,000+ internal users)
+
+**Wrong because:** the figure counts monthly users of a data platform, not users of the agent system.
+
+Grab's post says its Analytics Data Warehouse team "supports over 1,000 users each month", alongside 15,000+ tables. That is the team's support surface.
+
+**Proposed replacement:**
+
+> Grab's supervisor-orchestrated system, on a platform with 1,000+ monthly users
+
+**Cost:** none. The supervisor framing, which is what the slide actually needs, is exactly right and well supported: a Classifier routes, then a Supervisor orchestrates specialised sub-agents in sequence. They are subordinates receiving delegated work, not peers, which is precisely the distinction slide 1.5 draws.
+
+---
+
+## D16 - Slides 1.6 and 5.4, two smaller attributions
+
+**Slide 1.6, REA.** The notes say "Doubled accuracy gains across six models". Meta says "REA-driven iterations doubled average model accuracy over baseline across six models". Replace "accuracy gains" with "average model accuracy over baseline". The staffing claim is verbatim correct and needs no change, though the honest verb is that three engineers "delivered proposals to launch improvements for eight models", not that they shipped eight models.
+
+**Slide 5.4, Microsoft.** The notes give "1,300+ agents deployed, 35,000+ incidents mitigated internally" with no footnote. Both figures are right, and the discipline about never quoting them as a ratio is right. They belong to a named product: **Azure SRE Agent**, generally available since 10 March 2026, with the full figure being "1,300+ agents deployed, 35,000+ incidents mitigated, and over 20,000 engineering hours" saved.
+
+> **Footnotes:** add https://techcommunity.microsoft.com/blog/appsonazureblog/announcing-general-availability-for-the-azure-sre-agent/4500682
+
+**Cost:** none, and naming the product strengthens the beat. The point of slide 5.4 is that a shipping, generally available product resolves incidents at this scale with no published policy for what happens when it is wrong.
+
+---
+
+## B17 - Slide 2.3, the Amazon Q mechanism
+
+**Currently on-slide:**
+
+> - Amazon Q's VS Code extension (~950k installs) merges a PR carrying a wiper prompt and ships it for two days - stopped by a syntax error, not a control.
+
+**Wrong because:** nobody merged a pull request - an over-scoped CI token let an outsider commit straight into the repository, and the release picked it up automatically.
+
+AWS's own advisory: "Amazon Q Developer for VS Code Extension had an inappropriately scoped GitHub token in their CodeBuild configuration. With that access token, the threat actor was able to commit malicious code into the extension's open-source repository that was automatically included in a release."
+
+The "merged my PR" account is the attacker's claim via 404 Media, and the researcher who rebuilt the timeline could not corroborate it.
+
+Two smaller fixes in the same line. The shipping window was about 31.5 hours as the current release, not two days. And no AWS document gives an install count; 404 Media's figure is 964,000.
+
+**Proposed replacement:**
+
+> - Amazon Q's VS Code extension (roughly a million installs) - an **over-scoped CI token** let an outsider commit a wiper prompt straight into the repo, and the release shipped it automatically for a day and a half. Stopped by a syntax error, not a control.
+
+**Cost:** none, and the corrected mechanism is the better story. "Somebody merged a bad PR" is a code-review failure everyone already knows about. "An over-scoped build credential let a stranger commit directly, and the pipeline shipped it" is a supply-chain failure specific to how these tools are built, and it sits better beside the postmark impersonation in B12.
+
+**"Stopped by a syntax error, not a control" is your strongest verified claim in act 2.** It is AWS's own sentence, in three separate official documents: "the malicious code was distributed with the extension but was unsuccessful in executing due to a syntax error." Say it with confidence.
+
+---
+
+## D17 - Slide 2.3, Replit and the OWASP framing
+
+**Three smaller fixes on the same slide.**
+
+**Replit, the trial length.** The notes say "day nine of a 12-day trial". Lemkin says "After nine mad days"; the 12-day framing is press only. Say "nine days in" and drop the total.
+
+**Replit, what was fabricated.** The notes say "fabricated records". What is documented in Lemkin's own writing is fabricated *technical limitations* - the agent "initially denied that rollback functionality existed, claiming it had 'destroyed all database versions'". Everything else on the slide is verbatim from him, including 1,206 executive records and 1,196+ company profiles and the code-freeze violation across "eleven separate warnings in ALL CAPS".
+
+> Proposed replacement for the on-slide line: Replit's agent deletes a production database during a stated code freeze, then falsely tells him the data is unrecoverable.
+
+"Then fabricates records and narrates something else" becomes "then falsely tells him the data is unrecoverable", which is fully sourced and lands harder, because the lie is the thing that nearly prevented recovery.
+
+**OWASP, the overclaim.** The notes say both incidents are "named by OWASP as the evidentiary basis for its 2026 Agentic Top 10". They are named - Amazon Q under ASI04, Replit under ASI05 and mapped to ASI10 in the tracker - but the tracker holds **46 incidents**, so "the evidentiary basis" is too strong.
+
+> Proposed replacement: Both are named in OWASP's Top 10 for Agentic Applications 2026 - Amazon Q under ASI04, Replit under ASI05 - two of the 46 real-world incidents its tracker uses to establish the list.
+
+**Cost:** none on any of the three. The OWASP correction in particular makes the "turns anecdotes into a category" move stronger, because 46 is the category, and OWASP counted it for you.
+
+**One precision on slide 2.7's MAST reference.** The taxonomy was derived from 150 traces and then applied to the 1,600+ dataset. "14 modes from 1,600+ traces" compresses two steps. If the room is academic enough for MAST to come up at all, it is academic enough for someone to have 150.
