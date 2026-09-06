@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+SPIKE: Gaussian splatting.
+
+QUESTION: Oryzo's hero object is 3D Gaussian splatting (streamed SOG files,
+sorted in a worker, skinned and animated via bone/skin data textures), not
+procedural geometry. What would it take to get near that look, and is any
+of it reachable for the keynote's four-day build?
+
+METHOD: Render a real pre-trained splat (butterfly.spz, ~4 MB, from the
+Spark demo assets, fetched locally) on stock three.js via the Spark
+library (@sparkjsdev/spark, the actively maintained three.js splat
+renderer). Measure frame cost with the same forced-tick gl.finish()
+benchmark as the fork spike. Then assess the remaining gap to the Oryzo
+look: authoring our own splat, and skinning/animating it.
+
+VERDICT (verified in Chrome 2026-09-06): DISPLAYING splats is far more
+reachable than assumed: Spark renders the 4 MB, 177k-splat .spz on stock
+three in ~20 lines at 0.2-0.4 ms/frame median (p95 under 6 ms) forced-
+tick at 1400x850 dpr2, composed in the same scene as an ordinary three
+mesh. Traps found on the way, all cheap once known:
+  - Spark 2.1.0 hard-requires three r179+; on r169 the SparkRenderer
+    constructor throws. site-v4 is on ^0.185.1, so compatible.
+  - Without an explicit `scene.add(new SparkRenderer({ renderer }))`
+    NOTHING draws and nothing errors. The docs' implicit auto-renderer
+    did not kick in under a manual render loop. One line fixes it.
+  - Spark imports from three/addons/, so the importmap needs that entry.
+The Oryzo gap that remains: (1) AUTHORING a splat of our own subject
+needs multi-view capture plus a 3DGS training run, hours per iteration
+and a physical subject, and no keynote object we could capture beats the
+authored-mesh look; (2) SKINNED ANIMATION: Spark 2.x does expose a
+skinning hook on SplatMesh (bone-driven splat transforms), but there is
+no DCC-to-browser rigging pipeline for it, and rigging a trained splat
+is its own project. Decision: a static pre-trained splat as a hero
+moment is a ONE-DAY add if a fitting CC asset exists; authoring or
+animating our own is not a four-day item. The Oryzo look stays out of
+scope, and now we know precisely which two thirds of it cost the money.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: gaussian splats</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.1.0/dist/spark.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { SplatMesh, SparkRenderer } from '@sparkjsdev/spark';
+
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 2.2);
+
+// ---- the entire splat integration ----
+// Without an explicit SparkRenderer in the scene nothing draws (silently);
+// the docs' implicit auto-renderer did not kick in under our manual
+// renderer.render() loop. One line fixes it.
+const spark = new SparkRenderer({ renderer });
+scene.add(spark);
+const splat = new SplatMesh({ url: './assets/butterfly.spz' });
+splat.quaternion.set(1, 0, 0, 0); // spz convention is y-down
+splat.position.set(0, 0, 0);
+scene.add(splat);
+
+// Prove it composes with an ordinary three mesh in the same scene.
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(1.1, 0.01, 8, 96),
+  new THREE.MeshBasicMaterial({ color: 0x3a6ea5 }),
+);
+scene.add(ring);
+
+const hud = document.getElementById('hud');
+let t = 0;
+window.__bench = (frames = 150) => {
+  const gl = renderer.getContext();
+  gl.finish();
+  const times = [];
+  for (let i = 0; i < frames; i++) {
+    splat.rotation.y += 0.004;
+    const t0 = performance.now();
+    renderer.render(scene, camera);
+    gl.finish();
+    times.push(performance.now() - t0);
+  }
+  times.sort((a, b) => a - b);
+  return {
+    frames,
+    medianMs: +times[(frames / 2) | 0].toFixed(2),
+    p95Ms: +times[(frames * 0.95) | 0].toFixed(2),
+  };
+};
+
+splat.initialized.then(() => {
+  window.__ready = true;
+  const box = new THREE.Box3().setFromObject(splat);
+  window.__info = {
+    numSplats: splat.numSplats ?? splat.packedSplats?.numSplats ?? null,
+    box: { min: box.min.toArray(), max: box.max.toArray() },
+  };
+  hud.textContent = 'splat initialized ' + JSON.stringify(window.__info);
+});
+window.__objs = { splat, camera, scene, renderer, THREE };
+
+function frame() {
+  t += 0.016;
+  splat.rotation.y = t * 0.3;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

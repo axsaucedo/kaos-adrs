@@ -54,7 +54,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 - [x] Spike: exploded view, ~60 lines, with the `Object3D.attach()` parent-space trap handled (verified numerically in Chrome; see learnings/exploded-view-attach-trap.md - note modular_fort_01 is a kit layout, not an assembled fort)
 - [x] Spike: forked three.js and a bespoke engine, to test the claim that it is too much - the owner wants this verified rather than assumed (verdict: claim survives with evidence; a fork buys convenience for TAA-class hooks, not capability; see learnings/fork-versus-stock-three.md)
-- [ ] Spike: Gaussian splatting, to see how close we can get to the Oryzo hero feel
+- [x] Spike: Gaussian splatting, to see how close we can get to the Oryzo hero feel (verdict: displaying a pre-trained splat via Spark is a one-day add at 0.4 ms/frame; authoring and skinning our own is the out-of-reach part; see learnings/gaussian-splatting-reach.md)
 - [ ] Spike: reproduce the Oryzo spring registry and velocity friction in isolation
 - [ ] Spike: reproduce the Sleep Well trick of UV-mapping flat art onto low-poly geometry
 - [ ] Spike: per-scene colour grading that cross-blends, in isolation
