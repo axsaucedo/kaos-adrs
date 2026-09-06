@@ -89,12 +89,19 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [ ] `monochrome_studio_02` HDRI as the fallback if the forked RoomEnvironment is not enough
 - [ ] Brushed and anodised metal from ambientCG, since Poly Haven has none
 
-## Presentation hardening
+## Presentation hardening (see learnings/presentation-hardening.md)
 
-- [ ] Sustained frame time validated on the actual presenting laptop
-- [ ] Reduce Motion checked on that machine
-- [ ] Fully offline, no network dependency during the talk
-- [ ] Static fallback export in case WebGL fails on stage
+- [x] Fully offline, no network dependency during the talk (Google Fonts stylesheet was the only remote dep and silently degraded all type to system fonts; now self-hosted in public/fonts, offline load proven clean)
+- [x] Static fallback export in case WebGL fails on stage (tools/export_fallback.py -> fallback/index.html slideshow, works from file://; drill: Cmd+O, open it, F, arrows)
+- [x] Reduce Motion checked (respectReducedMotion false verified end to end with OS preference emulated: identical smoothing trace, no CSS motion queries)
+- [x] Sustained frame time on this machine at 1920x1080@2x on the real GPU (tools/frametime.py: mean 8.7 ms, p95 10.3 ms over a full wheel-driven pass; NOTE Playwright renders on SwiftShader unless --use-angle=metal)
+- [x] Aspect-ratio sweep 16:10 / 16:9 / 4:3 - all compose and frame correctly
+- [x] Violent backward scroll from the bottom - lands at 0, all state finite, no errors
+- [ ] HANDOFF to engine owner: WebGL context loss is a silent permanent black canvas. Forced loseContext() never recovers because nothing calls preventDefault() on webglcontextlost, so the browser never fires the restore path. Fix in core: canvas.addEventListener('webglcontextlost', e => e.preventDefault()) plus a re-render kick on webglcontextrestored (three rebuilds GL state itself). Verified failing 2026-09-06.
+- [ ] HANDOFF to engine owner: citadel first-entry hitch, 42-200 ms across runs at scene entry - renderer.compile() compiles programs but does not upload the 9 fort JPG textures; call renderer.initTexture() on them at load (or during the intro) to move the upload off the playhead.
+- [ ] Regenerate fallback frames after every content change and once more the night before (python3 tools/export_fallback.py against the final build) - stale fallback is worse than none
+- [ ] Final hand pass on the stage browser: one full scroll on the presenting laptop, plugged in, caffeinate -dis, Do Not Disturb, Cmd+0 zoom, other GPU apps closed, page loaded and warmed before walking on
+- [ ] Rehearse the ten-second fallback drill once
 
 ## Content track - outranks the build
 
