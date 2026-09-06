@@ -8,6 +8,8 @@ Slot: **opening keynote, Thu 2026-09-10 09:15, 45 minutes**, announced title "Th
 
 ### 1. Three situations (~8 min)
 
+Research: [findings-2 throughput](research/research-findings-2-throughput-and-shadow.md) · [ref-2-3 verified PR sources + assets](research/research-ref-2-3-verified-pr-sources.md) · [findings-11 remote agent workplace](research/research-findings-11-remote-agent-workplace.md) · [findings-10 orchestration evidence](research/research-findings-10-orchestration-evidence.md)
+
 Delegation deepens across the three: PRs → workflows → systems. Each situation ends by raising the stakes.
 
 - **S1 — Throughput exploded.** The verified chart pair: GitHub "Record Acceleration" (90M merged PRs/mo) + Innovation Graph hard numbers (80.8M → 319.8M quarterly pushes, +80% in the last year) + the CTO's causal quote (10X → 30X capacity, "agentic development workflows have accelerated sharply"). Octoverse anchors spoken (35M → 43.2M monthly merged PRs).
@@ -15,6 +17,8 @@ Delegation deepens across the three: PRs → workflows → systems. Each situati
 - **S3 — End-to-end orchestration, positive-then-inverted.** Meta REA (full ads-ranking ML lifecycle, doubled accuracy iteration gains, 2-engineers-per-model → 3-across-8) and KernelEvolve (60% inference throughput, trillions of daily inferences). The inversion seed planted here, detonated later: every guardrail bespoke, nothing standard — "the wins are locked inside companies rich enough to build their own control plane; the failures are everyone's."
 
 ### 2. The new failure modes (~9 min) — the title act
+
+Research: [findings-3 failure modes](research/research-findings-3-failure-modes.md) · [ref-3-1 HF incident](research/research-ref-3-1-huggingface-incident.md) · [ref-2-1 GitHub availability/incidents](research/research-ref-2-1-github-availability-and-incidents.md)
 
 Mirrors, situation by situation:
 
@@ -24,6 +28,8 @@ Mirrors, situation by situation:
 - Act closes on the pattern, not the anecdotes: **every failure was invisible to the telemetry that existed — each for a different reason.** Hinge into section 3.
 
 ### 3. The broken contracts (~15-16 min) — six beats
+
+Research: [findings-5 component deep-dives](research/research-findings-5-component-deepdives.md) (+ refs 5-1/5-2/5-3) · [findings-1 own material](research/research-findings-1-own-material.md) (+ refs 1-1/1-2/1-3) · [findings-4 landscape](research/research-findings-4-landscape-trends.md) · [findings-12 code mode](research/research-findings-12-codemode-operator.md) · [findings-13 guardrails fold](research/research-findings-13-paging-guardrails.md)
 
 Framing: each component is an assumption that broke; every repair has the same shape — carry provenance and meaning alongside the value.
 
@@ -36,11 +42,15 @@ Framing: each component is an assumption that broke; every repair has the same s
 
 ### 4. MLOps callback (~3-4 min)
 
+Research: [findings-8 SREcon callback](research/research-findings-8-srecon-callback.md) · [transcript](research/research-mlops-talk-srecon.md)
+
 - The stale-feature story (SPEAKER-SUPPLIED — not in any source): silently fixed → millions uplift — outage or improvement? Correctness is a distribution, not a status code. Sets up Khodadadi's "When 200 OK Is Not OK" later that day.
 - Funnel-argument callback (SREcon 22:32): top-of-funnel tools exploded, bottom immature, "that's why we're not seeing productivity gains" — this talk is the bottom-of-funnel talk he called for. Pairs with Uber's flat-productivity finding.
 - One-line stack-diagram callback: "I said this diagram would evolve — here's the observability box broken open."
 
 ### 5. Forward look + handoff (~7-8 min)
+
+Research: [findings-6 forward + whitespace](research/research-findings-6-forward-and-whitespace.md) (+ refs 6-1/6-2/6-3) · [findings-12 operator pattern](research/research-findings-12-codemode-operator.md) · [findings-13 who-gets-paged](research/research-findings-13-paging-guardrails.md) · [findings-7 prior-art sweep](research/research-findings-7-prior-art-sweep.md)
 
 - **Operator-pattern extrapolation** (visionary spine; speaker's own KAOS territory): declarative desired state + reconciliation loop extended to agentic systems; observability as the reconciler's sensing loop — the broken contracts are what the reconciler cannot yet sense (findings-12 pending on prior art).
 - **Autonomy ladder**: cite Google's SRE AI Autonomy Levels (L0-L4); the mirror axis as the take-home — what you must be able to SEE before you may climb; trust research (each rung degrades the overseeing human). Findings-4 vendor mapping as the evidence layer.
@@ -57,6 +67,8 @@ Framing: each component is an assumption that broke; every repair has the same s
 - Re-showing the SREcon stack diagram as-is; DeLorean device; three-era arc as spine.
 
 ## Open items
+
+Cross-cutting research: [findings-9 gap analysis + claim checklist](research/research-findings-9-gap-analysis.md) · [proposed-research (index of all areas)](research/proposed-research.md)
 
 - [ ] Round 2: beat-by-beat pass per act (stories vs slides, the one line each act must land).
 - [ ] Guardrails beat: proceed or compress (decide in Round 2 after findings-12).
