@@ -17,7 +17,9 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Post stack: EffectComposer with a per-scene grade profile that cross-blends between scenes
 - [x] `renderer.compile()` ahead of the playhead so scene entry does not hitch
 - [x] Lenis with `respectReducedMotion: false` for the presentation build
-- [~] Frame-time HUD, toggleable, so we can see cost while building (stats collected on `window.__frameStats`; no on-screen HUD yet)
+- [x] Frame-time HUD, toggleable, so we can see cost while building (F key)
+
+- [x] BUG: page background rendered mid-grey, not #131414 (clear-color double encode into the composer buffer, missing tone mapping on render targets, grade ops in linear space; fixed and pixel-asserted to rgb(19,20,20))
 
 ## Phase 1 verification
 
@@ -28,16 +30,16 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 - [ ] BUG, top priority: the page background renders mid-grey, not the near-black `#131414` the palette specifies. Caught by eye in the orchestrator's own browser pass, missed by the worker's checks. Everything sits washed out on top of it and it is the likely reason the metals read dull. First suspect is the studio environment leaking in as `scene.background` when it should only be `scene.environment`; second suspect is tone mapping applied to the clear colour.
 - [ ] Live-feel pass with the screen awake: scroll by hand, judge friction and spring weight, tune frictionLambdaRest/Fast and look.amount
-- [ ] Cross-fade scene roots at boundaries (currently a hard visibility cut hidden by the DOM ramp; grades already blend)
-- [ ] Hero material still reads dark for aluminum; push studio env further or add a RectAreaLight-style key card variant
+- [x] Cross-fade scene roots at boundaries (dip-through-background driven by weight separation, verified at the handover point)
+- [x] Hero material still reads dark for aluminum (was the background color-space bug all along; env needed nothing further)
 - [ ] Three proof scenes built (lattice on real Innovation Graph data, bevelled material study, typography over multi-rate drift)
 
 ## Phase 2 - visual families
 
-- [ ] Define the four or five families and write them up in `learnings/`
-- [ ] Material set per family, built on the forked studio environment
+- [x] Define the four or five families and write them up in `learnings/` (ledger, artifact, web, fracture, prose in src/core/families.js)
+- [x] Material set per family, built on the forked studio environment (per-family PMREM bake, cached by name)
 - [ ] Assign all 44 outline scenes to families
-- [ ] A family default treatment good enough that an unfinished scene still looks composed
+- [~] A family default treatment good enough that an unfinished scene still looks composed (defaultTreatment() dust field exists; needs a look pass per family)
 
 ## Phase 3 - marquee scenes
 
