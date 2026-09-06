@@ -21,6 +21,8 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 - [x] BUG: page background rendered mid-grey, not #131414 (clear-color double encode into the composer buffer, missing tone mapping on render targets, grade ops in linear space; fixed and pixel-asserted to rgb(19,20,20))
 
+- [ ] NOTE: extension JS permission for localhost was revoked and the shared tab group is contended; assertions now run through site-v4/tools/verify_chain.py (headless Playwright), extension loop reserved for feel passes
+
 ## Phase 1 verification
 
 - [x] Dev server plus browser driving loop that scrolls and screenshots at fixed depths
@@ -45,8 +47,11 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 ## Phase 3 - marquee scenes
 
-- [~] Throughput lattice that grows on the real Innovation Graph series, then fails (growth + collapse + live grade handover toward fracture done; collapse pile needs a resting-row pass so rubble reads as cubes, not a blob)
-- [ ] Incident mirror scene (2.1) that receives the lattice's red handover
+- [x] Throughput lattice that grows on the real Innovation Graph series, then fails (collapse now lands in deterministic resting rows)
+- [x] Incident mirror scene (2.1) - outage series hung downward from a ceiling rail, same cube language and mirrored camera, receives the red handover (monthly values interpolated between verified anchors to the exact 257 sum; swap exact monthlies if published)
+- [x] Code-mode span collapse: nine-span waterfall swallowed by one opaque execute_code box (pixel-asserted: only the 2px edge outline survives)
+- [x] Delegation chain (3.10): actor token stamped per hop, principal fades to 0.18 opacity (asserted headless via Playwright)
+- [ ] Verify incident-mirror and new scenes by feel in the real browser once the tab group is uncontended
 - [ ] The incident mirror: the same curve inverted into the outage series
 - [ ] Code-mode span collapse: nine spans becoming one opaque execute_code
 - [ ] Delegation chain with actor tokens stamped per hop
