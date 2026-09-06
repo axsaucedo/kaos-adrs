@@ -6,7 +6,7 @@ Legend: 🎯 = the line the beat must land · ⚠️ = verify before slide (find
 
 Slide conventions: **On-slide** is what the audience sees - sparse. **Chart** names the data actually plotted. **Footnotes** are the numbered source links printed small at the bottom of that slide. **Notes** is the speaking material.
 
-Total: 35 slides - cold open 2 · act 1 seven · act 2 seven · act 3 eleven · act 4 two · act 5 six.
+Total: 43 slides - cold open 3 · five act dividers · act 1 seven · act 2 seven · act 3 twelve (incl. the map) · act 4 two · act 5 seven (incl. the leave-behind). Dividers and the intro cost ~2 min combined; the plan runs ~44-45 min against the 45-min slot, so the buffer now lives in delivery pace, not in spare minutes - if a rehearsal runs long, the named flex cuts are the second Meta example on 1.6 and the peer-comparison aside on 2.1.
 
 ---
 
@@ -27,6 +27,18 @@ Total: 35 slides - cold open 2 · act 1 seven · act 2 seven · act 3 eleven · 
 **On-slide:** The New Failure Modes: Observability in the Age of AI Agents · Alejandro Saucedo · Zalando · Signals Berlin 2026.
 
 **Notes:** No agenda slide. Say it out loud: "There's no agenda. There are three situations, and then everything that breaks in them." The three situations ARE the agenda.
+
+### Slide 0.3 - Who's telling you this (~30s)
+
+**On-slide:** One line, his standard stacked self-introduction: Exec Director of AI, Data & Platform at Zalando - Board Member at the ACM - AI advisor at the UN, OECD, the Linux Foundation and the Institute for Ethical AI Alignment & Safety - among others.
+
+**Notes:** Thirty seconds, no more - the room needs to know why this speaker gets the opening slot, then move. One spoken addition connects it to the talk: "I've spent the last decade running ML systems in production, and a year ago at SREcon I talked about that decade. This talk is about what happened since." That sentence quietly plants the act-4 callback without promising it. Do not read the bio list aloud in full; let it sit on screen while saying the one sentence.
+
+### Slide D1 - Act divider (~10s)
+
+**On-slide:** **1 · Three Situations**
+
+**Notes:** Dividers are beats, not content - a breath and a location marker. Walk through it; the only spoken words are the act title, at most.
 
 ---
 
@@ -115,6 +127,12 @@ Delegation deepens: PRs → workflows → systems. Each situation ends by raisin
 
 Mirror the situations in order. Escalating structure: cold fact → rapid montage → full story.
 
+### Slide D2 - Act divider (~10s)
+
+**On-slide:** **2 · The New Failure Modes**
+
+**Notes:** This is the title of the talk appearing as an act - let it land visually (this is where the deck's palette shifts toward red). Spoken bridge from act 1, one sentence before or on this slide: "So that's the world as of this morning. Here's what it looks like when it breaks."
+
 ### Slide 2.1 - The other line (~1 min)
 
 **On-slide:** "GitHub incidents." Three numbers: **119** (2024) → **257** in twelve months, **48 major**. Top root cause: **capacity**.
@@ -182,6 +200,18 @@ Mirror the situations in order. Escalating structure: cold fact → rapid montag
 ## 3. The broken contracts (18:30–33:00) - five beats
 
 Each: the assumption that broke → what broke it → the repair. Running refrain: the repair always has the same shape - carry provenance and meaning alongside the value.
+
+### Slide D3 - Act divider (~10s)
+
+**On-slide:** **3 · The Broken Contracts**
+
+**Notes:** Palette returns from red to green here - the act is repairs, not disasters.
+
+### Slide 3.0 - The map (~30s)
+
+**On-slide:** Five words across the screen: **Traces · SLIs · Memory · Identity · Cost.** Each with its broken assumption in small type underneath (a span assumed bounded text · an SLI assumed a decidable success predicate · memory assumed stored state is fact · identity assumed the caller is the principal · billing assumed a human decided to spend).
+
+**Notes:** The audience is about to sit through 15 minutes of the talk's densest act - give them the map first, and make it a recurring motif: a small five-dot tracker in a corner of every act-3 slide, with the current contract lit, so anyone who drifts knows where they are. Spoken: "Five contracts, all written for deterministic software. We'll take them one at a time." This slide is also what makes the 3.12 refrain land - the room sees the same five columns return, this time with the repairs filled in.
 
 ### Slide 3.1 - Traces: a span assumed bounded, structured text (~1.5 min)
 
@@ -281,6 +311,12 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 
 ## 4. MLOps callback (33:00–36:30)
 
+### Slide D4 - Act divider (~10s)
+
+**On-slide:** **4 · A Decade of MLOps Already Told Us**
+
+**Notes:** Spoken bridge, one sentence: "None of this is actually new - we just weren't listening the first time."
+
 ### Slide 4.1 - Outage or improvement? (~2 min)
 
 **On-slide:** A metric line that steps up sharply, one label: *the day someone fixed the pipeline.* One question underneath: **Do we file that as an incident, or as an improvement?**
@@ -298,6 +334,12 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 ---
 
 ## 5. Forward look + handoff (36:30–43:00)
+
+### Slide D5 - Act divider (~10s)
+
+**On-slide:** **5 · The Way Forward**
+
+**Notes:** Last divider - the pace lifts here; the room should feel the talk turning from problems to construction.
 
 ### Slide 5.1 - SRE solved this shape before (~1.5 min)
 
@@ -345,6 +387,12 @@ Each: the assumption that broke → what broke it → the repair. Running refrai
 **On-slide:** The reconcile-loop diagram again, unchanged from 5.2. One line under it: **We spent the last ten years teaching machines to act. The next ten are about making sure we can see what they're doing.**
 
 **Notes:** Say the line, then stop. Do not add a thank-you slide before it. 🎯 "We spent the last ten years teaching machines to act. The next ten are about making sure we can see what they're doing."
+
+### Slide 5.7 - Leave-behind (not spoken)
+
+**On-slide:** The references page that stays on screen during applause and the transition: the memory series (ethical.institute/blog/whose-memory-is-it-part-1 … part-4) · the observability piece (ethical.institute/blog/production-observability-multi-agent-ai) · KAOS (axsaucedo.github.io/kaos) · speaker handle/contact · a QR code to this list.
+
+**Notes:** Advance to it only after the closing line has fully landed and the applause starts - never as part of the close. It is furniture for the room's photos, not a slide that gets spoken. TODO: generate the QR and decide the destination (a links page or the blog).
 
 ---
 
