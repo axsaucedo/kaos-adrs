@@ -83,3 +83,8 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [ ] 11 verification items from the outline checklist
 - [ ] 4 claims with no source in the corpus
 - [ ] Speaker-supplied: stale-feature story for 4.1, SREcon deck for the funnel, authz war story comfort level, refreshed Zalando figures
+
+## Findings queued from the orchestrator's own passes
+
+- [ ] Friction tuning is off by roughly an order of magnitude. The spring spike found the engine's spring implementation verbatim-correct against the reference, but measured our velocity-friction swing at about 12x the Oryzo effect. The mechanism is right and the tuning is wrong, which is the good version of that problem. Retune against the measured reference rather than by feel, then judge by hand.
+- [ ] Reconcile the two verification loops. The engine track asserts on sampled pixels, the spike track verifies numerically in a live tab, and they have drifted into different habits. Pick the stronger of the two and write it up as the house method, so a scene cannot be called done under the weaker one.
