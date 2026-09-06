@@ -55,12 +55,15 @@ export default {
     stamps = [];
     for (let i = 1; i < HOPS; i++) {
       const s = new THREE.Mesh(
-        // Projector-distance legibility (dress rehearsal): tube 0.02 at
-        // 0.55 opacity was near-invisible from the room. One notch up.
-        new THREE.TorusGeometry(0.24, 0.04, 10, 28),
-        new THREE.MeshBasicMaterial({
-          color: 0x5ee6a0, transparent: true, opacity: 0.85,
-        })
+        // Projector-distance legibility, measured in
+        // spikes/spike-chain-stamp-visibility.html: at distance thin
+        // geometry goes sub-pixel and OPACITY is the only lever ('one
+        // notch up' measured 49/255, still illegible). Full opacity
+        // matches the token's own visibility, the right semantic anyway -
+        // each stamp IS the token, re-minted. Tube 0.035 only so the ring
+        // rhymes with the token weight at full resolution.
+        new THREE.TorusGeometry(0.24, 0.035, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0x5ee6a0 })
       );
       s.position.copy(nodes[i].position);
       s.scale.setScalar(0.001);
