@@ -32,6 +32,16 @@ Numbers: 1564 frames, mean 8.7 ms, p95 10.3 ms, only 4 frames over 33 ms. Sustai
 - **GPU switching - void on this machine.** The M1 Max is a single-SoC GPU; there is no integrated/discrete handover to go wrong. (Would be a real risk on an Intel MBP.)
 - **Not testable in advance, so preflight ritual instead:** plugged into power (macOS dims and can throttle on battery; a dimming display froze rAF outright in an earlier session - see verifying-webgl-with-occluded-display.md), `caffeinate -dis` or Amphetamine for the duration, Do Not Disturb on, browser at exactly 100% zoom (Cmd+0 - page zoom rescales every clamp() and vw unit), close other GPU users (Zoom, Teams), and load the page BEFORE walking on stage so asset decode and first-entry compiles happen in the green room, then scroll one full pass to warm every scene.
 
+## The fallback drilled as a presentation (round 2)
+
+Walking the 47-frame deck as if giving the talk found three things the tool-level verification missed. Every 0.2-depth frame landed mid-build - the scene barely entered, near-empty - so a flustered presenter pays a dead keypress per scene; depths are now 0.5/0.85 (32 frames, both settled). Navigation was frame-only; up/down now jump a whole scene, which is what "get to where I was" actually needs. And the drill itself was wrong: Cmd+O plus a file dialog is not a move anyone performs well in front of an audience - the drill is now a pre-opened fallback tab in the same browser (one Ctrl+Tab away), with Cmd+O demoted to backup. Remaining flagged-dark frames are honest: the spans collapse to one outlined box IS that scene's point, the chain scene is a thin-stroke diagram that reads but carries its story weakly from a still (its stamps sit at 0.18 opacity - noted for the engine owner, not a fallback defect), and the outro is placeholder copy in the build itself.
+
+The one-page ritual lives in `site-v4/PREFLIGHT.md`, ordered night-before -> in-the-room -> mid-talk failure.
+
+## Reproduction and polish - the honest answer is none
+
+Remaining unreproduced Oryzo effects: paint/fluid sim, motion-vector TAA, precomputed 3D light field. With the timing audit showing 60 minutes of content in a 45-minute slot, scenes will be cut, not added - the sim and the light field are new material, and TAA is exactly the fork-only hook the fork spike warned against taking three days before a talk. The polish budget went to durability instead: `tools/offline_check.py` makes the offline guarantee a one-command regression test (exit 1 on any remote request, failed request, console error, or missing webfont), because the next CDN link will also pass every wifi rehearsal and fail on stage.
+
 ## Measurement lessons kept
 
 - Screenshots are the only honest readback outside a render task: `gl.readPixels` in a later task returns a cleared buffer with `preserveDrawingBuffer: false` and reports plausible-looking zeros (this bit item 5's first draft; the house method already knew - readbacks belong in the same JS task as a forced render).
