@@ -118,12 +118,19 @@ export function makeLedgerScene(cfg) {
       // Grounding + rear glow, scaled with the composition. Cool tint for
       // the ledger family (the hero's warm pool belongs to artifact).
       const ext = Math.max(...xs) + unit;
+      // Glow: every ledger scene MUST differ here. The dress rehearsal found
+      // seven scenes sharing one identical blue radial glow, which read as one
+      // slide repeated; cfg.glow varies tint, seat, size and level per scene.
+      const glow = cfg.glow ?? {};
       gobo = lightProps(ctx.root, {
         shadowY: (-(Math.max(...ys) + unit) - 0.35) * s,
         shadowSize: ext * 2.6 * s,
-        goboTint: cfg.goboTint ?? {
+        goboTint: glow.tint ?? {
           inner: 'rgba(150, 220, 255, 0.42)', outer: 'rgba(120, 200, 235, 0.12)',
         },
+        goboSize: glow.size ?? [11, 11],
+        goboPos: glow.pos ?? [0, 0.4, -6],
+        goboOpacity: glow.opacity ?? 0.34,
       });
 
       channels = channelGroup({
@@ -171,8 +178,8 @@ export function makeLedgerScene(cfg) {
         group.rotation.y = -0.12 + channels.v('drift') * 0.24;
       }
       group.position.x = ctx.pointerX.tap('wobble').value * 0.2;
-      gobo.position.x = ctx.pointerX.tap('wobble').value * 2.4;
-      gobo.position.y = 0.4 - ctx.pointerY.tap('wobble').value * 1.4;
+      gobo.position.x = gobo.userData.home.x + ctx.pointerX.tap('wobble').value * 2.4;
+      gobo.position.y = gobo.userData.home.y - ctx.pointerY.tap('wobble').value * 1.4;
     },
 
     dispose() {

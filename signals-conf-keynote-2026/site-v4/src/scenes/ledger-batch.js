@@ -21,6 +21,8 @@ export const LEDGER_SCENES = [
     accent: (col) => (col >= 7 ? GREEN : null),
     unit: 0.36, camera: { move: 'dolly', travel: 1.6, lag: 0.26 },
     rhythm: { window: [0.1, 0.7], lag: 0.1, perItem: 0.6 },
+    glow: { tint: { inner: 'rgba(140,200,230,0.34)', outer: 'rgba(120,180,215,0.10)' },
+            size: [7, 7], pos: [-1.2, -0.6, -6], opacity: 0.30 },
   }),
 
   // 1.2 Who's writing it - Uber 70%+, Zalando 33 percent auto-approved,
@@ -32,6 +34,8 @@ export const LEDGER_SCENES = [
     accent: (row, c) => (c < [7, 3.3, 3, 3][row] ? GREEN : DIM),
     unit: 0.5, gap: 0.2, camera: { move: 'track', travel: 1.8, lag: 0.34 },
     rhythm: { perItem: 0.5 },
+    glow: { tint: { inner: 'rgba(110,230,170,0.30)', outer: 'rgba(90,200,150,0.09)' },
+            size: [14, 6], pos: [0.8, -1.2, -6.5], opacity: 0.30 },
   }),
 
   // 2.7 The pattern - four failures, three columns, every telemetry cell a
@@ -45,6 +49,8 @@ export const LEDGER_SCENES = [
     unit: 0.6, gap: 0.3, tilt: 0.1,
     camera: { move: 'rise', travel: 1.0, lag: 0.3 },
     rhythm: { window: [0.1, 0.62], lag: 0.12 },
+    glow: { tint: { inner: 'rgba(255,110,120,0.26)', outer: 'rgba(220,90,110,0.08)' },
+            size: [9, 9], pos: [-2.2, 1.6, -6], opacity: 0.28 },
   }),
 
   // 3.5 Evals x telemetry - correctness is a distribution, not a status
@@ -55,6 +61,8 @@ export const LEDGER_SCENES = [
     accent: (col) => (col >= 8 ? RED : GREEN),
     unit: 0.34, camera: { move: 'orbit', travel: 1.0, lag: 0.3 },
     rhythm: { window: [0.06, 0.6], lag: 0.09, perItem: 0.5 },
+    glow: { tint: { inner: 'rgba(150,160,255,0.30)', outer: 'rgba(130,140,235,0.09)' },
+            size: [10, 12], pos: [2.0, 1.0, -6], opacity: 0.30 },
   }),
 
   // 3.7 Memory - Tuesday's hallucination becomes Friday's ground truth:
@@ -66,6 +74,8 @@ export const LEDGER_SCENES = [
     accent: (col, row) => (row === 0 ? RED : null),
     unit: 0.5, gap: 0.22, camera: { move: 'dolly', travel: 2.0, lag: 0.24 },
     rhythm: { window: [0.1, 0.6], lag: 0.13, perItem: 0.6 },
+    glow: { tint: { inner: 'rgba(255,90,110,0.30)', outer: 'rgba(200,70,95,0.08)' },
+            size: [6, 6], pos: [-1.6, -1.4, -5.5], opacity: 0.34 },
   }),
 
   // 3.11 Cost - 6x AI infra since 2024, productivity flat (outline 3.11).
@@ -76,6 +86,8 @@ export const LEDGER_SCENES = [
     accent: (col) => (col < 5 ? AMBER : STEEL),
     unit: 0.38, camera: { move: 'dolly', travel: 1.2, lag: 0.28 },
     rhythm: { window: [0.08, 0.66], lag: 0.11, perItem: 0.7 },
+    glow: { tint: { inner: 'rgba(232,180,92,0.30)', outer: 'rgba(210,160,80,0.09)' },
+            size: [13, 7], pos: [-0.6, -0.8, -6], opacity: 0.30 },
   }),
 
   // 5.3 The ladder - Google's L0..L4 autonomy levels ascending, credited
@@ -86,5 +98,7 @@ export const LEDGER_SCENES = [
     accent: (col) => (col === 1 || col === 2 ? GREEN : null),
     unit: 0.52, gap: 0.24, camera: { move: 'track', travel: 2.2, lag: 0.36 },
     rhythm: { window: [0.1, 0.58], lag: 0.12, perItem: 0.5 },
+    glow: { tint: { inner: 'rgba(94,230,160,0.28)', outer: 'rgba(80,205,145,0.08)' },
+            size: [7, 13], pos: [1.6, 0.6, -6.5], opacity: 0.30 },
   }),
 ];

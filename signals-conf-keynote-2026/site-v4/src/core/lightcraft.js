@@ -33,7 +33,12 @@ export function goboTexture(inner, outer) {
 
 // Ground ellipse + rear glow, parented to root. Returns the gobo mesh so the
 // scene can wobble it (depth layering: it should trail the cursor).
-export function lightProps(root, { shadowY = -0.6, shadowSize = 6, goboTint }) {
+export function lightProps(root, {
+  shadowY = -0.6, shadowSize = 6, goboTint,
+  // Anti-same-ness levers (dress rehearsal: seven ledger scenes shared one
+  // identical glow). Size may be [w,h] for an elliptical wash.
+  goboSize = [11, 11], goboPos = [0, 0.4, -6], goboOpacity = 0.5,
+} = {}) {
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(shadowSize, shadowSize),
     new THREE.MeshBasicMaterial({
@@ -44,15 +49,18 @@ export function lightProps(root, { shadowY = -0.6, shadowSize = 6, goboTint }) {
   shadow.position.y = shadowY;
   root.add(shadow);
 
+  const size = Array.isArray(goboSize) ? goboSize : [goboSize, goboSize];
   const gobo = new THREE.Mesh(
-    new THREE.PlaneGeometry(11, 11),
+    new THREE.PlaneGeometry(size[0], size[1]),
     new THREE.MeshBasicMaterial({
       map: goboTexture(goboTint.inner, goboTint.outer),
       transparent: true, depthWrite: false,
-      blending: THREE.AdditiveBlending, opacity: 0.5,
+      blending: THREE.AdditiveBlending, opacity: goboOpacity,
     })
   );
-  gobo.position.set(0, 0.4, -6);
+  gobo.position.set(...goboPos);
+  // Scenes wobble the gobo around its seat, not around the origin.
+  gobo.userData.home = new THREE.Vector3(...goboPos);
   root.add(gobo);
   return gobo;
 }
