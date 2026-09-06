@@ -62,9 +62,11 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 - [x] Ledger form pass: 5.3 rebuilt as a climbable ladder (rails then rungs bottom-up, occupancy accent stops at L2), 2.7 rebuilt as absence in a field (four holes rimmed red in a telemetry field). Kills the 3.11/5.3 colour-swap pair, the closest on the contact sheet (3.92 -> 7.05)
 - [x] First real prose scene: slide 0.2 title on createProseScene (seed 11, DUSK, left column), reference wiring for the other fifteen
-- [ ] The remaining fifteen prose scenes (D1-D5, 0.3, 1.3, 2.6, 3.4, 3.6, 3.12, 5.4-5.7), copying the 0.2 wiring; vary seed/side/palette per scene
-- [ ] Page-shell grain overlay from prose.js GRAIN exports (the treatment assumes the shell owns it; nothing does yet)
-- [ ] Remaining near pair on the sheet: spans/chain both read dark-and-sparse side by side (dress-rehearsal item, chain is the weakest visual in the deck)
+- [x] Prose comparison set for the family question: 3.12 refrain (NIGHT, right, seed 23) and 5.6 close (DAWN, left, seed 47) next to 0.2 (DUSK, left, seed 11) on one sheet - all three palettes, both sides, real deck copy. OWNER DECIDES from the sheet whether prose is the deck's second voice before the remaining thirteen are wired
+- [x] Page-shell grain overlay (core/grain.js at prose.js GRAIN params, opacity follows prose scene weight)
+- [x] Chain rebuilt around custody and trail: wake rods solidify behind the token, stamps descend to a trail row, principal's identity thread persists (was the weakest visual per the rehearsal; spans/chain diff 6.11 -> 6.84)
+- [ ] The remaining THIRTEEN prose scenes (D1-D5, 0.3, 1.3, 2.6, 3.4, 3.6, 5.4, 5.5, 5.7) via makeProseScene, BLOCKED on the owner's palette call from the comparison sheet
+- [ ] Chain judge-by-feel at presenting pace: does the stamp-descends-to-ledger read land, and is the wake weight right live
 - [ ] 2.7 judge-by-feel: the rim reveal at presenting pace - rims land last by design so the holes read as a reveal, confirm it does not read as cells failing to load
 
 ## Spikes

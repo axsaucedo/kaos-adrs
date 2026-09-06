@@ -33,3 +33,20 @@ Sixteen scenes will pull on `{palette, side, seed}`, so the whole space was swep
 - Trusting "overlap only lands in solid fill" as a design argument. It was falsifiable in one measurement and false.
 - Luminance-variance-style eyeballing of the ridges: the mid/near duplication sat one unit below the edge threshold. The pairwise silhouette-vs-smoothness check catches structure the threshold scan misses.
 - The 1.05 vertical frustum margin from the lattice work does not transfer to a yawing camera; margins must be derived against the worst camera pose the scene contract allows, not the hero pose.
+
+## The family question (engine track, after wiring three)
+
+Three prose scenes are live - 0.2 title (DUSK, left), 3.12 refrain
+(NIGHT, right), 5.6 close (DAWN, left) - deliberately spanning the
+treatment's whole range so the contact sheet makes one question
+decidable: does prose read as the deck's second voice or as a different
+project spliced in? What the sheet shows: the three are unmistakably one
+family (same drawn language, same sun disc, three moods), NIGHT sits
+closest to the deck's near-black voice, DUSK is the warmest and furthest
+from it. The remaining thirteen are blocked on the owner's call from
+that sheet - wiring them first would have built sixteen scenes on an
+unsettled register.
+
+Mechanical: the page-shell grain contract is now honoured (core/grain.js);
+overlay opacity follows the strongest grain-tagged scene weight, since a
+constant page-wide film reads as dirt on the machined-metal scenes.
