@@ -20,7 +20,28 @@ grain overlay at the exported GRAIN parameters. Checks on window.__spike:
  4. determinism: two draws with the same seed produce identical pixels
     (family consistency across rebuilds).
 
-VERDICT (verified in Chrome 2026-09-06): filled in after run.
+ 5. no duplicated features across layers: at every nearer layer's
+    silhouette line, the farther layer must be locally smooth (added
+    after inheritance - this is the slice-line trap check).
+ 6. full coverage: zero page-background pixels along all four frame
+    borders at both travel extremes, via window.__runFrameChecks().
+
+VERDICT (verified headless Chromium 2026-09-06, all numeric):
+- INHERITED VERSION WAS NOT SOUND. Its own four checks passed (quiet
+  column 0 vs 16 edges, contrast 4.85, parallax 0.112 NDC,
+  deterministic), but the slice-line trap was live: the far/mid overlap
+  band [0.77, 0.84] contained 12 strong art edges - the mid ridge
+  silhouette rendered on two layers and ghosted under parallax, visible
+  in frame captures. The mid/near overlap had the same structure at
+  luminance step ~25, just under the 26 threshold. Plus ~131 px of page
+  background leaked along the top border row at travel extremes (yaw
+  widens the corner ray distance beyond the 1.05 height margin).
+- FIXED by drawing one canvas PER LAYER (no slicing, duplication gone by
+  construction: duplicatedFeatureColumns 0/32), overscan 1.6 on lateral
+  oversize and 1.12 vertical margin (worstBorderBgFraction 0).
+- After the fix all six checks pass: quiet column 0 vs 16 edges, type
+  contrast 4.84, relative parallax 0.112 NDC, seed-deterministic,
+  no duplicated features, full border coverage. Zero console errors.
 -->
 <html>
 <head>
@@ -134,8 +155,69 @@ const db = b.getContext('2d').getImageData(0, 0, 64, 64).data;
 let diff = 0;
 for (let i = 0; i < da.length; i++) diff += Math.abs(da[i] - db[i]);
 
+// 5. no duplicated features across depth layers. The trap: a feature
+// drawn on two layers separates into a ghost outline under parallax.
+// Check: at each column, take the NEARER layer's silhouette top (first
+// opaque row); the FARTHER layer must be locally smooth there (no strong
+// luminance step within +-6 px where it is opaque). The inherited
+// sliced-band version fails this; per-layer canvases pass.
+const [deepC, midC, nearC] = prose.art.layerCanvases;
+function silhouetteY(cv, px) {
+  const d = cv.getContext('2d').getImageData(px, 0, 1, cv.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 128) return (i - 3) / 4;
+  return -1;
+}
+function smoothAround(cv, px, y) {
+  const y0 = Math.max(1, y - 6), y1 = Math.min(cv.height - 1, y + 6);
+  const d = cv.getContext('2d').getImageData(px, y0, 1, y1 - y0).data;
+  for (let i = 4; i < d.length; i += 4) {
+    if (d[i + 3] > 128 && d[i - 1] > 128 &&
+        Math.abs(lum(d, i) - lum(d, i - 4)) > 26) return false;
+  }
+  return true;
+}
+let dupCols = 0;
+const pairs = [[midC, deepC], [nearC, deepC], [nearC, midC]];
+for (let k = 0; k < 32; k++) {
+  const px = ((k + 0.5) / 32 * a.width) | 0;
+  for (const [nearer, farther] of pairs) {
+    const y = silhouetteY(nearer, px);
+    if (y >= 0 && !smoothAround(farther, px, y)) { dupCols++; break; }
+  }
+}
+
+// 6. full coverage at travel extremes: no page-background pixels leak in
+// from plane edges anywhere along the frame border, at either end of the
+// camera travel (including the lookAt yaw this harness applies).
+window.__runFrameChecks = () => {
+  const gl = renderer.getContext();
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  const isBg = (d, i) => Math.abs(d[i] - 19) < 6 && Math.abs(d[i+1] - 20) < 6 && Math.abs(d[i+2] - 20) < 6;
+  let worst = 0;
+  for (const p of [0, 1]) {
+    window.__setProgress(p);
+    for (const fx of [0.005, 0.995]) {
+      const d = new Uint8Array(h * 4);
+      gl.readPixels(Math.round(w * fx), 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      let bg = 0;
+      for (let y = 0; y < h; y++) if (isBg(d, y * 4)) bg++;
+      worst = Math.max(worst, bg / h);
+    }
+    for (const fy of [0.005, 0.995]) {
+      const d = new Uint8Array(w * 4);
+      gl.readPixels(0, Math.round(h * fy), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, d);
+      let bg = 0;
+      for (let x2 = 0; x2 < w; x2++) if (isBg(d, x2 * 4)) bg++;
+      worst = Math.max(worst, bg / w);
+    }
+  }
+  return { worstBorderBgFraction: worst, coverageFull: worst === 0 };
+};
+
 window.__spike = {
   quietEdges, artEdges,
+  duplicatedFeatureColumns: dupCols,
+  noDuplicatedFeatures: dupCols === 0,
   quietRatio: +(quietEdges / artEdges).toFixed(2),
   columnIsQuiet: quietEdges < artEdges / 3,
   typeContrast: +contrast.toFixed(2),
