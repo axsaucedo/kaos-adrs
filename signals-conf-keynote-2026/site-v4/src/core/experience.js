@@ -89,6 +89,21 @@ export class Experience {
     this.scenes = [];
     this.activeScene = null;
 
+    // Global caption: one fixed element owned by the experience, updated on
+    // scene activation. Per-section sticky labels are data carriers only -
+    // a sticky label un-pinning from a 320vh section travels across the whole
+    // next scene, which is how stale captions ended up mid-frame over bars.
+    this.caption = document.createElement('div');
+    this.caption.id = 'caption';
+    this.caption.style.cssText =
+      'position:fixed;left:7vw;bottom:6vh;z-index:2;pointer-events:none;' +
+      "font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;" +
+      'text-transform:uppercase;color:var(--ink-36);opacity:0;' +
+      'transition:opacity .25s ease';
+    document.body.appendChild(this.caption);
+    this.captionScene = null;
+    this.captionTimer = 0;
+
     // Scene-boundary crossfade: only the dominant scene renders, and the
     // canvas dips through the page background exactly at the handover point
     // (weight curves crossing), so there is never a visible hard cut. The
@@ -237,6 +252,16 @@ export class Experience {
     }
     for (const s of this.scenes) s.root.visible = s === best && s.weight > 0;
     this.activeScene = best;
+    if (best !== this.captionScene) {
+      this.captionScene = best;
+      this.caption.style.opacity = '0';
+      clearTimeout(this.captionTimer);
+      const text = best?.el.querySelector('.label')?.textContent ?? '';
+      this.captionTimer = setTimeout(() => {
+        this.caption.textContent = text;
+        if (text) this.caption.style.opacity = '1';
+      }, 250);
+    }
     this.post.blendGrades(gradeEntries);
 
     // Crossfade: separation between the two strongest weights drives canvas

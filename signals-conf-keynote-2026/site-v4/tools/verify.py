@@ -67,6 +67,7 @@ with sync_playwright() as p:
               return {
                 topLum: +top.maxLum.toFixed(1), bottomLum: +bottom.maxLum.toFixed(1),
                 midNonBg: mid.nonBg, fullBleed: !!sc.mod.fullBleed,
+                captionSceneId: xp.captionScene ? xp.captionScene.mod.id : null,
                 weight: sc.weight, gradeOk: isFinite(t.r + t.g + t.b) && isFinite(sc.grade.vignette),
               };
             }""", [sid, prog])
@@ -81,6 +82,12 @@ with sync_playwright() as p:
                 if r['bottomLum'] >= 60: failures.append(f'{sid}@{prog}: bottom strip clipped (lum {r["bottomLum"]})')
             if prog == 0.55 and r['midNonBg'] < 10: failures.append(f'{sid}@{prog}: frame looks empty')
             if not r['gradeOk']: failures.append(f'{sid}@{prog}: grade not finite')
+            # Caption must track the driven scene. The DOM text swaps on a
+            # 250ms timer and the live rAF fights the synthetic drive, so the
+            # reliable assertion is the synchronous activation state, which is
+            # what feeds the text.
+            if prog == 0.55 and r.get('captionSceneId') != sid:
+                failures.append(f"{sid}@{prog}: caption tracking '{r.get('captionSceneId')}' not '{sid}'")
     b.close()
 
 report = {'scenes': ONLY or ids, 'failures': failures, 'consoleErrors': errors[:10]}

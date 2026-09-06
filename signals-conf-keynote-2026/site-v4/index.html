@@ -29,6 +29,8 @@
     .scene { height: 320vh; position: relative; }
     .pin { position: sticky; top: 0; height: 100vh; display: flex;
            flex-direction: column; justify-content: flex-end; padding: 6vh 7vw; pointer-events: none; }
+    /* Section labels feed the global #caption; never rendered in place. */
+    .scene .label { visibility: hidden; }
     .label { font-family: 'Geist Mono', monospace; font-size: 12px;
              letter-spacing: .14em; text-transform: uppercase; color: var(--ink-36); }
     .intro, .outro { display: grid; place-content: center; text-align: center; }
