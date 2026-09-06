@@ -11,9 +11,12 @@ import { lightProps } from '../core/lightcraft.js';
 
 const FOV = 38;
 
-function fitScale(extentY, extentX, closestZ, margin = 0.86) {
-  const halfH = closestZ * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * margin;
-  const halfW = halfH * (innerWidth / innerHeight);
+function fitScale(extentY, extentX, closestZ, margin = 0.86, lift = 0) {
+  // lift: unscaled world units the camera travels vertically (the rise
+  // move). The composition scale shrinks, the camera travel does not, so
+  // the lift comes off the available half-height before fitting.
+  const halfH = closestZ * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * margin - lift;
+  const halfW = (halfH + lift) * (innerWidth / innerHeight);
   return Math.min(1, halfH / Math.max(extentY, 0.001), halfW / Math.max(extentX, 0.001));
 }
 
@@ -97,6 +100,49 @@ export function makeLedgerScene(cfg) {
             sx: Math.max(v, 1) * 1.1,
           });
         });
+      } else if (cfg.layout === 'ladder') {
+        // A ladder is vertical, ordered, and about what sits above what -
+        // nothing like a bar chart. Two rails climb first, then the rungs
+        // land bottom-up. The accent is occupancy: it stops where reality
+        // stops while the structure keeps rising above it, so the argument
+        // (levels exist that nobody has reached) is the silhouette itself.
+        const n = cfg.data.length;
+        const spacing = step * 1.7;
+        const rungW = step * 4.2;
+        const railH = (n - 1) * spacing + step * 2.0;
+        for (const sxSign of [-1, 1]) {
+          items.push({ x: sxSign * (rungW / 2), y: 0, win: [0.02, 0.28],
+            color: steel, slab: true, rail: true, sx: 0.55, sy: railH / unit });
+        }
+        cfg.data.forEach((v, i) => {
+          const a = 0.2 + (i / n) * (cfg.rhythm?.perItem ?? 0.6);
+          items.push({ x: 0, y: (i - (n - 1) / 2) * spacing,
+            win: [a, Math.min(a + 0.28, 1)],
+            color: cfg.accent?.(i, 0) ?? steel, slab: true,
+            sx: rungW / unit, sy: 0.62 });
+        });
+      } else if (cfg.layout === 'field') {
+        // A count of failures drawn as ABSENCE. The field is everything
+        // existing telemetry does see; the holes are the incidents, present
+        // on the slide only as missing matter, rimmed in accent where the
+        // field borders what it cannot see. Mass accumulating says volume;
+        // holes in a field say blindness, which is the scene's point.
+        const { rows, cols, holes } = cfg.field;
+        const inHole = (r, c) => holes.some(([r0, c0, h, w]) =>
+          r >= r0 && r < r0 + h && c >= c0 && c < c0 + w);
+        const dim = new THREE.Color('#4a4e52');
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          if (inHole(r, c)) continue;
+          const rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => {
+            const rr = r + dr, cc = c + dc;
+            return rr >= 0 && rr < rows && cc >= 0 && cc < cols && inHole(rr, cc);
+          });
+          // The field lays in first; the rims light late, so the holes read
+          // as a reveal rather than as cells that failed to load.
+          const a = (c / cols) * 0.35 + (r / rows) * 0.18 + (rim ? 0.32 : 0);
+          seat((c - (cols - 1) / 2) * step, ((rows - 1) / 2 - r) * step,
+            [a, Math.min(a + 0.28, 1)], rim ? (cfg.accent?.(r, c) ?? dim) : dim);
+        }
       } else if (cfg.layout === 'matrix') {
         const rows = cfg.data.length, cols = cfg.data[0].length;
         cfg.data.forEach((line, r) => line.forEach((v, c) => {
@@ -109,10 +155,12 @@ export function makeLedgerScene(cfg) {
 
       // Computed frustum fit against FINAL extent at the camera's closest z.
       const xs = items.map((i) => Math.abs(i.x) + (i.slab ? (i.sx * unit) / 2 : 0));
-      const ys = items.map((i) => (i.bar ? Math.abs(i.base) + i.h : Math.abs(i.y)));
+      const ys = items.map((i) => (i.bar ? Math.abs(i.base) + i.h
+        : Math.abs(i.y) + (i.sy ? (i.sy * unit) / 2 : 0)));
       const camTravel = cfg.camera?.travel ?? 1.4;
       const closest = 12 - (cfg.camera?.move === 'dolly' ? camTravel : 0);
-      const s = fitScale(Math.max(...ys) + unit, Math.max(...xs) + unit, closest);
+      const lift = cfg.camera?.move === 'rise' ? camTravel * 0.8 : 0;
+      const s = fitScale(Math.max(...ys) + unit, Math.max(...xs) + unit, closest, 0.86, lift);
       group.scale.setScalar(s);
 
       // Bevelled units so the studio environment has edges to catch - the
@@ -176,9 +224,12 @@ export function makeLedgerScene(cfg) {
           d.position.set(it.x, it.base + h / 2, 0);
           d.scale.set(1.15, h / (cfg.unit ?? 0.4), 1.15);
         } else if (it.slab) {
-          // Tower slab: grows outward from its centreline as it lands.
+          // Slab: grows outward from its centreline as it lands. Rails
+          // (ladder sides) grow along y instead; a rung or tower slab may
+          // carry its own thickness in sy.
           d.position.set(it.x, it.y, -(1 - t) * 0.9);
-          d.scale.set(0.001 + it.sx * t, 1.05, 1.4);
+          if (it.rail) d.scale.set(it.sx, 0.001 + it.sy * t, 1.4);
+          else d.scale.set(0.001 + it.sx * t, it.sy ?? 1.05, 1.4);
         } else {
           // Enter from depth, not from below: a vertical enter offset walks
           // straight out of the frustum on tall layouts.

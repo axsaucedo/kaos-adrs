@@ -43,11 +43,20 @@ export const LEDGER_SCENES = [
   // col 2 the reason (blue).
   makeLedgerScene({
     id: '2.7', label: 'the pattern',
-    layout: 'matrix',
-    data: [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]],
-    accent: (r, c) => (c === 1 ? RED : c === 2 ? BLUE : STEEL),
-    unit: 0.6, gap: 0.3, tilt: 0.1,
-    camera: { move: 'rise', travel: 1.0, lag: 0.3 },
+    // Four failures, and every one invisible to existing telemetry. The
+    // matrix of present cubes said the opposite of the slide (the point is
+    // what telemetry does NOT see); as a field with four holes, the failures
+    // are on screen only as absence, rimmed red where coverage stops.
+    layout: 'field',
+    field: { rows: 7, cols: 15, holes: [
+      [1, 2, 2, 2],   // wrong signal
+      [4, 3, 2, 3],   // wrong boundary
+      [1, 9, 3, 2],   // wrong assumption
+      [4, 11, 2, 2],  // wrong principal
+    ] },
+    accent: () => RED,
+    unit: 0.34, gap: 0.14, tilt: 0.42,
+    camera: { move: 'track', travel: 1.6, lag: 0.3 },
     rhythm: { window: [0.1, 0.62], lag: 0.12 },
     glow: { tint: { inner: 'rgba(255,110,120,0.26)', outer: 'rgba(220,90,110,0.08)' },
             size: [9, 9], pos: [-2.2, 1.6, -6], opacity: 0.28 },
@@ -96,11 +105,16 @@ export const LEDGER_SCENES = [
   // on the slide DOM; practitioner reality (L1-L2) carries the accent.
   makeLedgerScene({
     id: '5.3', label: 'the ladder and its mirror',
-    layout: 'bars', data: [2, 4, 6, 8, 10],
-    accent: (col) => (col === 1 || col === 2 ? GREEN : null),
-    unit: 0.52, gap: 0.24, camera: { move: 'track', travel: 2.2, lag: 0.36 },
-    rhythm: { window: [0.1, 0.58], lag: 0.12, perItem: 0.5 },
+    // Was green bars, which made it a colour-swap twin of 3.11 (the closest
+    // pair on the contact sheet). A ladder is vertical, ordered, about what
+    // sits above what: five rungs L0..L4, rails first, rungs bottom-up.
+    // Occupancy is the accent - practitioners live at L1-L2 (green), the
+    // rungs above exist but stand empty (dim). The camera climbs it.
+    layout: 'ladder', data: [1, 1, 1, 1, 1],
+    accent: (i) => (i === 1 || i === 2 ? GREEN : i === 0 ? STEEL : DIM),
+    unit: 0.5, gap: 0.24, camera: { move: 'rise', travel: 1.4, lag: 0.36 },
+    rhythm: { window: [0.08, 0.6], lag: 0.12, perItem: 0.55 },
     glow: { tint: { inner: 'rgba(94,230,160,0.28)', outer: 'rgba(80,205,145,0.08)' },
-            size: [7, 13], pos: [1.6, 0.6, -6.5], opacity: 0.30 },
+            size: [6, 14], pos: [1.8, 0.4, -6.5], opacity: 0.30 },
   }),
 ];
