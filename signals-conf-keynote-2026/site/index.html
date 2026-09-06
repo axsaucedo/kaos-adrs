@@ -128,7 +128,7 @@
 <main id="doc"></main>
 <div id="spine"><div class="trk"></div><div class="fill" id="spFill"></div></div>
 <div id="hud"><div id="meta"><span id="mAct">The New Failure Modes</span><b id="mIdx"></b></div></div>
-<span id="hint"><span class="kbd">shift</span>+<span class="kbd">arrows</span> - next location</span>
+<span id="hint"><span class="kbd">left</span> <span class="kbd">right</span> scene · <span class="kbd">up</span> <span class="kbd">down</span> act</span>
 <button id="next" aria-label="Next location"><svg viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.5"/></svg></button>
 
 <script>
@@ -769,6 +769,15 @@ SC.forEach((s,i)=>{
   doc.appendChild(sc);
 });
 const scenes=[...doc.children];
+/* per-scene travel start: the camera leaves only after the scene's last reveal
+   (largest --d in its markup + the .28 reveal window) - late scenes dwell longer */
+const TS=scenes.map((sc,i)=>{
+  if(SC[i].div)return .7;
+  let m=0;
+  sc.querySelectorAll('.rv,.card3').forEach(el=>{
+    const d=parseFloat(el.style.getPropertyValue('--d'))||0;if(d>m)m=d;});
+  return clamp(m+.3,.6,.96);
+});
 /* chapter spine ticks */
 const spine=document.getElementById('spine');
 const ACTS=['Three Situations','New Failure Modes','Broken Contracts','MLOps Callback','The Way Forward'];
@@ -875,7 +884,10 @@ function setAccent(hue){
   veil.style.background=c;
 }
 function frame(ts){
-  if(lastTs!==undefined)tNow+=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
+  let dts=0;
+  if(lastTs!==undefined){dts=Math.min(.05,(ts-lastTs)/1000);tNow+=dts;}
+  lastTs=ts;
+  stepSpring(dts);
   const y=scrollY;vel=vel*.86+(y-lastY)*.14;lastY=y;
   const h=H(),docH=document.body.scrollHeight-h;
   let active=0,activeP=0;
@@ -889,7 +901,7 @@ function frame(ts){
   });
   /* camera: dwell for 70% of the runway, travel over the last 30% */
   const isDiv=!!SC[active].div;
-  const tw=isDiv?smoother(activeP):smoother(clamp((activeP-.7)/.3,0,1));
+  const tw=isDiv?smoother(activeP):smoother(clamp((activeP-TS[active])/(1-TS[active]),0,1));
   const from=isDiv?lerpFrame(frameOf(active-1),frameOf(active),.5):frameOf(active);
   const to=frameOf(active+1);
   const P=lerpFrame(from,to,tw);
@@ -904,6 +916,11 @@ function frame(ts){
     ticks.forEach((tk,k)=>{tk.classList.toggle('on',k<past);tk.classList.toggle('cur',k===past-1);});
   }
   spFill.style.height=(clamp(y/docH,0,1)*100)+'%';
+  /* snap gravity: once input stops and velocity dies, ease onto the nearest rest point */
+  if(!anim&&hasInput&&performance.now()-lastInput>120&&Math.abs(vel)<1.2){
+    const r=nearestRestY(y);
+    if(Math.abs(r-y)>6)startSpring(r);
+  }
   requestAnimationFrame(frame);
 }
 if(!reduced)requestAnimationFrame(frame);
@@ -919,17 +936,66 @@ else{ /* reduced motion: one static composed frame per scroll position */
   addEventListener('scroll',draw,{passive:true});draw();
 }
 mIdx.textContent='1 / '+scenes.length;
-/* next-location button + keys: smooth travel to the next anchor */
-function sceneTops(){return scenes.map(s=>s.offsetTop);}
-function toNext(dir){const tops=sceneTops(),y=scrollY+2;
-  if(dir>0){const t=tops.find(t=>t>y+H()*.1);
-    if(t!=null)scrollTo({top:t,behavior:'smooth'});
-    else scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
-  else{const prev=[...tops].reverse().find(t=>t<y-H()*.1);scrollTo({top:prev||0,behavior:'smooth'});}}
-document.getElementById('next').addEventListener('click',()=>toNext(1));
+/* ============================================================
+   Rest points + snap gravity + keys.
+   A rest point is the settled offset of a scene: the camera has
+   arrived and every reveal has finished, just before travel.
+   ============================================================ */
+function restY(i){
+  const sc=scenes[i],run=sc.offsetHeight-H();
+  const p=SC[i].div?.5:Math.max(.05,TS[i]-.02);
+  return Math.round(sc.offsetTop+p*run);
+}
+function nearestRestY(y){
+  let best=0,bd=1e9;
+  for(let i=0;i<scenes.length;i++){const r=restY(i),d=Math.abs(r-y);if(d<bd){bd=d;best=r;}}
+  return best;
+}
+/* one critically damped spring drives keys, the button AND gravity (~350ms) */
+let anim=null,lastInput=0,hasInput=false;
+function startSpring(target){if(reduced)return;anim={y:scrollY,v:0,target};}
+function stepSpring(dt){
+  if(!anim||dt<=0)return;
+  const om=12,k=om*om;
+  anim.v+=(-k*(anim.y-anim.target)-2*om*anim.v)*dt;
+  anim.y+=anim.v*dt;
+  if(Math.abs(anim.y-anim.target)<1&&Math.abs(anim.v)<8){scrollTo(0,anim.target);anim=null;return;}
+  scrollTo(0,anim.y);
+}
+/* any real input cancels the pull instantly and hands control back */
+const userInput=()=>{anim=null;lastInput=performance.now();hasInput=true;};
+addEventListener('wheel',userInput,{passive:true});
+addEventListener('touchstart',userInput,{passive:true});
+addEventListener('touchmove',userInput,{passive:true});
+addEventListener('pointerdown',userInput,{passive:true});
+/* a scroll we did not write = scrollbar drag or native jump: cancel too */
+addEventListener('scroll',()=>{if(anim&&Math.abs(scrollY-anim.y)>3)userInput();},{passive:true});
+function goTo(target){
+  hasInput=true;lastInput=performance.now();
+  if(reduced){scrollTo(0,target);return;}
+  startSpring(target);
+}
+const maxScroll=()=>document.body.scrollHeight-H();
+function goScene(dir){
+  const y=scrollY;
+  if(dir>0){for(let i=0;i<scenes.length;i++){const r=restY(i);if(r>y+8){goTo(Math.min(r,maxScroll()));return;}}goTo(maxScroll());}
+  else{for(let i=scenes.length-1;i>=0;i--){const r=restY(i);if(r<y-8){goTo(r);return;}}goTo(0);}
+}
+const actAnchors=[0,...scenes.map((s,i)=>s.dataset.divact?i:null).filter(v=>v!==null)];
+function goAct(dir){
+  const y=scrollY;
+  if(dir>0){for(const i of actAnchors){const r=restY(i);if(r>y+8){goTo(r);return;}}goTo(maxScroll());}
+  else{for(const i of [...actAnchors].reverse()){const r=restY(i);if(r<y-8){goTo(r);return;}}goTo(0);}
+}
+document.getElementById('next').addEventListener('click',()=>goScene(1));
 addEventListener('keydown',e=>{
-  if(['PageDown'].includes(e.key)||(e.key==='ArrowDown'&&e.shiftKey)){e.preventDefault();toNext(1);}
-  if(['PageUp'].includes(e.key)||(e.key==='ArrowUp'&&e.shiftKey)){e.preventDefault();toNext(-1);}
-  if(e.key==='Home')scrollTo({top:0,behavior:'smooth'});
-  if(e.key==='End')scrollTo({top:document.body.scrollHeight,behavior:'smooth'});});
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();goScene(1);}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();goScene(-1);}
+  else if(k==='ArrowDown'){e.preventDefault();goAct(1);}
+  else if(k==='ArrowUp'){e.preventDefault();goAct(-1);}
+  else if(k==='Home'){e.preventDefault();goTo(0);}
+  else if(k==='End'){e.preventDefault();goTo(maxScroll());}
+  else userInput();
+});
 </script>
