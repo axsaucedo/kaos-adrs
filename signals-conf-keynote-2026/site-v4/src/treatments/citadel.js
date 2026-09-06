@@ -138,3 +138,90 @@ export function auditSeams(citadel, { tolerance = null } = {}) {
   const maxGap = Math.max(...gaps);
   return { gaps, maxGap, tolerance: eps, pass: maxGap < eps };
 }
+
+// ---------------------------------------------------------------------------
+// Material restage: make the fort belong to this talk.
+//
+// The dress rehearsal's finding: raw photoreal terracotta, flat-lit, the
+// only warm-saturated object in a cool near-monochrome deck - "an asset
+// dropped in from another product". The fix is NOT to paint it red for
+// act 2: an act sits in a palette via the grade and its accents, and a
+// saturated albedo would fight the grade exactly like the terracotta does.
+// The stone is pulled toward the house body tone (desaturated, slightly
+// cool), keeping the masonry detail as luminance variation, and the studio
+// env does the lighting work - the same recipe as the hero slab. Act 2's
+// red then arrives through the fracture grade and the emissive conduit
+// burn-out, which become the only saturated things on screen, as designed.
+//
+// Albedo maps are reprocessed on canvas (per-pixel pull toward luminance,
+// then a measured lean toward `tint`), and per-map chroma stats are
+// returned so callers and the verifier can assert the change numerically
+// instead of trusting the eyeball that got it wrong the first time.
+export function restageMaterials(root, {
+  env = null,
+  desaturate = 0.78,        // 0..1 pull toward pure luminance
+  tint = '#a7abb4',         // house stone: the ledger unit grey, a notch cool
+  tintStrength = 0.30,      // lean of the desaturated stone toward tint
+  envMapIntensity = 0.9,
+  maxRoughness = 0.82,      // photoreal stone at 1.0 goes dead under studio light
+} = {}) {
+  const tintC = new THREE.Color(tint);
+  const seen = new Map(); // source texture -> { texture, before, after }
+  const stats = [];
+
+  function reprocess(tex) {
+    if (seen.has(tex)) return seen.get(tex);
+    const img = tex.image;
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const d = ctx.getImageData(0, 0, c.width, c.height);
+    const px = d.data;
+    let chromaBefore = 0, chromaAfter = 0;
+    const n = px.length / 4;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255;
+      chromaBefore += Math.max(r, g, b) - Math.min(r, g, b);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      let nr = r + (luma - r) * desaturate;
+      let ng = g + (luma - g) * desaturate;
+      let nb = b + (luma - b) * desaturate;
+      nr = nr * (1 - tintStrength) + luma * tintC.r * tintStrength;
+      ng = ng * (1 - tintStrength) + luma * tintC.g * tintStrength;
+      nb = nb * (1 - tintStrength) + luma * tintC.b * tintStrength;
+      chromaAfter += Math.max(nr, ng, nb) - Math.min(nr, ng, nb);
+      px[i] = nr * 255; px[i + 1] = ng * 255; px[i + 2] = nb * 255;
+    }
+    ctx.putImageData(d, 0, 0);
+    const out = new THREE.CanvasTexture(c);
+    // glTF texture conventions must survive the swap
+    out.flipY = tex.flipY;
+    out.wrapS = tex.wrapS; out.wrapT = tex.wrapT;
+    out.colorSpace = tex.colorSpace;
+    out.anisotropy = tex.anisotropy;
+    const entry = {
+      texture: out,
+      meanChromaBefore: chromaBefore / n,
+      meanChromaAfter: chromaAfter / n,
+    };
+    seen.set(tex, entry);
+    stats.push(entry);
+    return entry;
+  }
+
+  const materials = new Set();
+  root.traverse((o) => { if (o.material) materials.add(o.material); });
+  for (const m of materials) {
+    if (m.map && m.map.image) m.map = reprocess(m.map).texture;
+    if (env) { m.envMap = env; m.envMapIntensity = envMapIntensity; }
+    if (m.roughness !== undefined) m.roughness = Math.min(m.roughness, maxRoughness);
+    m.needsUpdate = true;
+  }
+  return {
+    materials: [...materials],
+    maps: stats,
+    meanChromaBefore: stats.reduce((s, e) => s + e.meanChromaBefore, 0) / (stats.length || 1),
+    meanChromaAfter: stats.reduce((s, e) => s + e.meanChromaAfter, 0) / (stats.length || 1),
+  };
+}
