@@ -23,6 +23,7 @@ const AGENTIC_FROM = 7; // 2025 Q2 onward gets the accent
 let mesh, group, channels, rises, ledgerGrade;
 const FRACTURE_GRADE = { tint: new THREE.Color('#ff5a6e'), tintStrength: 0.12, contrast: 1.10, vignette: 0.45, lift: 0.005 };
 const RED = new THREE.Color('#ff5a6e');
+const GREEN = new THREE.Color('#5ee6a0');
 
 export default {
   id: 'lattice',
@@ -72,13 +73,23 @@ export default {
         const f = agentic
           ? ((counts.length - 1 - col) / counts.length) * 0.35 + (1 - row / n) * 0.3
           : 1;
+        const jitter = (Math.random() - 0.5);
         rises.push({
           x: col * 0.62 - spanX / 2,
           y: row * 0.5 - 2.6,
           window: [a, Math.min(a + 0.28, 1)],
           agentic,
           failWindow: [f * 0.7, Math.min(f * 0.7 + 0.3, 1)],
-          jitter: (Math.random() - 0.5),
+          jitter,
+          // Deterministic resting slot so rubble reads as cubes that fell
+          // and came to rest, not as a blob: scattered along the ground in
+          // at most two stacked layers, tipped at distinct angles.
+          rest: {
+            x: col * 0.62 - spanX / 2 + jitter * 2.4,
+            y: -2.6 + (row % 2) * 0.46,
+            z: jitter * 1.4,
+            rot: jitter * 1.3,
+          },
         });
         mesh.setColorAt(i, col >= AGENTIC_FROM ? accent : steel);
         dummy.position.set(0, -3, 0);
@@ -127,19 +138,19 @@ export default {
       const r = rises[i];
       const t = eases.smootherstep(clamp01((b - r.window[0]) / (r.window[1] - r.window[0])));
       let x = r.x, y = -2.6 + (r.y + 2.6) * t, rz = 0;
+      let z = 0;
       if (r.agentic && fail > 0) {
         const ft = eases.smoothstep(clamp01((fail - r.failWindow[0]) / (r.failWindow[1] - r.failWindow[0])));
-        y -= ft * ft * (r.y + 2.6) * 0.9;         // give way downward
-        x += ft * r.jitter * 0.5;                  // shear sideways
-        rz = ft * r.jitter * 0.9;                  // tumble
-        col.copy(mesh.instanceColor ? RED : RED);
-        // color slides accent -> red with the same per-cube stagger
-        col.copy(RED);
-        const from = new THREE.Color('#5ee6a0');
-        col.lerpColors(from, RED, ft);
+        // Fall to the precomputed resting slot: y accelerates (gravity
+        // feel), x and z drift linearly, rotation settles at a tipped angle.
+        y = y + (r.rest.y - y) * ft * ft;
+        x = x + (r.rest.x - x) * ft;
+        z = r.rest.z * ft;
+        rz = r.rest.rot * ft;
+        col.lerpColors(GREEN, RED, ft);
         mesh.setColorAt(i, col);
       }
-      dummy.position.set(x, y, 0);
+      dummy.position.set(x, y, z);
       dummy.rotation.set(0, 0, rz);
       const s = 0.001 + t * 0.999;
       dummy.scale.setScalar(s);
