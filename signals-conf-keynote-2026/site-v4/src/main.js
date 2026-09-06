@@ -5,6 +5,7 @@ import incidents from './scenes/incidents.js';
 import hero from './scenes/hero.js';
 import type from './scenes/type.js';
 import spans from './scenes/spans.js';
+import chain from './scenes/chain.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const xp = Experience.get();
@@ -37,6 +38,7 @@ if (new URLSearchParams(location.search).has('gallery')) {
   xp.register(incidents);
   xp.register(hero);
   xp.register(spans);
+  xp.register(chain);
   xp.register(type);
 }
 
