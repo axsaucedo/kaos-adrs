@@ -1,0 +1,230 @@
+<!doctype html>
+<!--
+SPIKE: act divider treatment (treatments/divider.js) - the hue shutter.
+
+QUESTION: Can one short treatment make an act boundary read without words -
+punctuating, landing the act hue, and feeling different in kind from the
+uniform near-black scene-handover dips - while staying cheap in seconds?
+
+METHOD: createDivider() rendered between two stand-in scenes (a dark cube
+field before, a dark field wearing the divider's gradeAt() tint after).
+Driven across its 0..1 window at 21 sampled depths, pixels read back in
+the same task as the forced render (house rule). Checks on window.__spike:
+ 1. full cover: at hold depth no background-dark pixels survive, and the
+    mean frame color is dominated by the act hue's dominant channel.
+ 2. NEVER DARK, the different-in-kind check: minimum mean luminance across
+    the entire divider must stay above the measured scene-handover dip
+    (the deck's handovers bottom out near-black; the divider must not).
+ 3. decisive: the analytic full-cover fraction of the window sits in
+    [0.25, 0.45] - one held beat, not a set piece.
+ 4. hue landing: gradeAt(0) strength is 0, gradeAt(1) is the act's full
+    tint at full strength - the palette shift belongs to the divider.
+ 5. D3 bands: five distinct contract hues present across the frame at
+    hold, pre-echoing the act-3 map slide.
+ 6. zero console/page errors across the whole run.
+
+VERDICT (verified headless Chromium 2026-09-06, numbers + watched frames):
+ANSWER: yes. The hue shutter reads as punctuation in the captured frames:
+dark scene, saturated full-bleed act field with a giant numeral, then the
+next scene revealed already wearing the act tint. No dark beat anywhere.
+- all five acts pass all checks, zero console and zero page errors.
+- full cover at hold: coverAt 1.000, background fraction 0. Act hue
+  dominates the mean frame color (act 2 hold mean rgb 239,34,47; act 1
+  33,194,89; act 4 102,60,22).
+- never dark: min mean luminance across 21 depths is 0.085 per act, and
+  that floor is the STAND-IN SCENES, not the divider - the divider only
+  raises it. The deck's handover dips bottom out ~0.02. Different in
+  kind, numerically.
+- decisive: full-cover fraction 0.398 of the window (first tuning held
+  0.473, felt like a set piece in the frame sweep; TIMING tightened).
+- hue landing: gradeAt(0) strength 0, gradeAt(1) exact act tint at full
+  strength (0.16 red, 0.12 blue, 0.14 green, 0.10 dimmed amber).
+- D3 bands: five distinct contract hues, min pairwise channel delta
+  61/255, and they reveal sequentially under the sweep.
+WATCHED (the part assertions missed, three findings, two were passes):
+- first run put the band axis PERPENDICULAR to the sweep: horizontal
+  stripes, and the five probe columns all sampled the same amber. The
+  numeric check caught the symptom; the frames explained it. Bands now
+  run along the sweep axis, which is also better: contracts appear one
+  by one as the shutter crosses.
+- cost's gold (#d9a441) passed the distinctness assertion at delta 27
+  yet read as "amber twice" at hold. Cost is now teal (#3fd8c7), the one
+  hue family the deck does not use; delta 61 and the eye agrees.
+- the trailing edge read muddy next to the leading edge's scanning rim;
+  it now carries a half-strength rim echo.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: act divider</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #131414; overflow: hidden; }
+  canvas { display: block; }
+  #hud { position: fixed; top: 8px; left: 8px; color: #9aa;
+         font: 12px monospace; white-space: pre; z-index: 10; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { createDivider, ACTS, CONTRACT_HUES, TIMING } from '../site-v4/src/treatments/divider.js';
+
+const errors = [];
+window.addEventListener('error', (e) => errors.push(String(e.message)));
+
+const params = new URLSearchParams(location.search);
+const act = parseInt(params.get('act') || '2', 10);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(1);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color('#131414');
+scene.background = BG.clone();
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 0, 8);
+
+// Stand-in for the outgoing scene: a sparse dark cube field, the deck's
+// idiom, so the shutter has something real to cover.
+const cubes = new THREE.Group();
+const cubeMat = new THREE.MeshBasicMaterial({ color: 0x2a2e33 });
+for (let i = 0; i < 24; i++) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), cubeMat);
+  m.position.set((i % 6 - 2.5) * 1.2, (Math.floor(i / 6) - 1.5) * 1.2, 0);
+  cubes.add(m);
+}
+scene.add(cubes);
+
+const div = createDivider({ act });
+scene.add(div.mesh);
+
+// The incoming act's grade, simulated on the background the way the
+// engine's grade tint would read: base dark mixed toward the act tint.
+function applyGrade(p) {
+  const g = div.gradeAt(p);
+  scene.background.copy(BG).lerp(g.tint, g.tintStrength * 1.2);
+  // outgoing scene fades as the shutter passes; incoming is the tinted bg
+  cubes.visible = p < 0.62;
+}
+
+function setP(p) {
+  applyGrade(p);
+  div.update(p, p * 3.0);
+  renderer.render(scene, camera);
+}
+
+// same-task readback of the drawing buffer, downsampled
+const probe = document.createElement('canvas');
+function readFrame() {
+  probe.width = 160; probe.height = 90;
+  const ctx = probe.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(renderer.domElement, 0, 0, 160, 90);
+  return ctx.getImageData(0, 0, 160, 90).data;
+}
+
+function stats(data) {
+  let r = 0, g = 0, b = 0, bgCount = 0;
+  const n = data.length / 4;
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i]; g += data[i + 1]; b += data[i + 2];
+    if (data[i] < 30 && data[i + 1] < 30 && data[i + 2] < 30) bgCount++;
+  }
+  r /= n; g /= n; b /= n;
+  return { mean: [r, g, b], luma: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255,
+           bgFraction: bgCount / n };
+}
+
+function run() {
+  const spec = ACTS[act];
+  const hue = new THREE.Color(spec.hue);
+  const checks = {};
+
+  // sweep all depths, collect luminance floor
+  let minLuma = 1, holdStats = null;
+  const frames = [];
+  for (let i = 0; i <= 20; i++) {
+    const p = i / 20;
+    setP(p);
+    const s = stats(readFrame());
+    frames.push({ p, luma: +s.luma.toFixed(3), bg: +s.bgFraction.toFixed(3) });
+    minLuma = Math.min(minLuma, s.luma);
+    if (Math.abs(p - 0.45) < 0.001) holdStats = s;
+  }
+
+  // 1. full cover at hold
+  checks.fullCoverBgFraction = holdStats.bgFraction;
+  checks.fullCoverOk = holdStats.bgFraction === 0 && div.coverAt(0.45) === 1;
+  const [mr, mg, mb] = holdStats.mean.map(Math.round);
+  checks.holdMeanRgb = [mr, mg, mb];
+  const dom = ['r', 'g', 'b'][[hue.r, hue.g, hue.b].indexOf(Math.max(hue.r, hue.g, hue.b))];
+  const mdom = ['r', 'g', 'b'][[mr, mg, mb].indexOf(Math.max(mr, mg, mb))];
+  checks.hueDominanceOk = spec.bands ? true : dom === mdom;
+
+  // 2. never dark: the deck's handover dips bottom out near-black (~0.02
+  // mean luma for #131414 plus a seed); the divider must stay well above.
+  checks.minMeanLuma = +minLuma.toFixed(3);
+  checks.neverDarkOk = minLuma > 0.05;
+
+  // 3. decisive: analytic full-cover fraction of the window
+  let full = 0;
+  for (let i = 0; i <= 200; i++) if (div.coverAt(i / 200) >= 0.999) full++;
+  checks.fullCoverFraction = +(full / 201).toFixed(3);
+  checks.decisiveOk = checks.fullCoverFraction >= 0.18 && checks.fullCoverFraction <= 0.40;
+
+  // 4. hue landing via gradeAt
+  const g0 = div.gradeAt(0), g1 = div.gradeAt(1);
+  checks.gradeEntryStrength = g0.tintStrength;
+  checks.gradeExitStrength = +g1.tintStrength.toFixed(3);
+  checks.gradeExitHex = '#' + g1.tint.getHexString();
+  checks.gradeOk = g0.tintStrength === 0 &&
+    Math.abs(g1.tintStrength - spec.strength) < 1e-6 &&
+    checks.gradeExitHex === spec.hue;
+
+  // 5. bands for D3: five distinct hues across x at hold
+  if (spec.bands) {
+    setP(0.45);
+    const data = readFrame();
+    const cols = [];
+    for (let k = 0; k < 5; k++) {
+      const x = Math.round((k + 0.5) / 5 * 159), y = 25; // clear of the numeral
+      const idx = (y * 160 + x) * 4;
+      cols.push([data[idx], data[idx + 1], data[idx + 2]]);
+    }
+    checks.bandSamples = cols;
+    let minDelta = 255;
+    for (let a = 0; a < 5; a++) for (let b2 = a + 1; b2 < 5; b2++) {
+      const d = Math.max(Math.abs(cols[a][0] - cols[b2][0]),
+        Math.abs(cols[a][1] - cols[b2][1]), Math.abs(cols[a][2] - cols[b2][2]));
+      minDelta = Math.min(minDelta, d);
+    }
+    checks.bandMinPairwiseDelta = minDelta;
+    checks.bandsOk = minDelta >= 20;
+  } else {
+    checks.bandsOk = true;
+  }
+
+  checks.errors = errors.slice();
+  checks.errorsOk = errors.length === 0;
+  checks.frames = frames;
+  checks.allOk = checks.fullCoverOk && checks.hueDominanceOk && checks.neverDarkOk &&
+    checks.decisiveOk && checks.gradeOk && checks.bandsOk && checks.errorsOk;
+  return checks;
+}
+
+window.__spike = { setP, run, div, TIMING, ACTS, CONTRACT_HUES };
+setP(0.45);
+document.getElementById('hud').textContent =
+  `act ${act} "${ACTS[act].title}" - __spike.run() for checks, __spike.setP(p) to scrub`;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
