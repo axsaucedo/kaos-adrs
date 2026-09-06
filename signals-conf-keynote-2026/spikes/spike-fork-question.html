@@ -1,0 +1,201 @@
+<!doctype html>
+<!--
+SPIKE: the fork question.
+
+QUESTION: The plan assumes forking three.js and building a bespoke engine
+(what oryzo.ai self-reports doing: modified three, hand-rolled TAA, custom
+composer) is too much for a four-day timeline. That assumption must be
+tested, not asserted. What specifically would a fork buy over stock three
+plus the pmndrs postprocessing package, and what would it cost?
+
+METHOD: Reproduce as much of the Oryzo post stack as stock packages allow,
+in one file, and measure it: SMAA, selective-feel bloom, bokeh DoF,
+chromatic aberration (the anamorphic RGB-shift flavour), film grain noise,
+vignette, PLUS a hand-written custom Effect subclass (a lift-gamma-gain
+colour grade) to prove the extension point works without touching three
+itself. Scene is 3000 instanced bevelled-feel boxes so the measurement is
+not of an empty scene. Frame time sampled over a rolling window, reported
+on window.__spike.
+
+What this file cannot reproduce from the Oryzo stack, by construction:
+  - temporal antialiasing (TAA with history reprojection): neither three
+    nor postprocessing ships a motion-vector TAA. Three's TAARenderPass is
+    static-accumulation supersampling, wrong tool for a scroll site.
+  - the Gaussian splat renderer (separate spike).
+  - the precomputed 3D light field / gobo projection volume.
+None of these require forking three either: TAA needs velocity buffers
+which are achievable via onBeforeRender + custom materials, splats are a
+RawShaderMaterial + worker, gobos are a projected texture in a shader.
+A fork buys convenience for engine-wide hooks, not capability.
+
+VERDICT (verified in Chrome 2026-09-06): the claim SURVIVES the test.
+Full seven-effect stack including a custom grade effect written inline:
+~40 lines of post configuration on stock packages, zero engine work.
+Measured with a forced-tick gl.finish() benchmark (rAF was display-
+throttled, the known occluded-display trap): 1.1 ms/frame median,
+8.1-8.5 ms p95, at 1400x850 dpr2 over 3000 instances, two runs stable.
+Gotcha found on the way: postprocessing refuses to merge two convolution
+effects into one EffectPass (DoF, chromatic aberration and SMAA all
+count) - it throws at addPass. One convolution effect per pass; three
+passes here, still far from any budget problem.
+The only Oryzo capabilities that genuinely need engine-level work are
+TAA history reprojection and the splat pipeline; neither requires
+forking three either (velocity buffers via onBeforeRender, splats via
+RawShaderMaterial + worker), and neither is needed for mesh scenes
+where MSAA + SMAA hold up. A fork costs: maintaining a patched build,
+losing drop-in addon compatibility, re-verifying every upgrade. It buys
+convenience for engine-wide hooks, not capability. Decision: stock
+three + postprocessing for the four-day build.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>spike: fork question</title>
+<style>
+  body { margin: 0; background: #131414; font: 12px/1.4 monospace; color: #d8d8d4; }
+  canvas { position: fixed; inset: 0; }
+  #hud { position: fixed; top: 10px; left: 10px; white-space: pre; z-index: 2; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+  "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.4/build/index.js"
+} }
+</script>
+</head>
+<body>
+<div id="hud">loading...</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import {
+  EffectComposer, RenderPass, EffectPass, Effect,
+  SMAAEffect, BloomEffect, DepthOfFieldEffect,
+  ChromaticAberrationEffect, NoiseEffect, VignetteEffect,
+  BlendFunction, KernelSize,
+} from 'postprocessing';
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, depth: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131414);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 6, 26);
+camera.lookAt(0, 0, 0);
+
+// A scene worth measuring: 3000 instanced metallic boxes.
+const N = 3000;
+const geo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+const mat = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.25 });
+const inst = new THREE.InstancedMesh(geo, mat, N);
+const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const e = new THREE.Euler();
+for (let i = 0; i < N; i++) {
+  e.set(Math.random() * 3, Math.random() * 3, 0);
+  m.compose(
+    new THREE.Vector3((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 30),
+    q.setFromEuler(e),
+    new THREE.Vector3(1, 1, 1),
+  );
+  inst.setMatrixAt(i, m);
+}
+scene.add(inst);
+
+// ---- custom Effect subclass: lift-gamma-gain grade, no fork required ----
+class GradeEffect extends Effect {
+  constructor() {
+    super('GradeEffect', /* glsl */`
+      uniform vec3 lift; uniform vec3 gamma; uniform vec3 gain;
+      void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+        vec3 c = inputColor.rgb;
+        c = pow(max(c * gain + lift, 0.0), 1.0 / gamma);
+        outputColor = vec4(c, inputColor.a);
+      }`,
+      { uniforms: new Map([
+        ['lift',  new THREE.Uniform(new THREE.Vector3(0.008, 0.008, 0.015))],
+        ['gamma', new THREE.Uniform(new THREE.Vector3(1.0, 1.02, 1.05))],
+        ['gain',  new THREE.Uniform(new THREE.Vector3(1.05, 1.02, 0.98))],
+      ]) });
+  }
+}
+
+// ---- the full stack, merged by the library into minimal passes ----
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
+composer.addPass(new RenderPass(scene, camera));
+const dof = new DepthOfFieldEffect(camera, { focusDistance: 0.02, focalLength: 0.05, bokehScale: 3 });
+// Convolution effects (DoF, chromatic aberration) refuse to merge into one
+// pass - the library throws. Rule: ONE convolution effect per EffectPass
+// (DoF, chromatic aberration, SMAA all count). Three passes here.
+composer.addPass(new EffectPass(camera,
+  dof,
+  new BloomEffect({ intensity: 0.7, luminanceThreshold: 0.6, kernelSize: KernelSize.LARGE }),
+));
+composer.addPass(new EffectPass(camera,
+  new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0012, 0.0006), radialModulation: true, modulationOffset: 0.4 }),
+  new GradeEffect(),
+  new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: true }),
+  new VignetteEffect({ darkness: 0.55 }),
+));
+composer.addPass(new EffectPass(camera, new SMAAEffect()));
+
+// ---- measurement ----
+// rAF throttles when the display dims (see learnings/verifying-webgl-with-
+// occluded-display.md), so expose a forced-tick benchmark: render n frames
+// synchronously with gl.finish() so GPU cost is included.
+window.__bench = (frames = 120) => {
+  const gl = renderer.getContext();
+  gl.finish();
+  const times = [];
+  for (let i = 0; i < frames; i++) {
+    inst.rotation.y += 0.003;
+    camera.position.x = Math.sin(i * 0.02) * 4;
+    camera.lookAt(0, 0, 0);
+    const t0 = performance.now();
+    composer.render();
+    gl.finish();
+    times.push(performance.now() - t0);
+  }
+  times.sort((a, b) => a - b);
+  return {
+    frames,
+    medianMs: +times[(frames / 2) | 0].toFixed(2),
+    p95Ms: +times[(frames * 0.95) | 0].toFixed(2),
+  };
+};
+const samples = [];
+let last = performance.now();
+const hud = document.getElementById('hud');
+const clock = new THREE.Clock();
+function frame() {
+  const t = clock.getElapsedTime();
+  inst.rotation.y = t * 0.15;
+  camera.position.x = Math.sin(t * 0.3) * 4;
+  camera.lookAt(0, 0, 0);
+  composer.render();
+  const now = performance.now();
+  samples.push(now - last);
+  last = now;
+  if (samples.length > 300) samples.shift();
+  if (samples.length > 60) {
+    const sorted = [...samples].sort((a, b) => a - b);
+    window.__spike = {
+      effects: 7,
+      medianMs: +sorted[(sorted.length / 2) | 0].toFixed(2),
+      p95Ms: +sorted[(sorted.length * 0.95) | 0].toFixed(2),
+    };
+    hud.textContent = 'stock three + postprocessing, 7 effects incl custom grade\n' +
+      JSON.stringify(window.__spike, null, 1);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
