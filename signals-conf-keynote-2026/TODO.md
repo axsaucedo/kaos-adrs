@@ -104,6 +104,16 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Printable preflight ritual written: site-v4/PREFLIGHT.md
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
 - [ ] HANDOFF to engine owner (minor): the chain scene carries its story weakly from a still and at distance - actor stamps at 0.18 opacity are near-invisible on a projector; consider one notch up
+
+## Dress rehearsal findings (watched start to finish; learnings/dress-rehearsal.md) - engine handoffs, priority order
+
+- [ ] Ledger block same-ness: seven consecutive scenes share one identical blue radial glow (same size, position, tint) - the watched deck's biggest problem; vary per scene or shift per act via the grade
+- [ ] Spans collapse endgame reads as a RENDERING FAILURE to a viewer: pure-black rectangle with a partial outline on an empty frame; the box needs to read as an object (fill, edge treatment, or its label) at full progress
+- [ ] Citadel is off-palette: raw warm terracotta brick, flat-lit, in a cool graded deck - needs grade integration (desaturate/cool) or restaged lighting
+- [ ] Act structure does not read without captions: no divider, palette shift, or rhythm change at act boundaries (outline has act dividers; not built yet)
+- [ ] All scene handovers dip through the same near-black beat; the incidents entry holds a single faint line for a full beat - vary the transition language or shorten the dips
+- [ ] Hero and citadel each hold ~7 percent of total scroll with no development in their second half - candidates for the timing cut
+- [ ] Outro is placeholder; the talk currently ends by petering out on the seventh glow scene
 - [ ] Regenerate fallback frames after every content change and once more the night before (python3 tools/export_fallback.py against the final build) - stale fallback is worse than none
 - [ ] Final hand pass on the stage browser: one full scroll on the presenting laptop, plugged in, caffeinate -dis, Do Not Disturb, Cmd+0 zoom, other GPU apps closed, page loaded and warmed before walking on
 - [ ] Rehearse the ten-second fallback drill once
