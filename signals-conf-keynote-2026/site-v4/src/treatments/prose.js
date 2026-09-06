@@ -96,17 +96,28 @@ export function drawProseArt({
 
 export function createProseScene({
   seed = 1, palette = DUSK, side = 'left', columnW = 0.42,
-  width = 12, height = 12, cameraTravel = 1.2, cameraZ = 8, horizon = 0.55,
+  cameraTravel = 1.2, cameraZ = 8, horizon = 0.55,
+  fovDeg = 40, aspect = 16 / 9,
 } = {}) {
   const art = drawProseArt({ seed, palette, side, columnW, horizon });
-  const h2 = horizon + 0.11, h3 = horizon + 0.23;
+  // Frustum-fit the planes to the DEEPEST layer so no plane edge can enter
+  // the frame (the spike found width 12 left the sky short at 16:9).
+  const deepest = -6;
+  const dist = cameraZ - deepest;
+  const height = 2 * dist * Math.tan((fovDeg * Math.PI) / 360) * 1.05;
+  const width = height * aspect;
+  // Bands: each nearer layer extends to the art's BOTTOM, overlapping the
+  // farther one only inside solid ridge fill, where duplication is
+  // invisible - that is the multiplane rule that kills depth seams. The
+  // overlap is deliberate, hence allowOverlap.
+  const hMid = horizon + 0.23, hNear = horizon + 0.37;
   const stack = createFlatArtStack({
     art: art.canvas, width, height, cameraTravel, cameraZ,
     layers: [
-      { z: -6, band: [0, h2] },                                  // sky + far ridge
-      { z: -3, band: [h2, h3], segments: 24,
+      { z: deepest, band: [0, hMid] },                     // sky, sun, far ridge
+      { z: -3, band: [hMid - 0.01, 1], allowOverlap: true, segments: 24,
         relief: (x0, y0) => (y0 < 0 ? 0.9 * Math.abs(Math.sin(x0 * 0.9)) : 0) },
-      { z: 0, band: [h3, 1], segments: 24,
+      { z: 0, band: [hNear - 0.01, 1], allowOverlap: true, segments: 24,
         relief: (x0, y0) => (y0 < -1 ? 1.5 * Math.abs(Math.sin(x0 * 1.6)) : 0) },
     ],
   });

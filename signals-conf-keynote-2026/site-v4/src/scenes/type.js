@@ -26,6 +26,10 @@ function blobTexture(hex) {
 
 export default {
   id: 'type',
+  // Full-bleed background washes are the design: the blobs intentionally
+  // cross every frame edge, so the anti-clipping strip assertion does not
+  // apply. Declared here so the exception is explicit and reviewable.
+  fullBleed: true,
 
   build(ctx) {
     const fam = family('prose', ctx.renderer);

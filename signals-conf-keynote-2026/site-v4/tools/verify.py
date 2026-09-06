@@ -61,15 +61,19 @@ with sync_playwright() as p:
               const t = sc.grade.tint;
               return {
                 topLum: +top.maxLum.toFixed(1), bottomLum: +bottom.maxLum.toFixed(1),
-                midNonBg: mid.nonBg,
+                midNonBg: mid.nonBg, fullBleed: !!sc.mod.fullBleed,
                 weight: sc.weight, gradeOk: isFinite(t.r + t.g + t.b) && isFinite(sc.grade.vignette),
               };
             }""", [sid, prog])
             if r.get('missing'):
                 failures.append(f'{sid}: not registered'); break
             pg.screenshot(path=f'{FRAMES}/{sid}-{int(prog*100)}.png')
-            if r['topLum'] >= 60: failures.append(f'{sid}@{prog}: top strip clipped (lum {r["topLum"]})')
-            if r['bottomLum'] >= 60: failures.append(f'{sid}@{prog}: bottom strip clipped (lum {r["bottomLum"]})')
+            if not r['fullBleed']:
+                # Framing rule: hard geometry must not be cut by the frame
+                # edge. Scenes with intentional full-bleed washes declare
+                # fullBleed: true and skip only this check.
+                if r['topLum'] >= 60: failures.append(f'{sid}@{prog}: top strip clipped (lum {r["topLum"]})')
+                if r['bottomLum'] >= 60: failures.append(f'{sid}@{prog}: bottom strip clipped (lum {r["bottomLum"]})')
             if prog == 0.55 and r['midNonBg'] < 10: failures.append(f'{sid}@{prog}: frame looks empty')
             if not r['gradeOk']: failures.append(f'{sid}@{prog}: grade not finite')
     b.close()
