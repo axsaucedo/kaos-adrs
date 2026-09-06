@@ -69,6 +69,8 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Spike: asymmetric snap padding (verdict: capture windows equal the paddings, escape asymmetry 2x, and the naive exponential pull yanks at 1418 px/s until capped at scroll-comfort speed; see learnings/pacing-mechanisms.md)
 - [x] Spike: two-rate camera shake (verdict: rate ratio 2.2 measured, channels independent at r=0.042, amplitudes are sub-notice idle life; see learnings/pacing-mechanisms.md)
 - [x] Spike: gobo projected light on the slow (1.0,0.3,2.0) spring tap - the last distinctive Oryzo mechanism (verdict: SpotLight.map projects it outright, light keeps moving 2.73s after the crisp layer settles; see learnings/gobo-projected-light.md)
+- [x] Spike: prose-family worked example (verdict: the inherited 8930eac work was NOT sound - its own 4 checks passed but the slice-line trap was live, 12 art edges in the far/mid overlap band ghosting under parallax, plus a border leak under camera yaw; fixed with per-layer canvases and overscan, all 6 checks green; see learnings/prose-treatment.md)
+- [x] Re-verify inherited pacing spikes after the agent handover (both reproduce their recorded numbers exactly: shake 25/55 crossings ratio 2.2 corr 0.042, snap 320/90 capture, 2.01x escape, arrival capped 250 px/s)
 - [x] Spike: compose modular_fort_01 kit parts into an assembled citadel (verdict: code composition works, ~25 lines, seams pass numerically, explosion drops in unchanged; walls run along local Z and the gate is a half-length thin piece; see learnings/citadel-code-composition.md)
 
 ## Treatments (spike track output, awaiting integration by the engine owner)
@@ -76,6 +78,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] `site-v4/src/treatments/explode.js` - attach()-safe exploded view; collectAssemblyParts guards the parent-node-vs-primitive trap
 - [x] `site-v4/src/treatments/citadel.js` - kit composition with per-part addressability, seam audit, and conduitAnchors() for the act-2 burn-out
 - [x] `site-v4/src/treatments/flat-art.js` - planar-projected art on low-poly relief; band-overlap guard and travel-proportional oversizing built in
+- [x] `site-v4/src/treatments/prose.js` - prose family default: per-layer canvas art (no slice-line duplication by construction), quiet type column, 3 contrast-verified palettes x 2 sides x seeds, GRAIN params; CLEARED for the engine to build the 16 prose scenes on (`createProseScene({seed, side, palette})`, slide camera by `.cameraTravel`, copy in `.typeColumn`)
 - [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open)
 
 ## Assets
