@@ -14,7 +14,7 @@ function card(w, h, color, intensity, position, lookAt) {
   return mesh;
 }
 
-function buildStudioScene({ keyTint = 0xffffff, keyIntensity = 14, ambient = 0x0a0a0a } = {}) {
+function buildStudioScene({ keyTint = 0xffffff, keyIntensity = 20, ambient = 0x17191c } = {}) {
   const scene = new THREE.Scene();
 
   // Dark room shell so metals get dark intervals between highlights.
@@ -28,9 +28,9 @@ function buildStudioScene({ keyTint = 0xffffff, keyIntensity = 14, ambient = 0x0
   // Broad key, high and to the left.
   scene.add(card(9, 6, keyTint, keyIntensity, new THREE.Vector3(-6, 8, 4), origin));
   // Narrow strip light to trace edges, low right, cooler.
-  scene.add(card(12, 0.8, 0xdfe8ff, 22, new THREE.Vector3(7, 1.5, -5), origin));
+  scene.add(card(12, 0.8, 0xdfe8ff, 30, new THREE.Vector3(7, 1.5, -5), origin));
   // Weak warm fill from behind camera.
-  scene.add(card(7, 5, 0xfff1dd, 3, new THREE.Vector3(0, 2, 11), origin));
+  scene.add(card(7, 5, 0xfff1dd, 6, new THREE.Vector3(0, 2, 11), origin));
   // Tiny hot slit overhead for a sharp specular kick.
   scene.add(card(0.5, 5, 0xffffff, 40, new THREE.Vector3(1, 11, 0), origin));
 

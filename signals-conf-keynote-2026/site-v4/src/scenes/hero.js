@@ -41,7 +41,7 @@ export default {
     const slab = new THREE.Mesh(
       new RoundedBoxGeometry(3.2, 0.62, 3.2, 5, 0.09),
       new THREE.MeshStandardMaterial({
-        color: 0xb5b8bd, metalness: 1.0, roughness: 0.28, envMap: env,
+        color: 0xb5b8bd, metalness: 1.0, roughness: 0.28, envMap: env, envMapIntensity: 1.5,
       })
     );
     group.add(slab);

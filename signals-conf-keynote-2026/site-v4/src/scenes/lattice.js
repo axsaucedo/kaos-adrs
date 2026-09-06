@@ -13,7 +13,7 @@ const SERIES = [
   ['2025 Q1', 177.7], ['2025 Q2', 209.2], ['2025 Q3', 215.0],
   ['2025 Q4', 246.8], ['2026 Q1', 319.8],
 ];
-const UNIT = 8; // millions of pushes per cube
+const UNIT = 20; // millions of pushes per cube
 const AGENTIC_FROM = 7; // 2025 Q2 onward gets the accent
 
 let mesh, group, channels, rises;
@@ -30,6 +30,8 @@ export default {
 
   build(ctx) {
     group = new THREE.Group();
+    group.scale.setScalar(0.85);
+    group.position.y = 0.4;
     ctx.root.add(group);
 
     const env = studioEnvironment(ctx.renderer, 'act1');
@@ -58,7 +60,7 @@ export default {
         const a = (col / SERIES.length) * 0.7 + (row / n) * 0.22;
         rises.push({
           x: col * 0.62 - spanX / 2,
-          y: row * 0.5 - 2.2,
+          y: row * 0.5 - 2.6,
           window: [a, Math.min(a + 0.28, 1)],
         });
         mesh.setColorAt(i, col >= AGENTIC_FROM ? accent : steel);
@@ -75,7 +77,7 @@ export default {
     // Four required parameters on every channel, per layer.
     channels = channelGroup({
       build:  { window: [0.06, 0.72], ease: 'linear',       lag: 0.10, travel: 1 },
-      dolly:  { window: [0.00, 1.00], ease: 'sineInOut',    lag: 0.28, travel: 3.0 },
+      dolly:  { window: [0.00, 1.00], ease: 'sineInOut',    lag: 0.28, travel: 1.5 },
       orbit:  { window: [0.00, 1.00], ease: 'smootherstep', lag: 0.50, travel: 0.45 },
       settle: { window: [0.55, 0.95], ease: 'smoothstep',   lag: 0.18, travel: 0.12 },
     });
@@ -92,7 +94,7 @@ export default {
     for (let i = 0; i < rises.length; i++) {
       const r = rises[i];
       const t = eases.smootherstep(clamp01((b - r.window[0]) / (r.window[1] - r.window[0])));
-      dummy.position.set(r.x, -2.2 + (r.y + 2.2) * t, 0);
+      dummy.position.set(r.x, -2.6 + (r.y + 2.6) * t, 0);
       const s = 0.001 + t * 0.999;
       dummy.scale.setScalar(s);
       dummy.updateMatrix();
@@ -101,14 +103,15 @@ export default {
     mesh.instanceMatrix.needsUpdate = true;
 
     // Camera dolly and a slow wide orbit at very different rates.
-    ctx.camera.position.z = 12 - channels.v('dolly');
+    ctx.camera.position.z = 12.5 - channels.v('dolly');
     group.rotation.y = -0.22 + channels.v('orbit');
     group.rotation.x = channels.v('settle');
 
     // Background wobble tap: the whole lattice drifts a little with the
     // pointer, late and loose.
     group.position.x = ctx.pointerX.tap('wobble').value * 0.25;
-    group.position.y = -ctx.pointerY.tap('wobble').value * 0.15;
+    // keep the build-time y offset while adding pointer wobble
+    group.position.y = 0.4 - ctx.pointerY.tap('wobble').value * 0.15;
   },
 
   dispose() {

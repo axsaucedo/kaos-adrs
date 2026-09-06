@@ -35,6 +35,7 @@ export class Experience {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
+    this.renderer.setClearColor(0x131414, 1);
 
     // One shared world; each scene owns a root group inside it.
     this.world = new THREE.Scene();
@@ -79,6 +80,7 @@ export class Experience {
     // Frame stats for verification: sustained frame time across a scroll.
     this.stats = { frames: 0, totalMs: 0, worstMs: 0, samples: [] };
     window.__frameStats = this.stats;
+    window.__xp = this; // debug handle for headless verification
 
     window.addEventListener('resize', () => this.resize());
     this.resize();
