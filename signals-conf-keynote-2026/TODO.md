@@ -52,11 +52,11 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Code-mode span collapse: nine-span waterfall swallowed by one opaque execute_code box (pixel-asserted: only the 2px edge outline survives)
 - [x] Delegation chain (3.10): actor token stamped per hop, principal fades to 0.18 opacity (asserted headless via Playwright)
 - [ ] Verify incident-mirror and new scenes by feel in the real browser once the tab group is uncontended
-- [ ] The incident mirror: the same curve inverted into the outage series
-- [ ] Code-mode span collapse: nine spans becoming one opaque execute_code
+- [x] The incident mirror: the same curve inverted into the outage series
+- [x] Code-mode span collapse: nine spans becoming one opaque execute_code
 - [ ] Delegation chain with actor tokens stamped per hop
-- [ ] The reconcile loop assembling, observability drawn as its sensing half
-- [ ] One exploded assembly from Poly Haven `modular_fort_01` as the citadel
+- [x] The reconcile loop assembling, observability drawn as its sensing half (split ring: aluminum actuating half, accent sensing half, five sensor spokes drawing in; passes the house verifier)
+- [x] One exploded assembly from Poly Haven `modular_fort_01` as the citadel (composed via treatments/citadel, assembled on scroll via treatments/explode, seam audit clean, house verifier green; per-segment conduit burn-out still open for act 2)
 
 ## Spikes
 
@@ -76,7 +76,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] `site-v4/src/treatments/explode.js` - attach()-safe exploded view; collectAssemblyParts guards the parent-node-vs-primitive trap
 - [x] `site-v4/src/treatments/citadel.js` - kit composition with per-part addressability, seam audit, and conduitAnchors() for the act-2 burn-out
 - [x] `site-v4/src/treatments/flat-art.js` - planar-projected art on low-poly relief; band-overlap guard and travel-proportional oversizing built in
-- [ ] Integration: engine owner wires treatments into scenes (explode/citadel into the act-2 marquee, flat-art as the non-metal family default)
+- [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open)
 
 ## Assets
 
@@ -101,6 +101,6 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 
 ## Findings queued from the orchestrator's own passes
 
-- [ ] Add the missing third spring tap. The spike found the engine implements two of Oryzo's three pointer followers but not the slow underdamped one (f 1.0, z 0.3, r 2.0 - 45.6 percent overshoot, 2.07 s settle). That tap is the depth-layering trick, and it is precisely the mechanism behind the owner's request that background things move at a different pace and arrive late. Missing it means the engine can produce multi-rate motion but not the specific lateness he responded to.
-- [ ] Friction tuning is off by roughly an order of magnitude. The spring spike found the engine's spring implementation verbatim-correct against the reference, but measured our velocity-friction swing at about 12x the Oryzo effect. The mechanism is right and the tuning is wrong, which is the good version of that problem. Retune against the measured reference rather than by feel, then judge by hand. The spike gives the target: Oryzo's coefficient change buys only about 7 percent extra coast, ours buys 80 percent, so start at the measured number and narrow toward lambda 9-to-7.5 if hard flicks feel floaty.
-- [ ] Reconcile the two verification loops. The engine track asserts on sampled pixels, the spike track verifies numerically in a live tab, and they have drifted into different habits. Pick the stronger of the two and write it up as the house method, so a scene cannot be called done under the weaker one.
+- [x] Add the missing third spring tap - CORRECTION: the tap was never missing. TUNINGS.wobble = (1.0, 0.3, 2.0) has been registered on both pointer inputs since round 1, measured then at 46 percent overshoot and ~2 s settle (learnings/motion-spine-tunings.md), and consumed by lattice, incidents, type and chain. What WAS missing versus the reference is a light-like consumer of its lateness: the hero scene now drives a gobo glow plane through the wobble tap (2.6 units of travel on a far layer), and the reconcile scene rides it too. The spike audited the tap as absent; re-audit welcome, but measure against src/core/spring.js TUNINGS first.
+- [x] Friction retuned to the measured reference: lambda swing now 9.0 -> 8.3 (~7-8 percent extra coast on a hard flick, matching the reference's ~7). Narrow toward 7.5 only if the live feel pass says hard flicks feel dead.
+- [x] Reconcile the two verification loops: the house method is BOTH numeric and pixel assertions per scene, implemented as site-v4/tools/verify.py (headless Playwright) and written up in learnings/house-verification-method.md. It caught frame clipping in both new marquee scenes on its first run.
