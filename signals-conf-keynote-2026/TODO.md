@@ -117,7 +117,13 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
 - [x] HANDOFF to engine owner (measured, no longer minor): chain stamps - DONE, opacity 1.0 (transparent dropped) and tube 0.035 applied in scenes/chain.js. Swept in spike-chain-stamp-visibility.html: opacity is the only lever at projector distance (tube width has zero effect sub-pixel), 'one notch up' measures insufficient (49/255 vs token 70), full opacity matches the token which is the right semantic (each stamp IS the token re-minted). The 0.18 in the rehearsal note is the PRINCIPAL's deliberate fade - leave it. See learnings/projector-distance-visibility.md
 
-## Assembly (round 1 done 2026-09-07)
+## Assembly (round 1 done 2026-09-07; merge round 1 done 2026-09-07)
+
+- [x] MERGE R1: v3's 44-entry screenplay ported as data (site-v4/src/data/screenplay.js) - copy, layout variants Ll/Lr/Lc/Lf/Lw, per-slide vh runways, act labels, per-act hue. All 44 slides render with words on them; the 28 without built scenes fall back to their family default treatment. Verified on the contact sheet (44 frames, real GPU) and headless: zero console errors.
+- [x] MERGE R1: v3 navigation ported (src/core/nav.js) - left/right slide, up/down act, rest points at settled reveal offsets, spring snap gravity on Lenis, input cancels the pull. Verified headless: arrows step rest points both ways, act jumps land on dividers, gravity settles 3300 -> 3177.
+- [x] MERGE R1: copy layer (src/core/copy-layer.js) - --p reveals, counters, six chart fx (ig draw-on, incident morph, code-mode collapse, reconcile loop, step, cold-open minis)
+- [x] D4 added to the talk (act-4 slides 4.1/4.2 exist now via screenplay + fracture/web defaults)
+- [ ] MERGE R2 candidates: divider redesign (owner: horrendous - own round); prose default's white blob sits over copy on quote slides (2.6/3.6/5.6 area); live feel pass on arrows + gravity vs Lenis wheel; per-scene camera work for the 28 fallback slides
 
 - [x] Six dev-named scenes renamed to slide ids (lattice->1.1, incidents->2.1, citadel->2.4, spans->3.3, chain->3.10, reconcile->5.2); tools follow
 - [x] DOM assembled in talk order (16 scenes: 0.1 0.2 1.1 1.2 2.1 2.4 2.7 3.3 3.5 3.7 3.10 3.11 3.12 5.2 5.3 5.6); hero/type retired behind ?demo=1
