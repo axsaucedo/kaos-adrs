@@ -27,6 +27,8 @@
     main { position: relative; z-index: 1; }
     section { min-height: 100vh; }
     .scene { height: 320vh; position: relative; }
+    /* Act dividers: one scroll flick, about a third of a scene's window. */
+    .scene.divider { height: 120vh; }
     .pin { position: sticky; top: 0; height: 100vh; display: flex;
            flex-direction: column; justify-content: flex-end; padding: 6vh 7vw; pointer-events: none; }
     /* Section labels feed the global #caption; never rendered in place. */

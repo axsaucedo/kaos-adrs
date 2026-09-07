@@ -266,12 +266,13 @@ export class Experience {
     this.camera.rotation.x = -this.look.y;
 
     // Scenes: pick the dominant one to render, update near ones, blend grades.
-    let best = null, bestW = -1;
+    let best = null, bestW = -1, second = null;
     const gradeEntries = [];
     for (const s of this.scenes) {
       s.weight = this.sceneWeight(s);
       if (s.weight > 0) gradeEntries.push({ profile: s.grade, weight: s.weight });
-      if (s.weight > bestW) { bestW = s.weight; best = s; }
+      if (s.weight > bestW) { second = best; bestW = s.weight; best = s; }
+      else if (s.weight > (second?.weight ?? 0)) { second = s; }
       const near = s.progress > 0 && s.progress < 1;
       if (near || s.weight > 0) s.mod.update(s.progress, dt, s.ctx);
     }
@@ -279,7 +280,17 @@ export class Experience {
     // there or the caption sticks on whichever scene registered first - the
     // stale "slide 0.1 / ledger" the dress rehearsal saw under the close.
     if (bestW <= 0) best = null;
-    for (const s of this.scenes) s.root.visible = s === best && s.weight > 0;
+    // Overlay scenes (the act dividers) break the one-visible-root rule in
+    // both directions: their fullscreen shutter draws whenever they have any
+    // weight (so the sweep enters OVER the outgoing scene), and while one is
+    // dominant the runner-up scene stays visible beneath it - the shutter
+    // needs content on both sides to cover and reveal.
+    for (const s of this.scenes) {
+      s.root.visible =
+        (s === best && s.weight > 0) ||
+        (s.mod.overlay && s.weight > 0) ||
+        (best?.mod.overlay === true && s === second && s.weight > 0);
+    }
     this.activeScene = best;
     if (best !== this.captionScene) {
       this.captionScene = best;

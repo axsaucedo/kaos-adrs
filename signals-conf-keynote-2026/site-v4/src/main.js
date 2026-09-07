@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { Experience } from './core/experience.js';
 import { mountGrain } from './core/grain.js';
 import { family, defaultTreatment, FAMILIES } from './core/families.js';
@@ -13,6 +14,7 @@ import title from './scenes/title.js';
 import { PROSE_SCENES } from './scenes/prose-batch.js';
 import { LEDGER_SCENES } from './scenes/ledger-batch.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createDivider, ACTS } from './treatments/divider.js';
 
 const xp = Experience.get();
 mountGrain(xp);
@@ -24,13 +26,52 @@ const outro = main.querySelector('.outro');
 // The talk, in slide order. 16 of the outline's 44 slides have scenes; the
 // gaps are deliberate - this round exists to see the arc formed by what is
 // built, not to paper over what is not.
+// Act dividers (the hue shutter, treatments/divider.js) sit before each
+// act's first scene. D4 is deliberately absent: there are no act-4 scenes
+// yet, so it would land back to back with D5 - two shutters with nothing
+// between them. Add it when 4.1/4.2 exist.
 const TALK_ORDER = [
   '0.1', '0.2',
-  '1.1', '1.2',
-  '2.1', '2.4', '2.7',
-  '3.3', '3.5', '3.7', '3.10', '3.11', '3.12',
-  '5.2', '5.3', '5.6',
+  'D1', '1.1', '1.2',
+  'D2', '2.1', '2.4', '2.7',
+  'D3', '3.3', '3.5', '3.7', '3.10', '3.11', '3.12',
+  'D5', '5.2', '5.3', '5.6',
 ];
+
+// A divider is an overlay scene: its fullscreen shutter draws over the
+// neighbouring scenes (engine keeps the runner-up visible beneath it), it
+// never dips (dipFloor 1 - the divider REPLACES the handover dip), and its
+// grade profile is mutated per frame from gradeAt(p) so the act tint ramps
+// in under cover of the sweep, per learnings/act-divider.md.
+const makeDividerScene = (id, act) => ({
+  id,
+  overlay: true,
+  dipFloor: 1,
+  build(ctx) {
+    this.div = createDivider({ act });
+    ctx.root.add(this.div.mesh);
+    this.gradeProfile = {
+      tint: new THREE.Color('#ffffff'), tintStrength: 0,
+      contrast: 1.0, vignette: 0.15, lift: 0.0,
+    };
+    this.t = 0;
+  },
+  update(p, dt) {
+    this.t += dt;
+    this.div.update(p, this.t);
+    const g = this.div.gradeAt(p);
+    this.gradeProfile.tint.copy(g.tint);
+    this.gradeProfile.tintStrength = g.tintStrength;
+  },
+  dispose() { this.div.dispose(); },
+});
+
+const DIVIDERS = {
+  D1: makeDividerScene('D1', 1),
+  D2: makeDividerScene('D2', 2),
+  D3: makeDividerScene('D3', 3),
+  D5: makeDividerScene('D5', 5),
+};
 
 const STATIC_MODS = {
   '0.2': title, '1.1': lattice, '2.1': incidents, '2.4': citadel,
@@ -48,7 +89,13 @@ const sectionFor = (id) => {
   el = document.createElement('section');
   el.className = 'scene';
   el.dataset.scene = id;
-  if (proseById[id]) {
+  if (DIVIDERS[id]) {
+    // Short window - about a third of a scene's - so the whole divider is
+    // one scroll flick, per the treatment's sequencing notes.
+    el.className = 'scene divider';
+    const act = DIVIDERS[id].id.slice(1);
+    el.innerHTML = `<div class="pin"><div class="label">act ${act} / ${ACTS[act].title.toLowerCase()}</div></div>`;
+  } else if (proseById[id]) {
     const { label, copyHTML } = proseById[id];
     el.innerHTML = `<div class="pin prose-pin">${copyHTML}<div class="label">${label}</div></div>`;
   } else {
@@ -93,7 +140,7 @@ if (params.has('gallery')) {
   main.querySelector('[data-scene="hero"]')?.remove();
   main.querySelector('[data-scene="type"]')?.remove();
   for (const id of TALK_ORDER) {
-    const mod = STATIC_MODS[id] || ledgerById[id] || proseById[id]?.mod;
+    const mod = DIVIDERS[id] || STATIC_MODS[id] || ledgerById[id] || proseById[id]?.mod;
     if (!mod) throw new Error(`talk order names unknown scene "${id}"`);
     main.insertBefore(sectionFor(id), outro);
     xp.register(mod);
