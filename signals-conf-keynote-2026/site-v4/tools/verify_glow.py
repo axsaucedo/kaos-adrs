@@ -14,7 +14,7 @@ import json, os, sys
 sys.path.insert(0, os.path.expanduser('~/.pyenv/versions/3.12.4/lib/python3.12/site-packages'))
 from playwright.sync_api import sync_playwright
 
-LEDGER = ['0.1', '1.2', '2.7', '3.5', '3.7', '3.11', '5.3']
+LEDGER = ['1.1', '2.6', '3.5', '3.7', '3.11', '5.3']
 failures = []
 
 with sync_playwright() as p:

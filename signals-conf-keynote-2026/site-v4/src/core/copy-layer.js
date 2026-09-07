@@ -40,6 +40,7 @@ function fxIG(sc, p) {
   l.style.strokeDashoffset = igLen.ig * (1 - d);
   sc.querySelector('#igArea').setAttribute('opacity', clamp((p - 0.45) / 0.2, 0, 1));
   sc.querySelector('#igChip').setAttribute('opacity', clamp((p - 0.62) / 0.1, 0, 1));
+  fxCold(sc, p); // the anchor minis on 1.3 draw on with the main line
 }
 function fxMorph(sc, p) {
   const l = sc.querySelector('#moLine'); if (!l) return;

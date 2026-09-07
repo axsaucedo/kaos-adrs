@@ -1,4 +1,4 @@
-// Slide 0.2 - Title. The first REAL prose-family scene: sixteen of the
+// Slide 0.1 - Title (outline v3 numbering). The first REAL prose-family scene: sixteen of the
 // forty-four scenes belong to this family, more than any other, and until
 // now nothing consumed the verified treatment (the type proof scene rolls
 // its own blobs). This is the reference wiring the other fifteen copy:
@@ -13,7 +13,7 @@ import { createProseScene, DUSK } from '../treatments/prose.js';
 let prose, channels, copy;
 
 export default {
-  id: '0.2',
+  id: '0.1',
   // The drawn landscape is full-bleed by design; the strip assertion does
   // not apply, same declaration as the type scene's washes.
   fullBleed: true,

@@ -26,7 +26,7 @@ const RED = new THREE.Color('#ff5a6e');
 const GREEN = new THREE.Color('#5ee6a0');
 
 export default {
-  id: '1.1',
+  id: '1.3',
 
   build(ctx) {
     group = new THREE.Group();

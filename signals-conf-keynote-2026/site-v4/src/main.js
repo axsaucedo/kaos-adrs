@@ -75,7 +75,7 @@ const DIVIDERS = {
 };
 
 const STATIC_MODS = {
-  '0.2': title, '1.1': lattice, '2.1': incidents, '2.4': citadel,
+  '0.1': title, '1.3': lattice, '1.4': incidents, '2.3': citadel,
   '3.3': spans, '3.10': chain, '5.2': reconcile,
 };
 const ledgerById = Object.fromEntries(LEDGER_SCENES.map((m) => [m.id, m]));

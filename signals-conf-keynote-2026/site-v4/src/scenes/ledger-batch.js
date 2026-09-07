@@ -1,4 +1,4 @@
-// The six remaining ledger scenes, each a config over the family generator.
+// The ledger scenes (outline v3 ids; the v2 cold-open scene is retired), each a config over the family generator.
 // Data provenance is noted per scene; numbers come from the outline and the
 // verified 2D site content.
 
@@ -13,23 +13,11 @@ const STEEL = new THREE.Color('#8b9096');
 const DIM = new THREE.Color('#3a3d40');
 
 export const LEDGER_SCENES = [
-  // 0.1 Record Acceleration - the cold-open sliver of the pushes series
-  // (same verified Innovation Graph numbers as 1.1, scaled to cubes).
-  makeLedgerScene({
-    id: '0.1', label: 'record acceleration',
-    layout: 'columns', data: [4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 16],
-    accent: (col) => (col >= 7 ? GREEN : null),
-    unit: 0.36, camera: { move: 'dolly', travel: 1.6, lag: 0.26 },
-    rhythm: { window: [0.1, 0.7], lag: 0.1, perItem: 0.6 },
-    glow: { tint: { inner: 'rgba(140,200,230,0.34)', outer: 'rgba(120,180,215,0.10)' },
-            size: [7, 7], pos: [-1.2, -0.6, -6], opacity: 0.30 },
-  }),
-
-  // 1.2 Who's writing it - Uber 70%+, Zalando 33 percent auto-approved,
-  // Nadella 20-30, Pichai >30 (outline slide 1.2). Rows of ten cells,
+  // 1.1 The race to the top (was v2 slide 1.2) - Uber 70%+, Zalando 33 percent auto-approved,
+  // Nadella 20-30, Pichai >30 (outline v3 slide 1.1). Rows of ten cells,
   // filled to the share.
   makeLedgerScene({
-    id: '1.2', label: "who's writing it",
+    id: '1.1', label: 'the race to the top',
     layout: 'rows', data: [10, 10, 10, 10],
     accent: (row, c) => (c < [7, 3.3, 3, 3][row] ? GREEN : DIM),
     unit: 0.5, gap: 0.2, camera: { move: 'track', travel: 1.8, lag: 0.34 },
@@ -38,11 +26,11 @@ export const LEDGER_SCENES = [
             size: [14, 6], pos: [0.8, -1.2, -6.5], opacity: 0.30 },
   }),
 
-  // 2.7 The pattern - four failures, three columns, every telemetry cell a
+  // 2.6 The pattern (was v2 slide 2.7) - four failures, three columns, every telemetry cell a
   // no. Matrix: col 0 the failure (steel), col 1 visibility (red, the no),
   // col 2 the reason (blue).
   makeLedgerScene({
-    id: '2.7', label: 'the pattern',
+    id: '2.6', label: 'the pattern',
     // Four failures, and every one invisible to existing telemetry. The
     // matrix of present cubes said the opposite of the slide (the point is
     // what telemetry does NOT see); as a field with four holes, the failures

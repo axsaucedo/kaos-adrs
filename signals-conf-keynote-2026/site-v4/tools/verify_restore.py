@@ -9,7 +9,7 @@ check and still reads as a broken talk. Run with the dev server on :5199.
 import json, sys
 from playwright.sync_api import sync_playwright
 
-SCENES = sys.argv[1:] or ['2.1', '0.1']
+SCENES = sys.argv[1:] or ['1.4', '1.1']
 THRESHOLD = 3.0  # mean abs channel diff; identical runs measure ~0
 
 FRAME = """((sid) => { const xp=window.__xp, gl=xp.renderer.getContext();

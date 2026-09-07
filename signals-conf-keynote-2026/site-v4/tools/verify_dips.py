@@ -36,17 +36,17 @@ with sync_playwright() as p:
           return +xp.canvas.style.opacity;
         }""", [a, bname])
 
-    d = {'1.1->2.1': swap_opacity('1.1', '2.1'),
-         '0.1->1.2': swap_opacity('0.1', '1.2'),
-         '2.7->D3': swap_opacity('2.7', 'D3')}
+    d = {'1.3->1.4': swap_opacity('1.3', '1.4'),
+         '1.1->1.2': swap_opacity('1.1', '1.2'),
+         '2.6->D3': swap_opacity('2.6', 'D3')}
     b.close()
 
-if d['1.1->2.1'] < 0.3:
-    failures.append(f"incidents entry dips to black again ({d['1.1->2.1']})")
-if d['0.1->1.2'] < 0.25:
-    failures.append(f"ledger block dips to black again ({d['0.1->1.2']})")
-if d['2.7->D3'] < 0.8:
-    failures.append(f"divider boundary dips - the shutter must replace the dip ({d['2.7->D3']})")
+if d['1.3->1.4'] < 0.3:
+    failures.append(f"incidents entry dips to black again ({d['1.3->1.4']})")
+if d['1.1->1.2'] < 0.25:
+    failures.append(f"ledger block dips to black again ({d['1.1->1.2']})")
+if d['2.6->D3'] < 0.8:
+    failures.append(f"divider boundary dips - the shutter must replace the dip ({d['2.6->D3']})")
 if errs:
     failures.append(f'page errors: {errs[:3]}')
 

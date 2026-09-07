@@ -1,32 +1,33 @@
-// The 44 outline scenes assigned to the five visual families. This is the
-// durable map phases 3 and 4 build against; ../01-outline.md is the source
-// of the slide ids. Change here, not ad hoc in scenes.
+// The 44 outline-v3 scenes assigned to the five visual families. This is
+// the durable map phases 3 and 4 build against; ../01-outline.md is the
+// source of the slide ids (v3 numbering: title 0.1, lattice chart 1.3,
+// incident chart 1.4, act 2 six slides). Change here, not ad hoc in scenes.
 
 export const SCENE_FAMILIES = {
   // Cold open
-  '0.1': 'ledger',   // Record Acceleration - the innovation-graph cold open
-  '0.2': 'prose',    // Title
-  '0.3': 'prose',    // Who's telling you this
+  '0.1': 'prose',    // Title
+  '0.2': 'prose',    // Who's telling you this
   'D1': 'prose',     // Act divider
 
-  // Act 1 - Three situations
-  '1.1': 'ledger',   // Throughput exploded - the lattice marquee
-  '1.2': 'ledger',   // Who's writing it - share-of-code series
-  '1.3': 'prose',    // The platform's own words - a quote beat
-  '1.4': 'artifact', // And it doesn't run on your laptop - the machinery
-  '1.5': 'web',      // The half that hasn't arrived - agents talking
-  '1.6': 'web',      // Agents running the whole lifecycle - the chain
-  '1.7': 'artifact', // Every guardrail, bespoke - custom parts
+  // Act 1 - Where we are
+  '1.1': 'ledger',   // The race to the top - share-of-code rows
+  '1.2': 'ledger',   // Not just code - data-agent adoption stats
+  '1.3': 'ledger',   // The fastest acceleration - the lattice marquee
+  '1.4': 'fracture', // PRs up. Incidents up. - the incident mirror
+  '1.5': 'artifact', // Work left the laptop - the machinery
+  '1.6': 'web',      // One shared memory - agents around one store
+  '1.7': 'web',      // The automated world - beyond our industry
+  '1.8': 'web',      // Agents running the whole lifecycle
+  '1.9': 'artifact', // What it took to run that safely - custom parts
   'D2': 'prose',
 
   // Act 2 - The new failure modes
-  '2.1': 'fracture', // The other line - the incident curve
-  '2.2': 'fracture', // April 23
-  '2.3': 'web',      // Connected everything, part 1
-  '2.4': 'web',      // Connected everything, part 2
-  '2.5': 'fracture', // The swarm
-  '2.6': 'prose',    // The quote
-  '2.7': 'ledger',   // The pattern - the taxonomy table as evidence
+  '2.1': 'fracture', // April 23
+  '2.2': 'web',      // The workplace we just wired up, part 1
+  '2.3': 'web',      // The workplace we just wired up, part 2 - citadel
+  '2.4': 'fracture', // The swarm
+  '2.5': 'prose',    // The quote
+  '2.6': 'ledger',   // The pattern - failures as absence in the field
   'D3': 'prose',
 
   // Act 3 - The broken contracts
@@ -45,12 +46,12 @@ export const SCENE_FAMILIES = {
   '3.12': 'prose',   // The refrain
   'D4': 'prose',
 
-  // Act 4 - Outage or improvement
+  // Act 4 - MLOps already told us
   '4.1': 'fracture', // Outage or improvement? - the ambiguous step
   '4.2': 'web',      // The bottom of the funnel
   'D5': 'prose',
 
-  // Act 5 - Forward look + handoff
+  // Act 5 - The way forward
   '5.1': 'artifact', // SRE solved this shape before - the controller
   '5.2': 'artifact', // The diagram - the photographed hero
   '5.3': 'ledger',   // The ladder and its mirror - levels as data
@@ -62,4 +63,4 @@ export const SCENE_FAMILIES = {
 
 const counts = {};
 for (const f of Object.values(SCENE_FAMILIES)) counts[f] = (counts[f] || 0) + 1;
-export const FAMILY_COUNTS = counts; // ledger 8, artifact 6, web 8, fracture 6, prose 16
+export const FAMILY_COUNTS = counts;
