@@ -105,7 +105,7 @@ const FUNNEL = `<svg viewBox="0 0 980 300" style="max-width:760px">
 function mini(end, label, d) {
   const dd = [8, 10, 9, 12, 14, 13, 16, 15, 19, 22, 21, 26, 25, 31, 30, 38, 46, 62, 88];
   const Wd = 300, Hd = 190, pad = 18, P = pts(dd, Wd, Hd, pad);
-  return `<div class="rv" style="--d:${d};flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+  return `<div class="rv" style="--d:${d};flex:0 0 218px;max-width:218px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
     <span style="color:var(--ink-66);font-size:15px">${label}</span><span style="font-family:'Geist Mono',monospace;background:var(--accent);color:#0f100f;border-radius:4px;padding:2px 9px;font-size:14px">${end}</span></div>
     <svg viewBox="0 0 ${Wd} ${Hd}"><path d="${pathOf(P)} L ${P[18][0]} ${Hd - pad} L ${P[0][0]} ${Hd - pad} Z" fill="rgba(94,230,160,.12)"/>
     <path class="drawme" d="${pathOf(P)}" fill="none" stroke="#5ee6a0" stroke-width="2.4"/>

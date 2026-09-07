@@ -238,15 +238,17 @@ export function defaultTreatment(fam, root) {
     g2.scale.setScalar(1.15);
     hero = g2;
   } else if (fam.name === 'prose') {
-    // Two soft color blobs far back; typography lives in the DOM above.
+    // Two faint color wells pushed to the frame edges, far back - ambience
+    // only. The first cut sat them behind centred quote copy at 0.4 opacity
+    // and read as a smudge under the words; typography owns the centre.
     const g2 = new THREE.Group();
-    [[-4, -1, -14, fam.accent], [4, 1.4, -17, new THREE.Color('#5ee6a0')]].forEach(
+    [[-9.5, -3.6, -16, fam.accent], [9.5, 4.2, -19, new THREE.Color('#5ee6a0')]].forEach(
       ([x, y, z, col]) => {
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(12, 12),
           new THREE.MeshBasicMaterial({
             map: blobTexture(col), transparent: true, depthWrite: false,
-            blending: THREE.AdditiveBlending, opacity: 0.4,
+            blending: THREE.AdditiveBlending, opacity: 0.16,
           }));
         m.position.set(x, y, z);
         g2.add(m);
