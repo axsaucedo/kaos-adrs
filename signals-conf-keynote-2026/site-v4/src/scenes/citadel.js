@@ -14,7 +14,7 @@ import { createExplosion, radialOffsets } from '../treatments/explode.js';
 let group, explosion, channels, ready = false;
 
 export default {
-  id: 'citadel',
+  id: '2.4',
 
   build(ctx) {
     const fam = family('fracture', ctx.renderer);

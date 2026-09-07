@@ -21,7 +21,7 @@ const TRAIL_Y = -1.7;
 let group, nodes, drops, legLines, legRods, thread, token, stamps, channels;
 
 export default {
-  id: 'chain',
+  id: '3.10',
 
   build(ctx) {
     const fam = family('web', ctx.renderer);

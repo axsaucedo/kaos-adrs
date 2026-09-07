@@ -13,7 +13,7 @@ const N = 9;
 let group, bars, box, edges, boxGlow, channels;
 
 export default {
-  id: 'spans',
+  id: '3.3',
 
   build(ctx) {
     const fam = family('web', ctx.renderer);

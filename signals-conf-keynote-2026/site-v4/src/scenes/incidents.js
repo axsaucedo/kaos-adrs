@@ -24,7 +24,7 @@ const CEIL = 2.6; // ceiling line the columns hang from
 let mesh, group, channels, drops;
 
 export default {
-  id: 'incidents',
+  id: '2.1',
   // The lattice hands over into this scene as one continuous story (the
   // same curve inverted); a full dip left a single faint line on black for
   // a whole beat. Dim to 45 percent instead of dipping out.

@@ -33,17 +33,17 @@ with sync_playwright() as p:
           return +xp.canvas.style.opacity;
         }""", [a, bname])
 
-    d = {'lattice->incidents': swap_opacity('lattice', 'incidents'),
+    d = {'1.1->2.1': swap_opacity('1.1', '2.1'),
          '0.1->1.2': swap_opacity('0.1', '1.2'),
-         'hero->spans': swap_opacity('hero', 'spans')}
+         '2.7->3.3': swap_opacity('2.7', '3.3')}
     b.close()
 
-if d['lattice->incidents'] < 0.3:
-    failures.append(f"incidents entry dips to black again ({d['lattice->incidents']})")
+if d['1.1->2.1'] < 0.3:
+    failures.append(f"incidents entry dips to black again ({d['1.1->2.1']})")
 if d['0.1->1.2'] < 0.25:
     failures.append(f"ledger block dips to black again ({d['0.1->1.2']})")
-if d['hero->spans'] > 0.2:
-    failures.append(f"act-scale handover lost its full dip ({d['hero->spans']})")
+if d['2.7->3.3'] > 0.2:
+    failures.append(f"act-scale handover lost its full dip ({d['2.7->3.3']})")
 if errs:
     failures.append(f'page errors: {errs[:3]}')
 

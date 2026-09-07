@@ -26,7 +26,7 @@ const RED = new THREE.Color('#ff5a6e');
 const GREEN = new THREE.Color('#5ee6a0');
 
 export default {
-  id: 'lattice',
+  id: '1.1',
 
   build(ctx) {
     group = new THREE.Group();

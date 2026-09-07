@@ -19,9 +19,9 @@ with sync_playwright() as p:
           for (let i = 0; i < ticks; i++) xp.tick(performance.now()/1000 + i*0.0167, 16.7);
         }""", [sid, progress, ticks])
 
-    drive('chain', 0.62)
+    drive('3.10', 0.62)
     pg.screenshot(path=f'{SP}/chain-mid.png')
-    drive('chain', 0.92, 200)
+    drive('3.10', 0.92, 200)
     pg.screenshot(path=f'{SP}/chain-end.png')
 
     result = pg.evaluate("""() => {
@@ -38,7 +38,7 @@ with sync_playwright() as p:
           if (g > 120 && g > r*1.5 && g > bl*1.2) green++;
         }
       }
-      const sc = xp.scenes.find(s => s.mod.id === 'chain');
+      const sc = xp.scenes.find(s => s.mod.id === '3.10');
       const principal = sc.ctx.root.children[0].children[0].material.opacity;
       return { greenPx: green, principalOpacity: +principal.toFixed(2) };
     }""")

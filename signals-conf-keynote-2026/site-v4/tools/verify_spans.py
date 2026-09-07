@@ -24,7 +24,7 @@ with sync_playwright() as p:
     r = pg.evaluate("""() => {
       const xp = window.__xp; const gl = xp.renderer.getContext();
       for (const s of xp.scenes) s.progress = 0;
-      const sc = xp.scenes.find(s => s.mod.id === 'spans');
+      const sc = xp.scenes.find(s => s.mod.id === '3.3');
       sc.progress = 0.95;
       for (let i = 0; i < 200; i++) xp.tick(performance.now()/1000 + i*0.0167, 16.7);
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;

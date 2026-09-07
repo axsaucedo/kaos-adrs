@@ -19,7 +19,7 @@ function arc(material, start, length) {
 }
 
 export default {
-  id: 'reconcile',
+  id: '5.2',
 
   build(ctx) {
     const fam = family('artifact', ctx.renderer);
