@@ -165,3 +165,12 @@ round on this project.
 
 - [ ] The prose palette mix. Three prose scenes are wired as a comparison - DUSK title, NIGHT refrain, DAWN close - and sixteen of forty-four scenes are assigned to that family. NIGHT sits closest to the deck's near-black language; DUSK and DAWN bring warm skies nothing else has. Thirteen scenes are blocked on this and should stay blocked.
 - [ ] Where the fifteen minutes come from. The timing audit ranks cuts but says trims alone reach about 53 minutes, so this needs a structural decision. Cuts should happen before the citation patch is applied, or the morning goes on slides that will not survive.
+
+## Feel-pass verdicts from the coordinator, 2026-09-07 ~02:30
+
+Both scenes were read at full size from the contact frames during a window when
+rendering was briefly available. Both were built to argue their scene's point
+through form, and the question was whether the argument survives being looked at.
+
+- [ ] 2.7 DOES NOT READ AS ABSENCE, and the specific worry was right. The intent is a telemetry field with holes carved out, rimmed red where coverage stops, so the failures exist only as absence. What it actually reads as is a grid of dark cubes with red cubes scattered through it - the red reads as PRESENCE, highlighted cells, which is the opposite of the intended argument. The gaps are ambiguous against the field's tilt, so they read as perspective rather than as deliberate holes, and the whole thing is close enough to "some cells failed to load" to be a problem. The idea is still the best one on the build; the execution inverts it. Suggestions: make the holes large and unmistakably rectangular rather than scattered single-cell gaps, and consider whether the rim wants to be a thin edge around a void rather than a filled red cube, since a filled cube can only ever read as a thing that is there.
+- [ ] Chain reads as a line graph with a stray underline, not yet as custody. The good part works: the wake genuinely thickens behind the token and thins ahead, so chain-behind-is-record reads. What does not is the relationship between the path and the trail row - the green row below sits visually disconnected, so it reads as an unrelated axis rather than as the ledger the stamps descend into. Also very sparse: a lot of empty frame for one idea. Worth trying the trail row much closer to the path, or literally beneath each node, so the descent is short enough to be seen as a descent.
