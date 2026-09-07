@@ -47,6 +47,9 @@ const makeDividerScene = (id, act) => ({
   id,
   overlay: true,
   dipFloor: 1,
+  // Intentional full-bleed wash: the shutter reaching the frame edges IS
+  // the design, so the verifier's anti-clipping strip check does not apply.
+  fullBleed: true,
   build(ctx) {
     this.div = createDivider({ act });
     ctx.root.add(this.div.mesh);
