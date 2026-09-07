@@ -5,7 +5,10 @@ Every scene handover used to dip through the same near-black beat; the
 incidents entry held a single faint line on black for a full beat. Scenes
 may declare dipFloor so continuous-story handovers only dim. This asserts
 the three transition languages stay distinct at the swap moment:
-full dip (act-scale), shallow dip (ledger block), dim handover (incidents).
+shallow dip (ledger block), dim handover (incidents), and NO dip at act
+boundaries - the divider hue shutter replaced the act-scale full dip
+outright (learnings/act-divider.md: additive, never dark), so the third
+assertion is that the canvas stays bright across a divider boundary.
 
 Run with the dev server up on :5199. Exit 1 on any failure.
 """
@@ -35,15 +38,15 @@ with sync_playwright() as p:
 
     d = {'1.1->2.1': swap_opacity('1.1', '2.1'),
          '0.1->1.2': swap_opacity('0.1', '1.2'),
-         '2.7->3.3': swap_opacity('2.7', '3.3')}
+         '2.7->D3': swap_opacity('2.7', 'D3')}
     b.close()
 
 if d['1.1->2.1'] < 0.3:
     failures.append(f"incidents entry dips to black again ({d['1.1->2.1']})")
 if d['0.1->1.2'] < 0.25:
     failures.append(f"ledger block dips to black again ({d['0.1->1.2']})")
-if d['2.7->3.3'] > 0.2:
-    failures.append(f"act-scale handover lost its full dip ({d['2.7->3.3']})")
+if d['2.7->D3'] < 0.8:
+    failures.append(f"divider boundary dips - the shutter must replace the dip ({d['2.7->D3']})")
 if errs:
     failures.append(f'page errors: {errs[:3]}')
 
