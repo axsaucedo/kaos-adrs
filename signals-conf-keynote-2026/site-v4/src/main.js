@@ -1,7 +1,12 @@
 import * as THREE from 'three';
+import gsap from 'gsap';
 import { Experience } from './core/experience.js';
 import { mountGrain } from './core/grain.js';
 import { family, defaultTreatment, FAMILIES } from './core/families.js';
+import { SCENE_FAMILIES } from './core/scene-families.js';
+import { SCREENPLAY, HUES } from './data/screenplay.js';
+import { updateCopy } from './core/copy-layer.js';
+import { mountNav } from './core/nav.js';
 import lattice from './scenes/lattice.js';
 import incidents from './scenes/incidents.js';
 import hero from './scenes/hero.js';
@@ -23,20 +28,11 @@ const params = new URLSearchParams(location.search);
 const main = document.querySelector('main');
 const outro = main.querySelector('.outro');
 
-// The talk, in slide order. 16 of the outline's 44 slides have scenes; the
-// gaps are deliberate - this round exists to see the arc formed by what is
-// built, not to paper over what is not.
-// Act dividers (the hue shutter, treatments/divider.js) sit before each
-// act's first scene. D4 is deliberately absent: there are no act-4 scenes
-// yet, so it would land back to back with D5 - two shutters with nothing
-// between them. Add it when 4.1/4.2 exist.
-const TALK_ORDER = [
-  '0.1', '0.2',
-  'D1', '1.1', '1.2',
-  'D2', '2.1', '2.4', '2.7',
-  'D3', '3.3', '3.5', '3.7', '3.10', '3.11', '3.12',
-  'D5', '5.2', '5.3', '5.6',
-];
+// The talk order and the copy now come from one place: the screenplay
+// (src/data/screenplay.js), v3's 44-entry manifest ported as data. Where a
+// built three.js scene exists for a slide id it renders; everywhere else the
+// slide's family default treatment composes the background, so every slide
+// has words on it and none looks broken.
 
 // A divider is an overlay scene: its fullscreen shutter draws over the
 // neighbouring scenes (engine keeps the runner-up visible beneath it), it
@@ -69,10 +65,12 @@ const makeDividerScene = (id, act) => ({
   dispose() { this.div.dispose(); },
 });
 
+// D4 exists now that the screenplay carries act-4 slides (4.1, 4.2).
 const DIVIDERS = {
   D1: makeDividerScene('D1', 1),
   D2: makeDividerScene('D2', 2),
   D3: makeDividerScene('D3', 3),
+  D4: makeDividerScene('D4', 4),
   D5: makeDividerScene('D5', 5),
 };
 
@@ -83,26 +81,37 @@ const STATIC_MODS = {
 const ledgerById = Object.fromEntries(LEDGER_SCENES.map((m) => [m.id, m]));
 const proseById = Object.fromEntries(PROSE_SCENES.map((e) => [e.mod.id, e]));
 
-// Find the static section for an id, or create one for the batch scenes.
-// insertBefore MOVES an existing element, so iterating TALK_ORDER both
-// creates and orders: the DOM section order is what drives ScrollTrigger.
-const sectionFor = (id) => {
-  let el = main.querySelector(`[data-scene="${id}"]`);
-  if (el) return el;
-  el = document.createElement('section');
-  el.className = 'scene';
-  el.dataset.scene = id;
-  if (DIVIDERS[id]) {
-    // Short window - about a third of a scene's - so the whole divider is
-    // one scroll flick, per the treatment's sequencing notes.
+// Fallback scene for a slide with no built three.js scene yet: the family
+// default treatment, so the slide still has a composed, moving background.
+const makeFallbackScene = (id) => {
+  const famName = SCENE_FAMILIES[id] || 'prose';
+  return {
+    id,
+    build(ctx) {
+      const fam = family(famName, ctx.renderer);
+      this.gradeProfile = fam.grade;
+      this.treatment = defaultTreatment(fam, ctx.root);
+    },
+    update(p, dt, ctx) { this.treatment.update(p, dt, ctx); },
+    dispose() {},
+  };
+};
+
+// Build one section per screenplay entry: the stage carries the slide copy
+// (the v3 layer, reveals driven by --p), the hidden label feeds the caption.
+const sectionOf = (entry) => {
+  const el = document.createElement('section');
+  el.dataset.scene = entry.id;
+  if (entry.div) {
     el.className = 'scene divider';
-    const act = DIVIDERS[id].id.slice(1);
-    el.innerHTML = `<div class="pin"><div class="label">act ${act} / ${ACTS[act].title.toLowerCase()}</div></div>`;
-  } else if (proseById[id]) {
-    const { label, copyHTML } = proseById[id];
-    el.innerHTML = `<div class="pin prose-pin">${copyHTML}<div class="label">${label}</div></div>`;
+    el.innerHTML = `<div class="pin"><div class="label">act ${entry.div} / ${entry.name.toLowerCase()}</div></div>`;
   } else {
-    el.innerHTML = `<div class="pin"><div class="label">slide ${id} / ledger</div></div>`;
+    el.className = `scene ${entry.L || 'Ll'}`;
+    el.style.height = entry.vh + 'vh';
+    if (entry.fx) el.dataset.fx = entry.fx;
+    el.innerHTML =
+      `<div class="stage">${entry.act ? `<p class="rv eyebrow" style="--d:0">${entry.act}</p>` : ''}${entry.h}</div>` +
+      `<div class="label">slide ${entry.id}${entry.act ? ' · ' + entry.act : ''}</div>`;
   }
   return el;
 };
@@ -131,23 +140,52 @@ if (params.has('gallery')) {
 } else if (params.has('demo')) {
   // ?demo=1: the engine demos retired from the narrative (hero is still the
   // best-looking frame in the build; type is the multi-rate drift study).
-  // Kept whole so they can be judged - or brought back - at any time.
-  main.querySelectorAll('.scene').forEach((el) => {
-    if (el.dataset.scene !== 'hero' && el.dataset.scene !== 'type') el.remove();
-  });
   xp.register(hero);
   xp.register(type);
 } else {
   // The talk. Hero and type are engine demos, not slides: drop their
-  // sections, then build every narrative section in slide order.
+  // sections, then build every screenplay section in slide order.
   main.querySelector('[data-scene="hero"]')?.remove();
   main.querySelector('[data-scene="type"]')?.remove();
-  for (const id of TALK_ORDER) {
-    const mod = DIVIDERS[id] || STATIC_MODS[id] || ledgerById[id] || proseById[id]?.mod;
-    if (!mod) throw new Error(`talk order names unknown scene "${id}"`);
-    main.insertBefore(sectionFor(id), outro);
+
+  const records = [];
+  for (const entry of SCREENPLAY) {
+    const mod = DIVIDERS[entry.id] || STATIC_MODS[entry.id]
+      || ledgerById[entry.id] || proseById[entry.id]?.mod
+      || makeFallbackScene(entry.id);
+    const el = sectionOf(entry);
+    main.insertBefore(el, outro);
+    records.push({ entry, el, mod });
     xp.register(mod);
   }
+
+  // The copy layer: near sections get --p, counters and chart fx per frame.
+  // The act hue rides the frontmost slide (v3's --acc retarget).
+  const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  let curHue = '';
+  gsap.ticker.add(() => {
+    const h = innerHeight;
+    let frontmost = null;
+    for (const r of records) {
+      const rect = r.el.getBoundingClientRect();
+      if (rect.bottom < -h || rect.top > 2 * h) continue;
+      if (!r.entry.div) updateCopy(r.el, r.entry.fx);
+      if (rect.top < h * 0.5 && rect.bottom > h * 0.5) frontmost = r;
+    }
+    const hue = HUES[frontmost?.entry.hue || 'g'];
+    if (hue !== curHue) {
+      curHue = hue;
+      const [cr, cg, cb] = hexToRgb(hue);
+      const s = document.documentElement.style;
+      s.setProperty('--acc', hue);
+      s.setProperty('--acc-line', `rgba(${cr},${cg},${cb},.28)`);
+      s.setProperty('--acc-wash', `rgba(${cr},${cg},${cb},.07)`);
+    }
+  });
+
+  // Navigation: left/right slide, up/down act, spring snap gravity.
+  const sections = records.map((r) => r.el);
+  mountNav(xp, sections, (i) => !!records[i].entry.div);
 }
 
 // Compile every scene ahead of the playhead so first entry never hitches.
