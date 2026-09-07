@@ -91,7 +91,7 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] `site-v4/src/treatments/flat-art.js` - planar-projected art on low-poly relief; band-overlap guard and travel-proportional oversizing built in
 - [x] `site-v4/src/treatments/prose.js` - prose family default: per-layer canvas art (no slice-line duplication by construction), quiet type column, 3 contrast-verified palettes x 2 sides x seeds, GRAIN params; CLEARED for the engine to build the 16 prose scenes on (`createProseScene({seed, side, palette})`, slide camera by `.cameraTravel`, copy in `.typeColumn`)
 - [x] `site-v4/src/treatments/divider.js` - act divider hue shutter: per-act hues aligned to families.js, D2 red curtain, D3 five contract bands, gradeAt() palette handover, exported TIMING; spike-act-divider.html all green on all five acts (see learnings/act-divider.md)
-- [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open; divider needs its five short windows at act boundaries, replacing the standard dip there)
+- [~] Integration: engine owner wires treatments into scenes (explode+citadel wired into the citadel scene; flat-art as non-metal family default still open; divider WIRED 2026-09-07: D1/D2/D3/D5 as overlay scenes with short 120vh windows, dipFloor 1 replaces the dip, gradeAt feeds the blend; D4 deliberately absent until act-4 scenes exist, else it lands back to back with D5)
 
 ## Assets
 
@@ -116,6 +116,14 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Printable preflight ritual written: site-v4/PREFLIGHT.md
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
 - [x] HANDOFF to engine owner (measured, no longer minor): chain stamps - DONE, opacity 1.0 (transparent dropped) and tube 0.035 applied in scenes/chain.js. Swept in spike-chain-stamp-visibility.html: opacity is the only lever at projector distance (tube width has zero effect sub-pixel), 'one notch up' measures insufficient (49/255 vs token 70), full opacity matches the token which is the right semantic (each stamp IS the token re-minted). The 0.18 in the rehearsal note is the PRINCIPAL's deliberate fade - leave it. See learnings/projector-distance-visibility.md
+
+## Assembly (round 1 done 2026-09-07)
+
+- [x] Six dev-named scenes renamed to slide ids (lattice->1.1, incidents->2.1, citadel->2.4, spans->3.3, chain->3.10, reconcile->5.2); tools follow
+- [x] DOM assembled in talk order (16 scenes: 0.1 0.2 1.1 1.2 2.1 2.4 2.7 3.3 3.5 3.7 3.10 3.11 3.12 5.2 5.3 5.6); hero/type retired behind ?demo=1
+- [x] Act dividers D1/D2/D3/D5 integrated (hue shutter, overlay scenes)
+- [ ] D4 when act-4 material exists (4.1 outage-or-improvement, 4.2 funnel)
+- [ ] Round 2: judge the arc by feel, decide where the 32 missing slides hurt most
 
 ## Ledger form diversification (contact-sheet finding, deeper than the glow)
 
