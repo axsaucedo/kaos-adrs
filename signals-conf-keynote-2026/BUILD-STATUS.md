@@ -49,6 +49,17 @@ Four separate times tonight, a check passed while measuring the wrong thing: a s
 
 The rule that came out of it, and the reason the dress rehearsal was worth more than any test: **after a fix, ask whether it looks like it should, not whether something is on screen.** Everything a suite can check, it now checks. Everything it cannot, a person has to watch.
 
+## Where the overnight loop ended
+
+It ran from about 21:20 on 6 September to about 04:15 on 7 September: 124 commits, 12 scenes, 5 treatments, 9 verification tools, 26 learnings files, 15 spikes, 76 queue items closed.
+
+It stopped early rather than running to the eight hour mark, because the machine began sleeping every few minutes and killed three agents mid-response. Each sleep takes the GPU with it, so nothing can be verified while it happens, and this project's whole lesson is what unverified work costs here. The last agent died having got only as far as the right diagnosis, which is recorded below.
+
+**The two things worth picking up first**, both from looking at rendered frames rather than from any test, and both concerning the best ideas on the build:
+
+- **Slide 2.7 does not read as absence, and inverts its own argument.** It is meant to show failures as holes in a telemetry field, rimmed where coverage stops. It reads as a grid with red cubes scattered through it, because the rim cells are filled red instanced cubes and a filled cube can only ever read as a thing that is present. The marker for absence is made of presence. The concept is right; swap the filled rim cells for thin frame slabs around a genuine void, make the holes large and rectangular rather than scattered single cells, and consider flattening the field so a hole reads as a hole rather than as foreshortening.
+- **The chain half works.** The wake thickens behind the token and thins ahead, so record-behind and possibility-ahead lands. The trail row sits too far below the path to read as the ledger the stamps descend into. Move it close, or directly under each node.
+
 ## Where things are
 
 - `TODO.md` - the queue, with the current work at the top
