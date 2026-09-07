@@ -17,12 +17,50 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const xp = Experience.get();
 mountGrain(xp);
 
-// ?gallery=1 renders each family's defaultTreatment as its own scene: the
-// insurance policy view. Judge every family here before building scenes.
-if (new URLSearchParams(location.search).has('gallery')) {
-  const main = document.querySelector('main');
+const params = new URLSearchParams(location.search);
+const main = document.querySelector('main');
+const outro = main.querySelector('.outro');
+
+// The talk, in slide order. 16 of the outline's 44 slides have scenes; the
+// gaps are deliberate - this round exists to see the arc formed by what is
+// built, not to paper over what is not.
+const TALK_ORDER = [
+  '0.1', '0.2',
+  '1.1', '1.2',
+  '2.1', '2.4', '2.7',
+  '3.3', '3.5', '3.7', '3.10', '3.11', '3.12',
+  '5.2', '5.3', '5.6',
+];
+
+const STATIC_MODS = {
+  '0.2': title, '1.1': lattice, '2.1': incidents, '2.4': citadel,
+  '3.3': spans, '3.10': chain, '5.2': reconcile,
+};
+const ledgerById = Object.fromEntries(LEDGER_SCENES.map((m) => [m.id, m]));
+const proseById = Object.fromEntries(PROSE_SCENES.map((e) => [e.mod.id, e]));
+
+// Find the static section for an id, or create one for the batch scenes.
+// insertBefore MOVES an existing element, so iterating TALK_ORDER both
+// creates and orders: the DOM section order is what drives ScrollTrigger.
+const sectionFor = (id) => {
+  let el = main.querySelector(`[data-scene="${id}"]`);
+  if (el) return el;
+  el = document.createElement('section');
+  el.className = 'scene';
+  el.dataset.scene = id;
+  if (proseById[id]) {
+    const { label, copyHTML } = proseById[id];
+    el.innerHTML = `<div class="pin prose-pin">${copyHTML}<div class="label">${label}</div></div>`;
+  } else {
+    el.innerHTML = `<div class="pin"><div class="label">slide ${id} / ledger</div></div>`;
+  }
+  return el;
+};
+
+if (params.has('gallery')) {
+  // ?gallery=1: each family's defaultTreatment side by side - the insurance
+  // policy view. Judge every family here before building scenes.
   main.querySelectorAll('.scene').forEach((el) => el.remove());
-  const outro = main.querySelector('.outro');
   for (const name of Object.keys(FAMILIES)) {
     const sec = document.createElement('section');
     sec.className = 'scene';
@@ -40,35 +78,26 @@ if (new URLSearchParams(location.search).has('gallery')) {
       dispose() {},
     });
   }
-} else {
-  // Phase-4 batches register dynamically created sections, appended before
-  // the outro; final narrative ordering happens in the assembly phase.
-  const main = document.querySelector('main');
-  const outro = main.querySelector('.outro');
-  const addSection = (id, label, extraHTML = '', pinClass = 'pin') => {
-    const sec = document.createElement('section');
-    sec.className = 'scene';
-    sec.dataset.scene = id;
-    sec.innerHTML = `<div class="${pinClass}">${extraHTML}<div class="label">${label}</div></div>`;
-    main.insertBefore(sec, outro);
-  };
-  for (const mod of LEDGER_SCENES) {
-    addSection(mod.id, `slide ${mod.id} / ledger`);
-    xp.register(mod);
-  }
-  for (const { mod, label, copyHTML } of PROSE_SCENES) {
-    addSection(mod.id, label, copyHTML, 'pin prose-pin');
-    xp.register(mod);
-  }
-  xp.register(title);
-  xp.register(lattice);
-  xp.register(incidents);
+} else if (params.has('demo')) {
+  // ?demo=1: the engine demos retired from the narrative (hero is still the
+  // best-looking frame in the build; type is the multi-rate drift study).
+  // Kept whole so they can be judged - or brought back - at any time.
+  main.querySelectorAll('.scene').forEach((el) => {
+    if (el.dataset.scene !== 'hero' && el.dataset.scene !== 'type') el.remove();
+  });
   xp.register(hero);
-  xp.register(spans);
-  xp.register(chain);
-  xp.register(reconcile);
-  xp.register(citadel);
   xp.register(type);
+} else {
+  // The talk. Hero and type are engine demos, not slides: drop their
+  // sections, then build every narrative section in slide order.
+  main.querySelector('[data-scene="hero"]')?.remove();
+  main.querySelector('[data-scene="type"]')?.remove();
+  for (const id of TALK_ORDER) {
+    const mod = STATIC_MODS[id] || ledgerById[id] || proseById[id]?.mod;
+    if (!mod) throw new Error(`talk order names unknown scene "${id}"`);
+    main.insertBefore(sectionFor(id), outro);
+    xp.register(mod);
+  }
 }
 
 // Compile every scene ahead of the playhead so first entry never hitches.
