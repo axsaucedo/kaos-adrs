@@ -242,7 +242,7 @@ export function defaultTreatment(fam, root) {
     // only. The first cut sat them behind centred quote copy at 0.4 opacity
     // and read as a smudge under the words; typography owns the centre.
     const g2 = new THREE.Group();
-    [[-9.5, -3.6, -16, fam.accent], [9.5, 4.2, -19, new THREE.Color('#5ee6a0')]].forEach(
+    [[-9.5, -2.4, -17, fam.accent], [9.5, 2.8, -20, new THREE.Color('#5ee6a0')]].forEach(
       ([x, y, z, col]) => {
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(12, 12),
