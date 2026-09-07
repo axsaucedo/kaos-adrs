@@ -249,7 +249,15 @@ export class Experience {
     this.scrollVelNorm = velNorm;
     const w = clamp01(velNorm / 0.05);
     const lambda = this.frictionLambdaRest + (this.frictionLambdaFast - this.frictionLambdaRest) * w;
-    this.lenis.options.lerp = 1 - Math.exp(-lambda * dt);
+    // Lenis 1.3 dt-compensates its lerp internally (damp(x, y, lerp * 60,
+    // dt)), so it must be handed a per-60fps FRACTION, not a blend factor
+    // already cooked for this frame's dt. The old line pre-compensated too
+    // (1 - exp(-lambda * dt)), and composed the effective damping constant
+    // became ~60 * lambda * dt: proportional to frame time, so every frame
+    // pacing wobble modulated the scroll smoothing directly - measured as
+    // micro-jitter (roughness 0.96 -> 0.71 on the synthetic wheel probe) -
+    // and on a 120Hz display the smoothing ran at half the tuned strength.
+    this.lenis.options.lerp = lambda / 60;
 
     // Springs
     this.pointerX.update(dt);
