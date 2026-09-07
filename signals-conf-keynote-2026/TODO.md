@@ -149,3 +149,19 @@ The repetition in the ledger block is in the FORM, not the lighting: one idea (c
 - [x] Add the missing third spring tap - CORRECTION: the tap was never missing. TUNINGS.wobble = (1.0, 0.3, 2.0) has been registered on both pointer inputs since round 1, measured then at 46 percent overshoot and ~2 s settle (learnings/motion-spine-tunings.md), and consumed by lattice, incidents, type and chain. What WAS missing versus the reference is a light-like consumer of its lateness: the hero scene now drives a gobo glow plane through the wobble tap (2.6 units of travel on a far layer), and the reconcile scene rides it too. The spike audited the tap as absent; re-audit welcome, but measure against src/core/spring.js TUNINGS first.
 - [x] Friction retuned to the measured reference: lambda swing now 9.0 -> 8.3 (~7-8 percent extra coast on a hard flick, matching the reference's ~7). Narrow toward 7.5 only if the live feel pass says hard flicks feel dead.
 - [x] Reconcile the two verification loops: the house method is BOTH numeric and pixel assertions per scene, implemented as site-v4/tools/verify.py (headless Playwright) and written up in learnings/house-verification-method.md. It caught frame clipping in both new marquee scenes on its first run.
+
+## Paused 2026-09-07 ~01:30 - verification unavailable
+
+The display went to sleep, which took the Chrome extension, headless Playwright's
+renderer and one agent with it. The dev server still answers, which is the trap.
+Build work is paused rather than continued unverified; see
+`learnings/when-verification-is-unavailable.md` for why that trade is the right way
+round on this project.
+
+- [ ] On resume: confirm rendering works with `~/.pyenv/versions/3.12.4/bin/python3 spikes/contact_sheet.py` (dev server up). It refuses to run on a software renderer, so a sheet appearing at all means the path is trustworthy again.
+- [ ] Then: citadel first-entry hitch (initTexture on the nine fort textures, measured cold not warm), confirm no gltf-transform optimize in the pipeline, and the queued feel passes on 2.7's rim reveal and the chain's stamp descent.
+
+## Waiting on the owner, not on us
+
+- [ ] The prose palette mix. Three prose scenes are wired as a comparison - DUSK title, NIGHT refrain, DAWN close - and sixteen of forty-four scenes are assigned to that family. NIGHT sits closest to the deck's near-black language; DUSK and DAWN bring warm skies nothing else has. Thirteen scenes are blocked on this and should stay blocked.
+- [ ] Where the fifteen minutes come from. The timing audit ranks cuts but says trims alone reach about 53 minutes, so this needs a structural decision. Cuts should happen before the citation patch is applied, or the morning goes on slides that will not survive.
