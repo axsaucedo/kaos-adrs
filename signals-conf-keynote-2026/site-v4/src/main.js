@@ -19,7 +19,7 @@ import title from './scenes/title.js';
 import { PROSE_SCENES } from './scenes/prose-batch.js';
 import { LEDGER_SCENES } from './scenes/ledger-batch.js';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createDivider, ACTS } from './treatments/divider.js';
+import { createActPlate } from './core/act-plate.js';
 
 const xp = Experience.get();
 mountGrain(xp);
@@ -39,6 +39,9 @@ const outro = main.querySelector('.outro');
 // never dips (dipFloor 1 - the divider REPLACES the handover dip), and its
 // grade profile is mutated per frame from gradeAt(p) so the act tint ramps
 // in under cover of the sweep, per learnings/act-divider.md.
+// Divider identity comes from the screenplay entry, so the plate can
+// never drift from the manifest when the outline renumbers.
+const divEntry = (id) => SCREENPLAY.find((e) => e.id === id) || {};
 const makeDividerScene = (id, act) => ({
   id,
   overlay: true,
@@ -47,7 +50,8 @@ const makeDividerScene = (id, act) => ({
   // the design, so the verifier's anti-clipping strip check does not apply.
   fullBleed: true,
   build(ctx) {
-    this.div = createDivider({ act });
+    const e = divEntry(id);
+    this.div = createActPlate({ act, name: e.name || '', sub: e.sub || '' });
     ctx.root.add(this.div.mesh);
     this.gradeProfile = {
       tint: new THREE.Color('#ffffff'), tintStrength: 0,
