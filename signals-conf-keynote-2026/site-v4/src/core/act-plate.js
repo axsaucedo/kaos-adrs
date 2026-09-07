@@ -92,15 +92,17 @@ void main() {
               * smoothstep(uTrail - edge, uTrail + edge, d);
   if (cover < 0.003) discard;
 
-  // the plate: obsidian, a shade below the page ground, with a soft
-  // vertical sheen so it reads as a material, not a fill
-  vec3 col = vec3(0.052, 0.056, 0.056);
-  col *= 0.92 + 0.18 * pow(1.0 - abs(vUv.y - 0.62), 2.0);
+  // the plate: obsidian, just above the page ground, with a soft
+  // vertical sheen so it reads as a material, not a fill. Values are
+  // LINEAR - 0.010 linear renders near #191b1b through the output
+  // transform, a step above the #131414 page.
+  vec3 col = vec3(0.0095, 0.0105, 0.0105);
+  col *= 0.85 + 0.45 * pow(1.0 - abs(vUv.y - 0.62), 2.0);
   // corner falloff keeps the centre where the type is
   float r = distance(vUv * vec2(uAspect, 1.0), vec2(0.5 * uAspect, 0.5));
   col *= 1.0 - 0.35 * smoothstep(0.45, 1.05, r);
   // fine anodised grain
-  col += (hash(vUv * 917.0 + fract(uTime) ) - 0.5) * 0.016;
+  col += (hash(vUv * 917.0 + fract(uTime) ) - 0.5) * 0.006;
 
   vec4 ink = texture2D(uInk, vUv);
   vec4 meta = texture2D(uMeta, vUv);
@@ -151,7 +153,7 @@ function drawMeta(act, sub, hueCss) {
   x.font = '400 34px "Geist Mono", monospace';
   try { x.letterSpacing = '10px'; } catch (e) { /* older canvas */ }
   x.fillStyle = hueCss;
-  x.fillText(`ACT ${act} / 5`, cx + 5, 350);
+  x.fillText(`ACT ${act} / 5`, cx + 5, 120);
   // five index ticks under the name: the act's position in the talk,
   // colour as small saturated points
   const tw = 16, gap = 44, y0 = 838;
