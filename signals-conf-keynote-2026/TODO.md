@@ -117,13 +117,43 @@ Conventions: `[ ]` open, `[x]` done, `[~]` in progress, `[!]` blocked with the r
 - [x] Reproduction/polish decision: none of the remaining Oryzo effects (paint sim, TAA, light field) earns its cost with scenes being cut, not added; budget went to durability (see learnings/presentation-hardening.md)
 - [x] HANDOFF to engine owner (measured, no longer minor): chain stamps - DONE, opacity 1.0 (transparent dropped) and tube 0.035 applied in scenes/chain.js. Swept in spike-chain-stamp-visibility.html: opacity is the only lever at projector distance (tube width has zero effect sub-pixel), 'one notch up' measures insufficient (49/255 vs token 70), full opacity matches the token which is the right semantic (each stamp IS the token re-minted). The 0.18 in the rehearsal note is the PRINCIPAL's deliberate fade - leave it. See learnings/projector-distance-visibility.md
 
+## Outline reconciliation (done 2026-09-07 for outline v3; re-run whenever the owner edits 01-outline.md)
+
+The screenplay (site-v4/src/data/screenplay.js) is a 1:1 mirror of the outline's
+**On-slide** blocks, keyed by the outline's own slide ids. The outline is the
+source of truth for titles, bullets, stats, quotes and footnotes; where a slide
+has no On-slide entry for something, the screenplay's ported copy stands.
+
+To re-run cheaply after an outline edit:
+
+1. Diff the outline since the last reconcile commit (`git log --oneline -- 01-outline.md`),
+   read only the changed **On-slide** blocks, and patch the matching `h` fields
+   in screenplay.js. Slide ids now match the outline directly, so it is a
+   per-slide lookup, not a remap.
+2. If the outline RENUMBERS or adds/removes slides, the id maps must follow:
+   screenplay ids, `src/core/scene-families.js`, the built-scene ids
+   (`STATIC_MODS` in main.js plus each scene module's own `id:`), ledger-batch
+   ids, and the hardcoded ids in tools/verify_glow.py, verify_dips.py,
+   verify_restore.py. Grep the old id across src/ and tools/.
+3. Divider names/subtitles come from the screenplay entries (`name`, `sub`),
+   which main.js feeds to the act plate - so divider copy follows the manifest
+   automatically.
+4. Verify: `tools/verify.py` (all 44), then the contact sheet, then eyeball.
+
+v3 delta applied this round: title 0.2->0.1, bio 0.3->0.2, lattice 1.1->1.3,
+who's-writing 1.2->1.1, incidents 2.1->1.4, act 2 down one (citadel 2.4->2.3,
+pattern 2.7->2.6), old cold-open 0.1 and old quote slide 1.3 retired, new 1.2
+(Not just code) and 1.7 (The automated world) added, ~30 of 44 slides' copy
+updated from the outline.
+
 ## Assembly (round 1 done 2026-09-07; merge round 1 done 2026-09-07)
 
 - [x] MERGE R1: v3's 44-entry screenplay ported as data (site-v4/src/data/screenplay.js) - copy, layout variants Ll/Lr/Lc/Lf/Lw, per-slide vh runways, act labels, per-act hue. All 44 slides render with words on them; the 28 without built scenes fall back to their family default treatment. Verified on the contact sheet (44 frames, real GPU) and headless: zero console errors.
 - [x] MERGE R1: v3 navigation ported (src/core/nav.js) - left/right slide, up/down act, rest points at settled reveal offsets, spring snap gravity on Lenis, input cancels the pull. Verified headless: arrows step rest points both ways, act jumps land on dividers, gravity settles 3300 -> 3177.
 - [x] MERGE R1: copy layer (src/core/copy-layer.js) - --p reveals, counters, six chart fx (ig draw-on, incident morph, code-mode collapse, reconcile loop, step, cold-open minis)
 - [x] D4 added to the talk (act-4 slides 4.1/4.2 exist now via screenplay + fracture/web defaults)
-- [ ] MERGE R2 candidates: divider redesign (owner: horrendous - own round); prose default's white blob sits over copy on quote slides (2.6/3.6/5.6 area); live feel pass on arrows + gravity vs Lenis wheel; per-scene camera work for the 28 fallback slides
+- [x] Divider redesign: hue shutter replaced by the index plate (src/core/act-plate.js) - obsidian panel, act colour only as scoring line/rule/ticks/label, numeral + act name + outline subtitle in house type; same overlay/dipFloor/gradeAt contract, treatments/divider.js left untouched per instruction
+- [ ] MERGE R2 candidates: prose default's white blob sits over copy on quote slides (2.5/3.6/5.6 area); live feel pass on arrows + gravity vs Lenis wheel; per-scene camera work for the fallback slides
 
 - [x] Six dev-named scenes renamed to slide ids (lattice->1.1, incidents->2.1, citadel->2.4, spans->3.3, chain->3.10, reconcile->5.2); tools follow
 - [x] DOM assembled in talk order (16 scenes: 0.1 0.2 1.1 1.2 2.1 2.4 2.7 3.3 3.5 3.7 3.10 3.11 3.12 5.2 5.3 5.6); hero/type retired behind ?demo=1
