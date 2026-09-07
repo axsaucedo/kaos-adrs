@@ -153,7 +153,10 @@ updated from the outline.
 - [x] MERGE R1: copy layer (src/core/copy-layer.js) - --p reveals, counters, six chart fx (ig draw-on, incident morph, code-mode collapse, reconcile loop, step, cold-open minis)
 - [x] D4 added to the talk (act-4 slides 4.1/4.2 exist now via screenplay + fracture/web defaults)
 - [x] Divider redesign: hue shutter replaced by the index plate (src/core/act-plate.js) - obsidian panel, act colour only as scoring line/rule/ticks/label, numeral + act name + outline subtitle in house type; same overlay/dipFloor/gradeAt contract, treatments/divider.js left untouched per instruction
-- [ ] MERGE R2 candidates: prose default's white blob sits over copy on quote slides (2.5/3.6/5.6 area); live feel pass on arrows + gravity vs Lenis wheel; per-scene camera work for the fallback slides
+- [x] Prose default's white blob over quote copy - fixed: the two colour wells moved to the frame edges at 0.16 opacity, then pulled inside the verifier's 3 percent strips; prose fallback slides pass verify.py (2.5, 3.6, 5.4, 5.5, 5.7 green 2026-09-07)
+- [ ] MERGE R2 candidates: live feel pass on arrows + gravity vs Lenis wheel; per-scene camera work for the fallback slides
+- [ ] Fallback default treatments clip the verifier's frame strips on 15 slide/progress pairs (measured 2026-09-07, full verify.py run; all on ledger/artifact/web/fracture DEFAULTS, not built scenes - 5.1 among them is unchanged from before the v3 renumber, so this class predates it): 1.2@.55, 1.5@.25/.55, 1.7@.55/.85, 1.8@.25, 2.2@.25, 2.5 fixed, 3.1@.85, 3.8@.85, 3.9@.25, 4.1@.55/.85, 4.2@.55, 5.1@.25/.55, 5.7 fixed. Fold into the per-scene camera work item - the default treatments need the same fit-with-lift discipline the built scenes got
+- [ ] Wire profile-face.jpg (owner dropped it at repo root, untracked) into slide 0.2 right half per the outline
 
 - [x] Six dev-named scenes renamed to slide ids (lattice->1.1, incidents->2.1, citadel->2.4, spans->3.3, chain->3.10, reconcile->5.2); tools follow
 - [x] DOM assembled in talk order (16 scenes: 0.1 0.2 1.1 1.2 2.1 2.4 2.7 3.3 3.5 3.7 3.10 3.11 3.12 5.2 5.3 5.6); hero/type retired behind ?demo=1
