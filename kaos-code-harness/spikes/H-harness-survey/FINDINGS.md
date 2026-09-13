@@ -77,3 +77,29 @@ Sequence: `pi` → Claude Code → Codex. Hermes only if spike D says ACP wins.
 - Container builds — the Docker daemon was not running on this machine, so no `Dockerfile` was built. All harnesses installed cleanly as local packages (`npm`, `brew`), which is the substantive part of image feasibility, but image size and base-image choice remain open.
 - Copilot CLI — not installed and not tested; its redistribution terms already rule out a KAOS-shipped image.
 - Whether stripping Claude Code's tools leaves a *useful* agent. Tools vanish from the wire, but no task was run against a remote-MCP toolset to see whether it still completes work. That is spike S's job.
+
+---
+
+## Addendum — DeepSeek Harness (`dsh`), found after the first pass
+
+Surfaced when the harness set was widened. It was missed by the ecosystem research because `@deepseek-ai/dsh` was first published **2026-08-10**, days before the research pass.
+
+- **`github.com/deepseek-ai/deepseek-harness`** — first-party, MIT (`dsh`) / BSD-3-Clause (`dsh-base`), currently `0.1.5-rc.1`.
+- Architecture is a **cordis plugin system**: a profile is "an ordered stack of plugin-bundle patch layers under your own overrides." 522 packages install; ~70 are `dsh-*` capability plugins.
+
+What the plugin list contains, mapped to this project's open questions:
+
+| Plugin family | Relevance |
+|---|---|
+| `dsh-sandbox`, `dsh-sandbox-local`, `dsh-sandbox-policy`, `dsh-bash-sandbox`, `dsh-fs-sandbox`, `dsh-pwsh-sandbox` | **A first-class pluggable sandbox seam** — `ctx.sandbox` is an abstract interface. This is spike S's split architecture built in, rather than bolted on by stripping tools. |
+| `dsh-acp`, `dsh-acp-app` | **Native ACP**, not an adapter. |
+| `dsh-sdk-app`, `dsh-sdk-jsonrpc-server`, `dsh-sdk-protocol` | Native JSON-RPC service surface, like `codex app-server`. Both spike D arms available first-party. |
+| `dsh-session-persistence-jsonl`, `dsh-session-format-v0-to-v1` … `v2-to-v3` | JSONL transcripts **with versioned format migrations** — strictly better than Claude Code's "format is internal and changes between versions". |
+| `dsh-session-telemetry-otel` | Native OTel, matching KAOS's existing telemetry convention. |
+| `dsh-tool-subagent`, `dsh-tool-subagent-control` | Subagents with explicit control. |
+| `dsh-spill`, `dsh-spill-local`, `dsh-spill-policy` | Abstract spill-storage seam. |
+| `node-addon-landlock-run-linux-{x64,arm64}` | Prebuilt Landlock launchers — Linux kernel-level sandboxing, static musl. |
+
+**Assessment.** On paper this is the best architectural fit for KAOS of anything surveyed: MIT (image shippable), a pluggable sandbox seam that makes Option S native rather than a workaround, both driver arms first-party, versioned JSONL sessions, and OTel. It is also **`rc` software days old**, with an unusual boot surface (`dsh --profile <name>`) and no README published at `main`.
+
+**Not verified: it was installed but never run.** No headless turn, no model-endpoint test, no tool-strip test — none of the three checks the other harnesses passed. Treat the table above as a reading of its package manifest, not as measured behaviour.
