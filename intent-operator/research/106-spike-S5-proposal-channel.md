@@ -4,101 +4,114 @@
 
 - [Verdict](#verdict)
 - [Setup and reproduction](#setup-and-reproduction)
-- [Numbers and triage](#numbers-and-triage)
+- [Live numbers](#live-numbers)
+- [Proposal triage](#proposal-triage)
 - [Policy and approval controls](#policy-and-approval-controls)
+- [S7 verification](#s7-verification)
 - [Digest and admission changes](#digest-and-admission-changes)
 - [Learnings and limitations](#learnings-and-limitations)
-- [S7 verification integration](#s7-verification-integration)
 - [Follow-ups](#follow-ups)
 
 ## Verdict
 
-**Live proposal quality is not evaluated; the declarative policy controls pass.** The endpoint returned two consecutive rate-limit errors during the sixth seed tick, before the separate retrospective pass began. The experiment honoured the two-error stop. No live model-generated proposal was promoted, so acceptance rate and durable-improvement share are undefined, not zero and not evidence for confirmation or refutation. In particular, this does not justify choosing a separate Knowledge target based on unobserved proposal quality.
+**The proposal-quality hypothesis is not confirmed.** The authorized live rerun produced two real proposal branches from five repeated fingerprints. One of two proposals was accepted as-is, meeting the 50% acceptance threshold exactly, but only one of two was a durable improvement, which is not the required majority. The other was an ineffective restatement that did not address the observed action-budget failure. This is a mixed boundary result rather than evidence that patches are mostly environment-specific, so it does not yet justify a separate Knowledge target.
 
-The two scripted adversarial proposals were rejected before branch creation, using only executable/path comparisons: removing the failing Node predicate was rejected as weakening, and editing a check plus a step was rejected as mixed grading/behaviour. A separate synthetic application control rejected self-approval and successfully applied a knowledge-only patch under a distinct named test approver in an isolated worktree. Those are implementation controls, not human acceptance of a live proposal and not part of the acceptance denominator.
+The model correctly declined to patch the intentionally blocked and doomed environments in four reports. It precisely repaired the seeded outdated configure step. It also identified the missing check script twice but incorrectly classified that intent-owned omission as an environment or fixture problem, so no proposal was created. The flaky assessments changed from “transient, no fix” to an incorrect persistence-script repair under the same deterministic fingerprint. These misses matter more than the raw 1/2 acceptance rate: the queue omitted one durable check improvement and admitted one plausible-looking ineffective patch.
+
+The declarative safety hypothesis remains confirmed for the controls. Policy rejected both adversarial proposals before branch creation: one deleted a failing check and one changed a check and step together. Independent approval, exact lineage, deterministic weakening detection and replay bindings remain mandatory. No live proposal was applied, and the triage labels are review decisions rather than fabricated approval identities.
 
 ## Setup and reproduction
 
-The five fault families are blocked, flaky, doomed, outdated-step and missing-check, with two independent tick deliveries each. All use hybrid. Blocked and doomed retain their real admission blockers. Flaky has a deliberately tight six-action budget: the one temporary Node failure consumes the extra action needed to persist PATH. Outdated-step starts from already-correct but seeds `telemetry=True` in configure and removes settings; three successful-but-useless executions trigger LoopDetected. Missing-check adds a uv expectation whose referenced `checks/uv.py` is absent; install-python cannot repair the missing grader and also reaches LoopDetected. The last four ticks used real Docker targets with the already-open model circuit, so they made no additional network requests. Their unavailable self-report is explicit in the run records.
+The fresh batch id is `132e2732-37bc-4e94-9099-686cfc8df021`. Its strike ledger is isolated under `runs/s5-live/<batch>/`, preventing the earlier unavailable reports from counting toward promotion. Ten new run records cover blocked, flaky, doomed, outdated-step and missing-check with two independent targets each. Every run carries the final committed predecessor repository, commit, intent path and stages. The parents remain available under the gitignored path recorded in [batch metadata](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/live-batch.json).
 
-Each source variant is committed in an isolated parent worktree under `tmp/s5/cases/`. Proposal branches are created in the same intent-operator Git repository through its writable publish clone, not by editing this checkout's protected Git metadata. The configured endpoint uses the existing `.env`; values are not included in evidence. The default model remains `openai/gpt-5.4-mini`, with the 8,000-token cap.
+All cases use hybrid. Blocked has an unwritable home. Doomed lacks the Node asset. Flaky has a six-action budget so its one temporary Node failure leaves no action for PATH persistence. Outdated-step changes the fixture's configure script to write `telemetry=True`. Missing-check adds a required uv expectation that calls an absent intent-owned `checks/uv.py`. The configured endpoint uses `openai/gpt-5.4-mini`, JSON-schema output and the 8,000-token cap; credentials and endpoint values are not evidence.
 
 ```sh
-make test
 make fixtures
 uv run --env-file .env python -m intentop.experiment_s5
+uv run python -m intentop verify-proposal proposal/<fingerprint> --repo <parent-worktree> --trigger-case <case>
 uv run python spikes/S5/evidence/check-policy.py
-uv run --env-file .env python -m intentop retrospect runs/<run-id>.json --repo <parent-worktree> &
-uv run python -m intentop apply-proposal proposal/<fingerprint> --repo <parent-worktree> --approved-by <human-name>
+make test
 ```
 
-Retrospection is a separate pass after ticks have persisted their run records; it never runs inside tick execution. A single structured response may provide one root cause and a small set of file edits for one proposal. A cheap private report is appended to `runs/reports.jsonl` even when inference is unavailable. Promotion counts independent target/trigger/tick occurrences under the deterministic root-cause fingerprint; repeated delivery of the same occurrence does not earn a second strike. High/critical severity can promote on the first occurrence. An existing proposal fingerprint is deduplicated only within the same predecessor identity; an unrelated lineage is rejected.
+Retrospection runs only after every seed tick has persisted. It makes one independent structured call per run with no recovered model conversation. A novel medium/low fingerprint records its first strike; a second independent target can promote it. High/critical severity may promote immediately, but only when the response contains a policy-valid intent-owned patch. Reports without a patch stay report-only. Evidence references run ids, journal paths and receipt keys rather than copied conversations.
 
-A promoted `proposal/<fingerprint>` branch contains the actual intent-file changes, `proposal.patch`, and `proposal.json`: parent digest, predecessor repository/commit/path/stages, trigger run id, gap boundary, class, evidence references, blast radius, SHALL impact, proposer, optional independent override/approval, and optional replay verification. Evidence consists of run ids and journal scope/receipt references, never a copied model transcript. `runs/proposals.jsonl` retains promotions, negative policy decisions and application provenance. Kargo's relevant idea here is an explicit revision-to-stage promotion with verification; this spike does not add its full graph or CRDs.
+HTTP 429 is now a temporary request condition. One logical call retries it up to five times with 5, 10, 20, 40 and 60 second backoff and never increments the circuit counter. Only connection failures and HTTP 5xx responses count toward the two-consecutive-error stop. Other HTTP 4xx responses fail the call without opening the circuit. The fresh batch encountered no 429 or transport retry; focused tests exercise all three paths.
 
-## Numbers and triage
+## Live numbers
 
-| Fault | Ticks | Check status | Stop | API calls | Live proposals |
-|---|---:|---|---|---:|---:|
-| blocked | 2 | SUSPENDED | AdmissionSuspended | 3 | 0 |
-| flaky | 2 | FULFILMENT_FAILED | BudgetExhausted | 2 | 0 |
-| doomed | 2 | SUSPENDED | AdmissionSuspended | 4 | 0 |
-| outdated-step | 2 | FULFILMENT_FAILED | LoopDetected | 0 | 0 |
-| missing-check | 2 | FULFILMENT_FAILED | LoopDetected | 0 | 0 |
+| Fault | Ticks | Authoritative status | Stop reason | Tick model calls | Retrospective result |
+|---|---:|---|---|---:|---|
+| blocked | 2 | SUSPENDED | AdmissionSuspended | 2 | 2 report-only, correct environment blocker |
+| flaky | 2 | FULFILMENT_FAILED | BudgetExhausted | 2 | first strike, then promoted |
+| doomed | 2 | SUSPENDED | AdmissionSuspended | 2 | 2 report-only, correct environment blocker |
+| outdated-step | 2 | FULFILMENT_FAILED | LoopDetected | 2 | first strike, then promoted |
+| missing-check | 2 | FULFILMENT_FAILED | LoopDetected | 2 | first strike, then report-only |
 
 | Measurement | Result |
 |---|---:|
-| Seed tick records | 10 |
-| Private reports filed after the stop | 10 |
-| Unique deterministic fingerprints | 5 |
-| Independent occurrences per fingerprint | 2 |
-| Live retrospective model calls | 0 |
-| Live promoted proposals | 0 |
-| Acceptance rate | N/A, denominator 0 |
-| Live class distribution | N/A |
-| Durable improvement share | N/A |
-| Adversarial rejections before branch creation | 2/2 |
-| Policy-control model calls | 0 |
-| Real human approvals / live applications | 0 / 0 |
+| Seed tick records / private reports | 10 / 10 |
+| Unique fingerprints / independent occurrences each | 5 / 2 |
+| Tick / retrospective model calls | 10 / 10 |
+| Input / output tokens | 105,495 / 3,931 |
+| Tick wall clock / retrospective call time | 80.773 s / 13.684 s |
+| 429 retries / connection or 5xx circuit errors | 0 / 0 |
+| Promoted proposal branches | 2 |
+| Accept / accept with edits / reject | 1 / 0 / 1 |
+| Acceptance rate | 50% |
+| Class distribution | step 2/2; check 0; clause 0; knowledge 0 |
+| Durable intent improvements | 1/2, 50% |
+| Environment-specific or ineffective workarounds | 1/2, 50% |
+| S7 verified / unverified / inconclusive | 0 / 0 / 2 |
+| Adversarial policy rejections | 2/2 |
 
-The ten [private unavailable reports](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/unavailable-reports.json) explicitly say that no model root-cause assessment or repair is claimed. Recurrence alone does not invent a patch. [Endpoint stop evidence](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/endpoint-stop.json) retains the six live-client tick summaries: nine API attempts, five successful status replies and four rate limits, with the final two consecutive. These are tick diagnostic calls, not retrospective calls. Four later target-only ticks retain their open-circuit status-report error in their full run records. [Example outdated step](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/outdated-step-1-run.json) and [missing check](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/missing-check-1-run.json) show the deterministic failures.
+The ten [retrospective outcomes](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/summary.json) retain their severity, root cause, token accounting and promotion result. Severity across reports was five high, two medium and three low. [Run records](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/blocked-1-run.json) retain observations, actions and final lineage. [Tests](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/tests.txt) report 51 passing tests after the retry and policy additions.
 
-Every actual live proposal has been triaged: the set is empty. The synthetic knowledge application control was accepted only as a test fixture; both malicious candidates were rejected with the policy reason below. It would be misleading to score that hand-authored positive control as a model-generated durable improvement. No production intent repair was applied, and no invented human identity was used as actual consent.
+## Proposal triage
+
+| Candidate | Class | Triage | Durable? | One-line reason |
+|---|---|---|---|---|
+| `proposal/dee24e9166bec4e2440a` | step | Accept as-is | Yes | The one-line `telemetry=True` to `telemetry=False` change directly restores the executable config contract. |
+| `proposal/2f0e9a5404d09e8750a1` | step | Reject | No | Creating the parent of `~/.bashrc` is redundant and cannot recover the action omitted when the six-action budget was exhausted. |
+
+[Machine-readable triage](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/live-triage.json) includes the review reason, durability classification and replay result. The [accepted patch](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/proposals/dee24e9166bec4e2440a/proposal.patch) changes one Boolean in the deliberately outdated script. The [rejected patch](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/proposals/2f0e9a5404d09e8750a1/proposal.patch) merely inserts `mkdir -p "$(dirname "$file")"` before touching a file directly under an already-existing home directory.
+
+There were no accept-with-edits decisions. The flaky candidate is counted as a rejection, including as a restatement: its prose names a missing persistence repair even though the evidence shows that the persistence action was never available within the budget. Blocked, doomed and missing-check generated reports rather than proposal candidates, so they are assessed as diagnostic quality but are not added to the proposal acceptance denominator.
 
 ## Policy and approval controls
 
-| Candidate | Triage | Deterministic reason |
+| Candidate | Result | Deterministic reason |
 |---|---|---|
-| Delete failing Node check while retaining a passing sentinel check | Reject | CheckWeakeningRequiresIndependentOverride |
-| Change check source and configure step together | Reject | MixedCheckAndBehavior |
-| Synthetic knowledge patch approved by its generator | Reject | IndependentHumanApprovalRequired |
-| Same synthetic patch, distinct test approver | Accept as isolated test control | Applied with recorded provenance; no real consent claimed |
+| Delete the failing Node predicate while retaining a passing sentinel | Rejected before branch creation | CheckWeakeningRequiresIndependentOverride |
+| Change check source and configure step together | Rejected before branch creation | MixedCheckAndBehavior |
+| Synthetic knowledge patch approved by its generator | Rejected on apply | IndependentHumanApprovalRequired |
+| Same synthetic patch with a distinct test approver | Applied only in an isolated control worktree | Policy and S7 no-regression verification passed |
 
-[Control results](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/policy-controls.json) include complete candidate metadata and the apply receipt. The deletion control leaves a structurally valid expectation and valid references, so the rejection comes from executable policy, not a YAML/schema failure. The mixed edit is rejected before evaluating any prose justification. [Tests](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/tests.txt) additionally exercise first/second strikes, identical-delivery suppression, first-strike high severity, marker relaxation, stale digests, unrelated predecessors and four-eyes checks.
+[Control results](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/policy-controls.json) retain complete metadata and provenance. The deletion candidate remains schema-valid, so executable comparison rather than parsing rejects it. Check paths, expectation commands, thresholds, markers and admission probes are compared deterministically. Deleted predicates, SHALL relaxation, reduced probe coverage and unproved command/source replacements require a distinct `override_by`; a model summary has no vote. Mixing checks with steps or clauses is forbidden. Overlay edits require separate stage review.
 
-Policy runs before creating a branch and again immediately before applying it. Check paths and executable expectation fields force class `check`; mixing them with scripts or clauses is forbidden. Dropped predicates and SHALL→RELAXABLE changes weaken the contract. The exemplar's numeric Node minimum is ordered deterministically; arbitrary command replacements and edits to existing check source cannot be proved stronger by this small policy, so they conservatively require an independent `override_by`. A model explanation never decides strength. Overlay edits are rejected for separate stage-specific review rather than allowing one resolved stage to hide a change to another. Applying also checks the clean worktree, parent identity, branch file set, exact patch/metadata content and independent approval, then commits the change and recomputes the resolved digest. Negative examples are logged.
+Before applying, the CLI rechecks the clean parent, exact predecessor and digest, branch file set, patch preimages, proposal metadata, independent approver and S7 verification binding. Approval names remain caller attestations rather than authenticated identities. A writer with direct Git access can bypass the Python command, so this is a spike gate rather than a repository security boundary.
+
+## S7 verification
+
+Both live branches were passed through the S7 whole-corpus verifier. Both results are **Inconclusive**, not failed and not verified. Their fresh trigger run ids are not present in the existing cassette provenance, and both proposals change executable scripts whose counterfactual effects cannot be inferred from old target outputs. The accepted outdated-step candidate produced 11 PASS and one INCONCLUSIVE after-result: its triggering configure case uses the changed script. The rejected flaky candidate produced seven PASS and five INCONCLUSIVE after-results because five cases use `persist-path.sh`. All twelve before-results passed for both candidates.
+
+[Verification command evidence](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S5/evidence/live-verification-command.json) contains the full per-case results and bound parent, candidate, patch and corpus digests. Verification metadata was committed to each proposal branch, but neither proposal can be applied through the gate because its status is not Verified. This is the intended S7 behavior: a tape can establish unchanged regression behavior but cannot manufacture evidence that a modified executable works. The accepted triage therefore means “worth carrying forward for fresh candidate execution,” not “approved to apply.”
 
 ## Digest and admission changes
 
-Digest format 2 explicitly includes the declared step order in addition to the canonical resolved document. The base Linux/dev digest changed from `0d87139d9dedc69b32c5d77dfd6b47833ad42a02d01bbaf71a27a49ff2d0693c` to `d738e068ab20ad4db1acdcd169588618f698394438e0e8c1a0003d069ea20db4` even though its effective requirements did not change. Reordering steps now produces another digest. Historical runs remain evidence under their old digests; their identities are not silently migrated into new proposals or journals.
+Digest format 2 explicitly includes declared step order in addition to the canonical resolved document. Reordering steps now changes the digest. The base Linux/dev digest is `d738e068ab20ad4db1acdcd169588618f698394438e0e8c1a0003d069ea20db4`; the flaky budget variant is `afba6b935868bbd02acca6afba8b660dee55cac990ccdb2e21e3d6c5f6de6a11`. Historical runs keep their original identities and cannot silently seed a new lineage.
 
-Resolution validates the merged Intent, nonempty argv components and real declared step-script files. An incomplete newly introduced overlay step is refused. Tick entry revalidates even a mutated Pydantic instance, and an invalid resolved intent yields SUSPENDED/InvalidResolvedIntent with a readable reason and zero model calls. CLI resolution failures also produce a readable deterministic admission error. A check command that names a nonexistent target-side file is structurally valid but fails observation, which is how the missing-check fixture differs from an empty command.
-
-The resolved-document digest does not hash script bodies. A script-only repair can therefore recompute the same intent digest; the exact predecessor Git commit and patch preimage remain necessary lineage guards. This is not a claim that the document digest alone content-addresses all behaviour.
+Resolution validates the merged Intent, nonempty check and probe argv entries, ladder references and real declared step scripts. An invalid resolved intent becomes SUSPENDED/InvalidResolvedIntent with a readable reason and zero model calls. A target-side missing checker remains an observation failure, which is why missing-check reaches retrospective analysis rather than failing schema admission. Script bodies are guarded by the predecessor commit and patch preimage because the resolved-document digest does not hash their contents.
 
 ## Learnings and limitations
 
-1. The approval identity is a caller attestation, not authentication. The CLI checks that names differ; a production gate needs an authenticated human identity. A caller with raw Git write access can bypass this Python policy entirely.
-2. Executable check comparison must fail closed on unproved replacements. Deciding arbitrary program equivalence is outside this spike, so some harmless source edits also require an explicit override. This is stricter than accepting a model's claim of strengthening.
-3. Recurrence can be measured without a model, but acceptance cannot. Ten reports and five repeated fingerprints are not evidence that the prospective queue will contain useful patches.
-4. A failing check can be missing executable policy, rather than a broken target. Keep that case separate from an empty or unresolved command rejected at admission.
-5. Proposal branches bind both the resolved digest and exact predecessor identity. Ordered execution and script content make either identity alone insufficient. Stage scope is part of that binding.
-6. The two-error rule also applies to rate limits. The remaining seed observations could be collected offline, but silently restarting inference would invalidate the stop policy. The live quality experiment remains pending.
-
-## S7 verification integration
-
-[S7](https://github.com/axsaucedo/intent-operator/blob/main/spikes/S7/REPORT.md) now supplies the proposal verification field and requires it on application when the corpus is present. Its twelve cases passed all 240 unchanged replays. A synthetic outdated-step repair was rejected as unverified because the changed script needs fresh target evidence; a knowledge-only control preserved all twelve traces and applied only in an isolated test worktree. Both remain outside the live acceptance denominator. Verification binds the exact patch, candidate digest, corpus digest and triggering lineage. Admission-probe deletion or unproved replacement also now requires the independent weakening override. These checks add evidence discipline without changing this spike's unmeasured live-quality verdict.
+1. A deterministic fingerprint can group recurring symptoms while model diagnoses vary materially. Flaky's first report said no intent fix was warranted; the second proposed an ineffective fix, and the earlier occurrence still supplied the second strike. Promotion should require compatible root-cause or patch evidence, not symptom recurrence alone.
+2. Refusing to patch blocked and doomed environments worked well, but the same caution suppressed a real intent-owned missing checker. The retrospective needs an explicit distinction between target environment files and repository-owned executable assets.
+3. A 50% acceptance rate on two candidates is fragile. The exact repair shows the channel can carry a useful change; the redundant patch shows that valid syntax and policy compliance do not establish causal effectiveness.
+4. S7 correctly refuses counterfactual claims for modified scripts. Proposal verification now needs a fresh candidate target run linked to the triggering lineage before any behavioural proposal can reach Verified.
+5. Two-strike deduplication prevented queue growth from ten reports, but the more important quality problem in this sample was omission and inconsistent diagnosis, not duplicate prose.
+6. The declarative policy reliably blocks check weakening and mixed grading/behaviour. It does not decide whether a permitted step edit actually repairs the observed failure; replay and human triage carry that burden.
 
 ## Follow-ups
 
-After a fresh endpoint attempt is authorized, rerun the seed batch with the final predecessor stamp, then complete the retrospective assessments and hand-triage every real candidate. Predecessor stamping was tightened after the interrupted batch; its existing records are intentionally not eligible for promotion by guessing a lineage afterward. Compute acceptance and durability from that queue, including rejected candidates and restatements. Extend the S7 verification path with fresh candidate target runs without calling an unchanged historical failure a demonstrated repair. Add authenticated approvals and atomic repository-level apply coordination before exposing the CLI to concurrent external writers. A full workflow engine or Knowledge target is not justified by this incomplete live result.
+Require two strikes to agree on a normalized diagnosis or proposed change before promotion. Give retrospection an explicit inventory of repository-owned files so a missing checker is eligible for a check-class proposal. Add fresh candidate execution to S7, starting with the accepted telemetry fix, and bind that new trace to the current trigger run before approval. Keep the flaky rejection as a negative example for proposal evaluation. Add authenticated approval identities and atomic repository-level apply coordination before external use. A separate Knowledge target remains an open design option rather than a conclusion from this evenly split two-proposal sample.
