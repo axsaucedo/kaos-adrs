@@ -140,9 +140,9 @@ Differently named ineffective actions can evade the narrow repetition detector; 
 
 ---
 
-## ADR-IO-007: Proposals: a typed patch, two channels, two strikes, and deterministic policy (provisional pending S5)
+## ADR-IO-007: Proposals: a typed patch, two channels, two strikes, and deterministic policy
 
-**Status**: Proposed, provisional. **Date**: 2026-09-20.
+**Status**: Proposed. **Date**: 2026-09-20.
 
 ### Context
 
@@ -154,7 +154,7 @@ Self-modification happens only through a **proposal**: a patch (never a rewrite)
 
 ### Consequences
 
-Approval lives in version control review, not in an in-loop prompt (001). Proposal targets in v1 are intent clauses, checks (add or strengthen), steps and a Knowledge artifact; the harness code is out of scope. S5's controls confirmed the policy rejects check weakening, mixed check-and-behaviour patches, and self-approval deterministically before any branch exists; the approver identity is an attestation in the CLI, so a production gate needs an authenticated identity and branch protection because raw git write access bypasses the Python policy. Live proposal quality (acceptance rate, durable versus environment-specific share) is being measured in the S5 continuation; the refutation case moves the default target to Knowledge.
+Approval lives in version control review, not in an in-loop prompt (001). Proposal targets in v1 are intent clauses, checks (add or strengthen), steps and a Knowledge artifact; the harness code is out of scope. S5's controls confirmed the policy rejects check weakening, mixed check-and-behaviour patches, and self-approval deterministically before any branch exists; the approver identity is an attestation in the CLI, so a production gate needs an authenticated identity and branch protection because raw git write access bypasses the Python policy. Live proposal quality measured 1 of 2 accepted and 1 of 2 durable on the seeded faults: the exact repair of an outdated step was accepted, an ineffective restatement of a budget exhaustion was rejected, and a missing check script was twice misclassified as an environment problem so no proposal was raised. Two additions follow: the retrospective must classify the root cause as intent-owned, environment-owned, or budget-owned before deciding to patch, and only intent-owned causes may produce a proposal; and every step-class or check-class proposal requires a fresh fixture run on its triggering case before apply, since replay returned Inconclusive for both live proposals. A separate Knowledge target is not yet justified.
 
 ---
 
