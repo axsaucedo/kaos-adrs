@@ -1,0 +1,3659 @@
+[
+  {
+    "slide": 1,
+    "transition": null,
+    "effects": []
+  },
+  {
+    "slide": 2,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "About me: Alejandro Saucedo"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "860"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "863"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "866"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 3,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "AI productivity & Agentic Engineering"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Motivations Market trends, opportunities and challenges  "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Motivations Market trends, opportunities and challenges  "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Motivations Market trends, opportunities and challenges  "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Motivations Market trends, opportunities and challenges  "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 4,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "883"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "[1]  https://www.precedenceresearch.com/artificial-intelligence-market   [2]  https://explodingtopic"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "886"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "890"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 5,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "900"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "[1]  https://www.arr.club/signal/github-copilot-arr-surpassed-300m \t [2] . https://www.adobe.com/cc-"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "903"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "906"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 6,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Search & Recommendations"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Warehouse Inventory Optimization"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Conversational AI GenAI"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Replenishment Prediction"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Pricing Optimization / Pricing as a Service"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Forecasting Demand, Returns, etc"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Size & Fit Recommendations"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Machine Translation GenAI"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Fraud Detection"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Virtual Clothing Try-On  GenAI"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Marketing Intelligence"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Competitive Matching "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 7,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "938"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "941"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "944"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "959"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "947"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "956"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "950"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "962"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "965"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "953"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 8,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;975;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;976;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;977;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;978;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Which one is it?"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;981;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;980;p111"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 9,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;988;p112"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "The scaling effect is  at least one order of magnitude : individual productivity now matches former "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "991"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "998"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1002"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1006"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1010"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "995"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 10,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1017"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1020"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1027"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 11,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "AI productivity & Agentic Engineering"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Trends Products, Trends and Limitations"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Trends Products, Trends and Limitations"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 12,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1045;p115"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1048;p115"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1047;p115"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1046;p115"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 13,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1054;p116"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "1000"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 14,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1063"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1069"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1075"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1081"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1092"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1087"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1097"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1102"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1107"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1112"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Google Shape;1116;p117"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1117;p117"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "300"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 15,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Video"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1126;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1140;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1141;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1142;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Music"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1128;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "100"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1143;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1145;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1144;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Voice"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1130;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1148;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1146;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1147;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Images"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1132;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1137;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1139;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1138;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "3D"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1134;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1149;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1150;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Google Shape;1151;p118"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "\u2026"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "1000s of many more tools!"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "200"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 16,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1182"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1174"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1166"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "1159"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "How do we build great GenAI?"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 17,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "AI productivity & Agentic Engineering "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Case Studies Use-cases across companies "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Case Studies Use-cases across companies "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 18,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Often this model is thought through as  linear maturity curve  towards  autonomous systems ."
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Google Shape;1206;p121"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Time-to-Value from concept to AI system"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "The secret is  how precise  can we identify the right use-case, and  how fast  capture value from Da"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "1204"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "A huge opportunity can be captured by addressing  AI  maturity,   data limitations ,  ML development"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 19,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Intercom (Fin);  2x R&D productivity in 9 months; 93.6% agent-driven PRs, 19.2% AI-approved, and 497"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Stripe;  1,000+ merged PRs per week; Unattended one-shot coding agents, and introduced \u201cBlueprints\u201d."
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Spotify;  1,500+ merged AI-generated PRs; half of PRs automated by its Fleet Management system since"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Duolingo;  70% increase in pull requests, 67% decrease in median code-review turnaround time, 25% sp"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. Build a shared agentic engineering platform, not a collection of individual AI "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 20,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Anthropic;  95% of analytics queries automated; ~95% aggregate accuracy; Skills eval accuracy <21% t"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "OpenAI;  5k+ internal users, 600+ PB of data, 70k datasets, reducing insights from days to minutes."
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Spotify;  2,100+ Spotifiers, across 13,000+ conversations, 60,000+ messages, and 177 context cluster"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "1",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Top 5 Learnings:  1. The winning layer is not the chatbot; it is the data context system. 2. Human-c"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 21,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "The  core potential  is not on the models themselves, but in the  interconnected data-centric ecosys"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "This includes  complex orchestration  across  applications ,  infrastructure  and  complex data flow"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "This extracts best practices from  traditional MLOps  but brings  further complexities  and  tooling"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Agent Orchestration (Kagent, LangGraph, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "A2A / MCP Market- places"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Vector DBs (Milvus, Postgres, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Services (Files, Resources, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Cloud Models (OpenAI, Anthropic, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Guardrails & Moderation (AI Judge, Prompt Verification, Security, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Gateway (Envoy AI, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "MLOps Orchestration (eg Ray, Airflow, Kubeflow, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Hardware Scheduling (eg Kueue, Volcano, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Observability & Evals (LangFuse, Elastic, Alertmanager, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Security"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 22,
+    "transition": null,
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "The archetypal  garbage-in = garbage-out  is true now more than ever across our intelligent systems "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "1262"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Great  Data (Customer, Dimensions, Access, etc)"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "This requires equally new protocols that drive  standardisation  and best practice for  interoperabi"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "1263"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "clickEffect",
+        "targets": [
+          "Strategic investment in  the \u201cBoring\u201d data  is key by leveraging  standardised model context protoco"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "withEffect",
+        "targets": [
+          "Google Shape;1270;p125"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slide": 23,
+    "transition": "<ns0:transition xmlns:ns0=\"http://schemas.openxmlformats.org/presentationml/2006/main\" spd=\"med\"><ns0:fade /></ns0:transition>",
+    "effects": [
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "& Agentic Engineering  "
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Closing Thoughts Key Areas to Highlight and Resources"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      },
+      {
+        "preset": "10",
+        "kind": "entr",
+        "trigger": "afterEffect",
+        "targets": [
+          "Closing Thoughts Key Areas to Highlight and Resources"
+        ],
+        "timings": [
+          {
+            "dur": "1",
+            "fill": "hold"
+          },
+          {
+            "dur": "400"
+          }
+        ],
+        "conditions": [
+          {
+            "delay": "0"
+          }
+        ]
+      }
+    ]
+  }
+]

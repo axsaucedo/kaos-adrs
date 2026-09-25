@@ -1,0 +1,235 @@
+/* Each slide owns its palette during travel; stage owns the fixed chrome. */
+.theme-light {
+  color-scheme: light;
+  --theme-ink: #132f44;
+  --theme-body: #203c50;
+  --theme-muted: #284253;
+  --theme-faint: #243e4f;
+  --theme-line: #24485c42;
+  --theme-accent: #0b4138;
+  --theme-red: #952b40;
+  --theme-amber: #79531b;
+  --theme-panel: #f0f5f4c9;
+  --theme-node: #edf4f0dc;
+}
+.theme-dark {
+  color-scheme: dark;
+  --theme-ink: #f7f3eb;
+  --theme-body: #e1e8e8;
+  --theme-muted: #d9e4e8;
+  --theme-faint: #adbec6;
+  --theme-line: #c0d5df44;
+  --theme-accent: #a3e0c2;
+  --theme-red: #ffafa3;
+  --theme-amber: #e9c694;
+  --theme-panel: #102330dc;
+  --theme-node: #142e3bed;
+}
+/* Reset earlier local daylight variables as well as inline section accents. */
+:is(.slide.theme-light, .slide.theme-dark, #stage.theme-light, #stage.theme-dark),
+.slide:is(.theme-light, .theme-dark) .content,
+.slide:is(.theme-light, .theme-dark) .content * {
+  --ink: var(--theme-ink);
+  --muted: var(--theme-muted);
+  --faint: var(--theme-faint);
+  --line: var(--theme-line);
+  --accent: var(--theme-accent) !important;
+  --acc: var(--theme-accent);
+  --acc-line: var(--theme-line);
+  --red: var(--theme-red);
+  --ink-66: var(--theme-muted);
+  --ink-48: var(--theme-faint);
+  color: var(--theme-body);
+}
+/* No outlined type or artificial shadow is needed in either palette. */
+#stage:is(.theme-light, .theme-dark),
+#stage:is(.theme-light, .theme-dark) *,
+#stage:is(.theme-light, .theme-dark) *::before,
+#stage:is(.theme-light, .theme-dark) *::after {
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.slide:is(.theme-light, .theme-dark) .content :is(h1, h2, h3, h4, b, strong, em, blockquote, .lead, .stat .n),
+.slide:is(.theme-light, .theme-dark) .content :is(h1, h2, h3, h4, strong, blockquote) * {
+  color: var(--theme-ink);
+}
+.slide:is(.theme-light, .theme-dark) .content :is(p, li, td, .r, .r > span, .subtitle, .byline, .repair-line, .legal-line span, .table .why) {
+  color: var(--theme-body);
+}
+.slide:is(.theme-light, .theme-dark) .content :is(.tag, .src, .mono, small, cite, .stat > span, .stat .l, .object-caption, .standards-strip, .chart-honesty, .reference-list span, .journey-note, .title-coordinate, .landscape-caption, .sdlc-humans, .swarm-number > span) {
+  color: var(--theme-muted);
+}
+.slide:is(.theme-light, .theme-dark) .content :is(s, .cost-source, .payload-code, .identity-questions h2 span, .object-controls button) {
+  color: var(--theme-faint);
+}
+.slide:is(.theme-light, .theme-dark) .content :is(.status, .table .no, .small-loop > b, .ladder-levels b, .mirror h3 em, .sdlc-agents, .sdlc-stamp),
+.slide:is(.theme-light, .theme-dark) :is(.practice-list li, .checks li)::before {
+  color: var(--theme-accent);
+}
+.slide:is(.theme-light, .theme-dark) .content :is(.incident blockquote em, .swarm-lines p:last-child b, .sli-triplet .stat:last-child span, .metr .stat:last-child strong) {
+  color: var(--theme-red);
+}
+.slide:is(.theme-light, .theme-dark) .foot,
+.slide:is(.theme-light, .theme-dark) .foot a {
+  color: var(--theme-muted);
+}
+.slide:is(.theme-light, .theme-dark) :is(a, button):hover {
+  color: var(--theme-accent);
+}
+.slide:is(.theme-light, .theme-dark) .title-copy::after {
+  color: var(--theme-muted);
+}
+/* Local surfaces follow the slide mode. The landscape is never covered. */
+.slide:is(.theme-light, .theme-dark) :is(.practice-list, .autonomy-cases, .chart-verdict, .bottom-stats) {
+  background: none;
+  color: var(--theme-body);
+}
+.slide.theme-light :is(.payload-box, .execution, .waterfall > div, .static-object) {
+  background: var(--theme-panel);
+  color: var(--theme-body);
+  border-color: var(--theme-line);
+}
+.slide:is(.theme-light, .theme-dark) :is(.r, .practice-list li, .evidence-columns > div, .autonomy-cases article, .incident-list article, .category-grid > div, .delegation-chain > div, .timeline > div, .sdlc-stamp) {
+  border-color: var(--theme-line);
+}
+/* SVG text has a separate paint model: cover both classes and literal fills. */
+.slide:is(.theme-light, .theme-dark) svg text,
+.slide:is(.theme-light, .theme-dark) svg :is(.label, .chart-value, .node-label, .sensor-label) {
+  fill: var(--theme-ink);
+  stroke: none;
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.axis, .micro) {
+  fill: var(--theme-muted);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.grid, .wire) {
+  stroke: var(--theme-line);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.signal, .plot.mint, [stroke="#5ee6a0"]) {
+  stroke: var(--theme-accent);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.plot.red, [stroke="#ff5a6e"]) {
+  stroke: var(--theme-red);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.plot.amber, [stroke="#e8b45c"]) {
+  stroke: var(--theme-amber);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.dot.mint, .agent-packet, [fill="#5ee6a0"]) {
+  fill: var(--theme-accent);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.dot.red, [fill="#ff5a6e"]) {
+  fill: var(--theme-red);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.dot.amber, [fill="#e8b45c"]) {
+  fill: var(--theme-amber);
+}
+.slide:is(.theme-light, .theme-dark) svg :is(.node, .sensor) {
+  fill: var(--theme-node);
+  stroke: var(--theme-line);
+}
+.slide.theme-light svg :is(rect[fill="#0f100f"], rect[fill="#171818"]) {
+  fill: var(--theme-panel);
+}
+.slide.theme-light .trace-span rect {
+  fill: #e8f1f1;
+  stroke: #4b768b;
+}
+.slide.theme-light .trace-span circle { fill: #176052; }
+.slide.theme-dark .trace-span text { fill: var(--theme-body); }
+/* 05: navy pushes; burgundy PR anchors. 06: blue/white PRs on a local
+   dark chart surface, with a dark-label/red-line incident chart beside it. */
+.slide.theme-light[data-id="1.2"] .chart-pair > div:first-child .plot {
+  stroke: #173e62;
+}
+.slide.theme-light[data-id="1.2"] .chart-pair > div:first-child .dot { fill: #173e62; }
+.slide.theme-light[data-id="1.2"] .chart-pair > div:nth-child(2) .plot { stroke: #82213a; }
+.slide.theme-light[data-id="1.2"] .chart-pair > div:nth-child(2) .dot { fill: #82213a; }
+.slide.theme-light[data-id="1.3"] .chart-pair > div:first-child {
+  --theme-ink: #f4f7fa;
+  --theme-body: #edf3f8;
+  --theme-muted: #dce7ef;
+  --theme-line: #dce7ef3d;
+  background: #132b3bee;
+  box-shadow:none;
+  border-radius: 3px;
+}
+.slide.theme-light[data-id="1.3"] .chart-pair > div:first-child .plot { stroke: #69b2ff; }
+.slide.theme-light[data-id="1.3"] .chart-pair > div:first-child .dot { fill: #69b2ff; }
+.slide.theme-light[data-id="1.3"] .chart-pair > div:nth-child(2) .plot { stroke: #98283a; }
+.slide.theme-light[data-id="1.3"] .chart-pair > div:nth-child(2) .dot { fill: #98283a; }
+#stage.theme-light #travelling-chart {
+  background: var(--chart-panel, transparent);
+  box-shadow: none;
+  border-radius: 3px;
+}
+#travelling-chart .plot { stroke: var(--chart-line); stroke-width: 5; }
+#travelling-chart .dot { fill: var(--chart-line); }
+#stage.theme-light #travelling-chart :is(.axis, .micro, .label, .chart-value) { fill: var(--chart-ink); }
+#stage.theme-light #travelling-chart .tag { color: var(--chart-ink); }
+#stage.theme-light:has(.slide.active[data-id="1.3"]) #travelling-chart {
+  --chart-panel: #132b3bee;
+}
+#stage.theme-light:has(.slide.active[data-id="1.3"]) #travelling-chart .grid { stroke: #dce7ef3d; }
+/* Fixed navigation inherits the active mode, independently of departing slides. */
+#stage:is(.theme-light, .theme-dark) :is(#chrome, #act-label, #menu-button, #slide-label, #contract-tracker, #graphics-status, .footer-controls, .chrome-sep) {
+  color: var(--theme-muted);
+}
+#stage:is(.theme-light, .theme-dark) .footer-controls button { color: var(--theme-ink); }
+#stage:is(.theme-light, .theme-dark) #rail button::after { background: var(--theme-line); }
+#stage:is(.theme-light, .theme-dark) #rail button.passed::after { background: var(--theme-faint); }
+#stage:is(.theme-light, .theme-dark) #rail button.active::after { background: var(--theme-accent); }
+#stage:is(.theme-light, .theme-dark) #rail button.divider::before { background: var(--theme-faint); }
+#stage:is(.theme-light, .theme-dark) #contract-tracker i { background: var(--theme-line); }
+#stage:is(.theme-light, .theme-dark) #contract-tracker i.on { background: var(--theme-accent); box-shadow: none; }
+#stage:is(.theme-light, .theme-dark)::after { background: var(--theme-accent); }
+
+/* Local chart surfaces protect labels from passing clouds and electrical flashes. */
+[data-id="2A.1"] .content>h2 {width:850px;padding:18px 24px;margin-left:-24px;background:#142c3de8;border-radius:12px;}
+[data-id="2A.5"] .evidence-columns {background:#142c3de8;border-radius:12px;padding:24px;}
+
+.slide[data-id="0.2"].theme-light .content .tag {color:#0b1c29;}
+[data-id="2A.0"] .content>.lead {width:max-content;max-width:900px;background:#e7eef1eb;padding:12px 18px;border-radius:8px;}
+.sdlc-labels span {background:#142c3de8;padding:8px 14px;border-radius:7px;}
+[data-id="4.2"] .content>.tag {display:table;background:#142c3de8;padding:8px 12px;border-radius:6px;}
+/* Footer sits over the shaded terrain in every season. */
+#stage:is(.theme-light,.theme-dark) #footer {
+  --theme-ink:#f7f3eb; --theme-muted:#e2eaef; --theme-faint:#c3d2df;
+  --theme-line:#d5e2ed80; --theme-accent:#acf0ce;
+}
+#stage.theme-light :is(#chrome,#contract-tracker) {--theme-muted:#081c2c;}
+#stage:has(.slide.active[data-id="2A.0"]) :is(#chrome,#contract-tracker) {--theme-muted:#e2eaef;}
+
+/* Sunrise biography: pale title against upper dawn sky, dark rows against gold. */
+.slide[data-id="0.2"].theme-dark .profile-copy .r,
+.slide[data-id="0.2"].theme-dark .profile-copy .r * {color:#132f44;}
+/* Travelling trace illumination keeps the underlying label and span legible. */
+.slide .trace-span rect.trace-glow {fill:var(--trace-light);stroke:none;}
+
+.slide[data-id="D1"].theme-light .content .tag {color:#081c2c;}
+
+/* A little breathing room inside every evidence chart, including its travelling copy. */
+.chart-pair > div, #travelling-chart {padding-block:16px;}
+.header-links a {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;}
+#stage .header-links .index-arrow {color:#fff;margin-left:5px;font-size:18px;}
+#stage .slide[data-id="2A.0"] h2 {color:#fff;-webkit-text-stroke:.65px #273f50;text-shadow:0 2px 8px #122a3a55;}
+[data-id="4.1"] .content > h2 {position:relative;top:100px;margin-left:970px;width:740px;font-size:72px;}
+[data-id="4.1"] .small-loop {top:100px;margin:42px 0 0 970px;width:700px;background:none;padding:0;}
+[data-id="4.1"] .object-caption {left:0;right:auto;}
+[data-id="4.1"] .object-controls {left:0;right:auto;}
+[data-id="4.1"] .small-loop > i {display:none;}
+[data-id="4.1"] .small-loop > span {color:#fff;}
+[data-id="4.1"] .sync-track {position:absolute;width:440px;height:295px;left:0;top:0;overflow:visible;pointer-events:none;}
+[data-id="4.1"] .sync-track path {fill:none;stroke:#acc9da;stroke-width:2;opacity:.45;}
+[data-id="4.1"] .sync-track .sync-light {stroke:#92ebff;stroke-width:5;opacity:1;stroke-linecap:round;stroke-dasharray:105 895;filter:drop-shadow(0 0 5px #81dfff);}
+[data-id="4.1"] .small-loop > strong {color:#fff;}
+
+.charts h2 {margin-bottom:27px;}
+.chart-verdict {margin-top:6px;}
+
+/* Security sources sit over the darker autumn foothills, even in daylight. */
+.slide[data-id^="2D."].theme-light .foot,
+.slide[data-id^="2D."].theme-dark .foot,
+.slide[data-id^="2D."] .foot a,
+.slide[data-id^="2D."] .foot a:hover {
+  color: #fff;
+  opacity: 1;
+}

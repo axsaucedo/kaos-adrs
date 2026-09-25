@@ -1,0 +1,21 @@
+{
+  "name": "enterprise-ai-2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "verify": "node scripts/verify-content.mjs && node scripts/verify-assembly.mjs && node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "three": "0.185.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0",
+    "sharp": "^0.35.4",
+    "vite": "^7.1.0"
+  }
+}
