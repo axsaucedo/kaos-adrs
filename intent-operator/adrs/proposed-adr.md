@@ -2,448 +2,299 @@
 
 **Status**: Proposed, for owner review. **Date**: 2026-09-20.
 
-Six decisions, consolidated from an earlier twelve-way split. Each carries the options that were genuinely on the table, their pros and cons, and a recommendation with the evidence behind it and what would change the answer. Evidence is cited as research files ([001](../research/001-operator-pattern-foundations.md) to [012](../research/012-open-question-followups.md)) and spike reports ([101](../research/101-spike-S0-exemplar-intent.md) to [110](../research/110-spike-K4-intent-crd-costing.md)); the syntheses are [proposed-research.md](../research/proposed-research.md) and [proposed-research-v2.md](../research/proposed-research-v2.md), and the cross-spike learnings are [learnings/001](../learnings/001-round-2-spike-learnings.md).
+Three decisions, condensed from an earlier twelve-way and then six-way split. The test applied was whether a decision would ever be revisited on its own: format and storage never move independently of each other, nor do the status model and the journal, so they are sub-decisions inside one ADR rather than ADRs of their own. The three that remain map onto the three parts of the original brief: what an intent is, how a tick reconciles it, and how the system improves itself under human approval.
 
-On approval each section becomes `adrs/ADR-IO-00N-<slug>.md` with ADR-IO-000 as the entry point, following [../../security-and-identity/CONVENTIONS.md](../../security-and-identity/CONVENTIONS.md).
+Each ADR states the question, the evidence, then every sub-decision with the options that were genuinely on the table, their pros and cons, and a recommendation. Evidence is cited as research files ([001](../research/001-operator-pattern-foundations.md) to [012](../research/012-open-question-followups.md)) and spike reports ([101](../research/101-spike-S0-exemplar-intent.md) to [110](../research/110-spike-K4-intent-crd-costing.md)); the syntheses are [proposed-research.md](../research/proposed-research.md) and [proposed-research-v2.md](../research/proposed-research-v2.md), and the cross-spike learnings are [learnings/001](../learnings/001-round-2-spike-learnings.md).
 
-| ADR | Question | Recommendation |
+| ADR | Question | Sub-decisions |
 |---|---|---|
-| [000](#adr-io-000-framework-shape-and-substrate) | What are we building and on what | Standalone Python library and CLI; Kubernetes and KAOS as adapters |
-| [001](#adr-io-001-the-intent-artifact-format-stages-and-where-it-lives) | What an intent is and where it lives | YAML directory, content-addressed, stage overlays, stored in git |
-| [002](#adr-io-002-how-a-tick-decides-ground-truth-and-planner-shape) | How a tick decides what to do | Deterministic checks and probes; ladder first, model at gap boundaries |
-| [003](#adr-io-003-observed-state-and-durability) | How state and progress are recorded | 28.312 status plus conditions, immutable run record, digest-keyed journal |
-| [004](#adr-io-004-the-execution-surface) | Where actions actually run | Executor seam with an enumerable tool surface; in-process default |
-| [005](#adr-io-005-the-self-improvement-loop) | How the system improves itself | Typed proposals, deterministic policy, human merge, two-part verification |
+| [001](#adr-io-001-the-intent-and-the-framework) | What an intent is and what the framework is | Framework shape, intent format, stage model, source of truth, builder surface |
+| [002](#adr-io-002-the-reconcile-tick) | How one reconcile pass decides and records | Ground truth, feasibility, planner shape, status model, durability, loop control, execution surface |
+| [003](#adr-io-003-the-self-improvement-loop) | How the system changes its own intent safely | Channel, root-cause gate, promotion, policy, verification, approval identity |
+
+On approval each becomes `adrs/ADR-IO-00N-<slug>.md` with 001 as the entry point, following [../../security-and-identity/CONVENTIONS.md](../../security-and-identity/CONVENTIONS.md).
 
 ---
 
-## ADR-IO-000: Framework shape and substrate
+## ADR-IO-001: The intent and the framework
 
 **Status**: Proposed. **Date**: 2026-09-20.
 
 ### The question
 
-The owner asked for "kubebuilder for intent reconciliation". That names a builder, but not a substrate. The real choice is whether the reconcile loop lives inside Kubernetes as a controller, inside KAOS as a new CRD pair, or as a standalone library where Kubernetes is one deployment target among several. The owner has since said the project must not be limited by KAOS's limitations. This ADR also fixes what the "builder" part means, because that is what makes the project a framework rather than a script.
+The owner asked for "kubebuilder for intent reconciliation", which names a builder but not a substrate. This ADR fixes what gets built, what an intent looks like, how it varies by stage, where it is stored, and what the builder generates. These five move together: choosing Kubernetes as the substrate pulls the format toward a CRD and the approval gate away from pull requests, so they cannot be decided separately.
 
 ### Context
 
-KAOS with PRs [#345](https://github.com/axsaucedo/kaos/pull/345) and [#346](https://github.com/axsaucedo/kaos/pull/346) turns "a coding harness with a real toolchain and a git workspace" into a twelve-line `Agent` CR whose contract the operator never looks inside ([009](../research/009-kaos-as-substrate-and-harness-prs.md)). K2 confirmed this on a live cluster ([108](../research/108-spike-K2-kaos-harness-on-kind.md)). But the same research found KAOS creates no `Job` anywhere, has no `observedGeneration` on any status, leaves three of five CRDs without conditions, and gives a new CRD neither CLI nor UI for free. The first target is a developer laptop, not a cluster, and the AIOps evidence says agents act badly unsupervised (AIOpsLab mitigation 0 to 54%, ITBench about 14% end to end, [002](../research/002-agentic-reconciliation-landscape.md)), so the product value is in proposal and audit rather than autonomy.
+KAOS with PRs [#345](https://github.com/axsaucedo/kaos/pull/345) and [#346](https://github.com/axsaucedo/kaos/pull/346) turns a coding harness with a real toolchain into a twelve-line `Agent` CR whose contract the operator never inspects, and K2 confirmed it on a live cluster ([009](../research/009-kaos-as-substrate-and-harness-prs.md), [108](../research/108-spike-K2-kaos-harness-on-kind.md)). The same research found KAOS creates no `Job` anywhere, carries no `observedGeneration`, leaves three of five CRDs without conditions, and gives a new CRD neither CLI nor UI for free. The owner has since said the project must not be limited by KAOS. The first target is a developer machine, not a cluster, and the AIOps evidence says the value is in proposal and audit rather than autonomy (AIOpsLab mitigation 0 to 54%, ITBench about 14% end to end, [002](../research/002-agentic-reconciliation-landscape.md)). S0 produced a working intent format whose clarifying-questions gate needed two iterations ([101](../research/101-spike-S0-exemplar-intent.md)); K4 then found two defects in it worth fixing regardless of storage, namely that hashing sorted step-map keys while execution depended on their order, and that a schema-valid stage overlay could merge into an incomplete step ([110](../research/110-spike-K4-intent-crd-costing.md)).
 
-### Options
+### D1: Framework shape
+
+The foundational choice, and the one the owner's "not limited by KAOS" instruction bears on directly.
 
 #### Option A: Standalone Python library and CLI, with adapters
 
-The loop, the intent format, the status model, the journal and the proposal channel are a Python package. Executors, targets and schedulers are pluggable. Kubernetes is an adapter: a Job-per-tick or the KAOS harness pod. The builder is a CLI that scaffolds an intent directory, its checks, its fixture, and a working tick.
+The loop, the format, the status model, the journal and the proposal channel are a Python package; executors, targets and schedulers are pluggable; Kubernetes is an adapter.
 
-Pros:
+Pros: runs where the first real targets are (laptops, CI runners, containers) with no cluster; this is how every spike was built, so the cost is measured rather than estimated; the same intent produced identical check-derived verdicts through docker exec, a local pi harness and a KAOS harness pod (K1, K2), which is evidence the adapter seam is real; the vocabulary stays CRD-expressible for later projection without committing now (K4).
 
-- Runs where the first real targets are: laptops, CI runners, containers. No cluster needed to get value.
-- Every spike in the programme was built this way and worked, so the cost is known rather than estimated.
-- Keeps the loop testable against Docker fixtures with recorded model calls; no envtest, no API server.
-- Adapters stay honest: the same intent produced identical check-derived verdicts through docker exec, a local pi harness and a KAOS harness pod (K1, K2), which is evidence that the seam is real.
-- The vocabulary stays CRD-expressible for later projection without committing to it now (K4).
+Cons: no `kubectl get intents`, no RBAC, no admission validation until an adapter provides them; the word "operator" will mislead people; two deployment stories to document.
 
-Cons:
+#### Option B: Go operator on controller-runtime, with Intent and IntentProposal CRDs
 
-- No `kubectl get intents`, no RBAC, no admission validation until an adapter provides them.
-- "Operator" in the name will make people expect a controller; needs explaining.
-- Two deployment stories to document rather than one.
+Pros: everything the operator pattern already provides (level-triggered watches, RBAC, admission validation, a review queue, audit, leader election); K4 proved the vocabulary fits a structural schema with CEL validation and zero opaque fields, at 409 hand-written type lines generating 997 lines of CRD YAML, with all invalid objects rejected by admission alone.
 
-Best fit: v1, and any environment where the managed thing is not a Kubernetes object.
+Cons: K4 estimates 1,700 to 2,520 hand-written Go lines including tests before the first useful tick, against roughly 200 lines of Python that already works; etcd and a control plane are pure tax on a laptop; the agent SDKs and harnesses are Python and TypeScript, so a Go loop shells out to them anyway; intents in etcd have no pull-request review, which is where the approval gate wants to live.
 
-#### Option B: Go operator on controller-runtime, Intent and IntentProposal CRDs
+#### Option C: Extend KAOS with the same CRDs
 
-The loop is a controller. Intents are custom resources in etcd, approval is RBAC on a status subresource or an annotation, ticks are Jobs, and the builder is a kubebuilder plugin.
+Pros: reuses the harness work in flight and the genuinely good registry-ConfigMap pattern; one operator to install for existing KAOS users.
 
-Pros:
+Cons: inherits status conventions the research says not to inherit; couples release cadence to KAOS against the owner's instruction; same line cost as Option B plus an existing API surface to fit; KAOS has no `Job` primitive, so scheduling a tick is net-new there too.
 
-- Everything the operator pattern already gives: level-triggered watches, RBAC, admission validation, a review queue, audit, leader election.
-- K4 proved the vocabulary fits a structural schema with CEL validation and zero opaque fields: 409 hand-written type lines generating 997 lines of CRD YAML, with all three invalid objects rejected by admission alone ([110](../research/110-spike-K4-intent-crd-costing.md)).
-- Natural home if the managed thing is itself Kubernetes workloads.
+#### Option D: Language-agnostic reconcile hook as the architecture
 
-Cons:
+A stateless JSON endpoint taking `{observed, intent, prior_status}` and returning `{action, status}`, called by any scheduler.
 
-- K4 estimates 1,700 to 2,520 hand-written Go lines including tests before the first useful tick, against roughly 200 lines of Python that already works.
-- The first target is a laptop; etcd and a control plane are pure tax there.
-- The agent ecosystem, the SDKs and the harnesses are Python and TypeScript; a Go loop means shelling out to them anyway.
-- Locks the diff and review experience out: intents in etcd have no PR review, which is where the approval gate wants to live.
+Pros: the cleanest separation in the survey, proven by metacontroller and shell-operator ([011](../research/011-builder-frameworks-survey.md)); makes the planner swappable.
 
-Best fit: a later phase, once intents describe cluster state and a projection earns its keep.
+Cons: premature as the architecture, since it fixes an interface before the loop's shape is settled; checks and steps need filesystem and process access a pure JSON hook must proxy, which was 011's own refutation case.
 
-#### Option C: Extend KAOS with Intent and IntentProposal
+**Recommendation: Option A, with Option D's contract adopted as an internal seam rather than the architecture.** The library is the product and Kubernetes is a deployment target. Keep K4's types as the reference schema so a projected CR is an adapter later, not a rewrite.
 
-Same as B, but inside the existing operator, reusing its registry-ConfigMap pattern, its harness Agent and its chart.
+### D2: Intent format
 
-Pros:
+| Option | Pros | Cons |
+|---|---|---|
+| **A. YAML document plus a scripts directory** | Models emit it correctly first time; every field typed and diffable; path-based policy over the directory falls out naturally ([004](../research/004-self-improving-harnesses-and-approval-gates.md)); this is what S0 built and S1 to S7 exercised | Two artifact kinds to keep in sync; the usual YAML sharp edges |
+| **B. Markdown with YAML frontmatter, SKILL.md-shaped** | Matches the marketplace precedent the owner already runs, and both Claude and Codex converged on this shape ([011](../research/011-builder-frameworks-survey.md)); reads well in review | Checks and expectations become prose, which is the "intent as just a prompt" anti-pattern ([003](../research/003-intent-and-autonomic-computing-theory.md)); nothing to validate; S1 showed the executable half carries the signal |
+| **C. CRD-first, intent as a Kubernetes object** | Admission validation is real and K4 demonstrated it end to end; RBAC and a queue for free | 1.5 MiB object limit and no diff review; only available under D1 Option B |
 
-- Reuses the harness work already in flight, and the registry pattern is genuinely good ([009](../research/009-kaos-as-substrate-and-harness-prs.md)).
-- One operator to install for users who already run KAOS.
+**Recommendation: Option A**, with the narrative field bounded at 5,000 characters after HolmesGPT rather than left unbounded after kagent ([012](../research/012-open-question-followups.md)). An intent is a directory: `intent.yaml` with a narrative `goal`, `expectations[]` carrying `id`, `text`, `marker` (`SHALL` or `RELAXABLE`) and check references, `probes[]`, `steps` with an explicit order, a `stages` overlay map, a `tools` allowlist and a `budget`; checks and steps are executable files beside it. The intent digest is the content hash of the resolved document including the resolved step order and the digests of referenced scripts, and every run record, report and proposal binds to it.
 
-Cons:
+### D3: Stage model
 
-- Inherits status conventions the research says not to inherit: no `observedGeneration`, `Phase` meaning deployment health, `Ready` meaning ready replicas, three of five CRDs with no conditions.
-- Couples the framework's release cadence to KAOS, and the owner has explicitly said not to be limited by it.
-- Same 1,400 to 2,000 line cost as B, plus the constraint of an existing API surface.
-- KAOS has no `Job` primitive at all, so "schedule a tick" is net-new there too.
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Flat overlay map, base plus per-stage deltas** | One intent body, no duplicated invariants ([003](../research/003-intent-and-autonomic-computing-theory.md), [007](../research/007-intent-as-spec-tooling-and-durable-loops.md)); K4 round-tripped all six platform-by-stage combinations; trivial to explain | No notion of promotion; "prod must have passed dev" is not expressible |
+| **B. Kargo-shaped promotion graph** | The strongest stage precedent in the whole programme, with explicit upstream dependency and pluggable verification ([012](../research/012-open-question-followups.md)); its Promotion object is also a clean template for the proposal object | Machinery for a pipeline that does not exist yet; a second graph to explain before the first intent ships |
+| **C. One intent per stage** | Nothing to merge; each file complete | Invariants duplicate and diverge, which every standard reviewed warns against |
 
-Best fit: never as the primary home; possibly as a downstream integration.
+**Recommendation: Option A**, revisiting Option B when two or more real lifecycle stages with a promotion rule actually exist.
 
-#### Option D: Language-agnostic harness behind a metacontroller-style hook
+### D4: Source of truth
 
-The reconcile body is a stateless JSON endpoint taking `{observed, intent, prior_status}` and returning `{action, status}`; any scheduler, Go or Python, calls it.
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Git, reconciling a merged ref** | Pull-request review *is* the approval gate, which is where GitOps and Terraform both put it ([001](../research/001-operator-pattern-foundations.md)); diffs, history, revert and blame free; proposals are branches | No admission validation (the resolver must do it), no RBAC, no queryable queue |
+| **B. Kubernetes CR as source of truth** | Admission validation, RBAC, a queue, audit | No diff review, 1.5 MiB limit, and needs D1 Option B first |
+| **C. Hybrid: git authoritative, projected CR carries status** | Both review and queryability; the projection is one-way and mechanical | Doubles the state and needs a sync path; premature before either half is proven in use |
 
-Pros:
+**Recommendation: Option A**, with Option C named as the upgrade path. The resolver validates the resolved document (every ladder step exists, every check has a command) and a failed resolution is an admission failure with a human-readable reason, never a model call.
 
-- The cleanest separation found in the survey; metacontroller and shell-operator prove it works ([011](../research/011-builder-frameworks-survey.md)).
-- Makes the planner swappable and the framework testable by curl.
+### D5: Builder surface
 
-Cons:
+The "kubebuilder for" part of the brief. 011 found kubebuilder's transplantable idea is not codegen but a four-part contract: a CLI verb per artifact, scaffolds that generate working behaviour rather than stubs, markers driving a generated policy artifact, and a non-negotiable integration-test floor, plus a manifest recording scaffolding decisions.
 
-- As the primary architecture it is premature: it forces an interface before the loop's own shape is settled.
-- The checks and steps need filesystem and process access that a pure JSON hook must proxy, which was the refutation case flagged in 011.
+Options were the full four-part contract, thin file templates (cheap, but drifts and generates stubs nobody trusts), or no builder at all (a library with examples). Thin templates are what most LLM-world scaffolds do, and none of them have all four parts; no builder leaves the framework as a library rather than a framework, which is the thing the owner asked for.
 
-Best fit: as a seam inside Option A, not as the architecture.
-
-### Recommendation
-
-**Option A, with the hook contract from Option D adopted as an internal seam.** The library is the product; Kubernetes is a deployment target. Keep the K4 types as the reference schema so a projected CR is an adapter later, not a rewrite. The builder is a CLI following kubebuilder's four-part contract ([011](../research/011-builder-frameworks-survey.md)): a verb per artifact, scaffolds that generate working behaviour against a fixture rather than stubs, a manifest recording scaffolding decisions, and a fixture-backed test floor with recorded model calls standing in for envtest. Target Operator Capability Level 1 semantics for v1.
-
-What would change this: if the first production intents turn out to describe cluster state rather than developer environments, Option B moves from "later" to "now", and K4's types are the head start.
+**Recommendation: the four-part contract.** `init`, `create intent`, `create check`, `tick`, `replay`, `propose`, `apply-proposal`. Scaffolds generate a working intent directory with a fixture and a passing tick. A project manifest records scaffolding decisions. The test floor is a fixture-backed tick with recorded model calls, standing in for envtest. Target Operator Capability Level 1 semantics for v1.
 
 ### Consequences
 
-Gaps found in KAOS during the spikes (the unbuilt pi image, three deploy-target fixes, the CLI progress-parsing bug, no RuntimeClass on the harness pod) are filed as patches against PRs #345 and #346 and are not prerequisites. Vocabulary is fixed here and used throughout: **Intent**, **Expectation** (SHALL or RELAXABLE), **Check** (achieves or preserves), **Probe**, **Step**, **Stage**, **Tick**, **Gap boundary**, **Run record**, **Report**, **Status**, **Conditions**, **Journal**, **Proposal**, **Knowledge**, **Executor**. Avoid "KAOS" for the goal-modelling method in code and docs.
+Vocabulary is fixed here and used throughout: **Intent**, **Expectation** (SHALL or RELAXABLE), **Check** (achieves or preserves), **Probe**, **Step**, **Stage**, **Tick**, **Gap boundary**, **Run record**, **Report**, **Status**, **Conditions**, **Journal**, **Proposal**, **Knowledge**, **Executor**. Avoid "KAOS" for the goal-modelling method in code and docs. KAOS's relationship to the framework is as one executor adapter and a possible later home for a projected CR; the gaps found during the spikes (the unbuilt pi image, three deploy-target fixes, the CLI progress-parsing bug, no RuntimeClass on the harness pod) are filed as patches against PRs #345 and #346 and are not prerequisites. If the first production intents describe cluster state rather than developer environments, D1 Option B moves from "later" to "now" and K4's types are the head start.
 
 ---
 
-## ADR-IO-001: The intent artifact: format, stages, and where it lives
+## ADR-IO-002: The reconcile tick
 
 **Status**: Proposed. **Date**: 2026-09-20.
 
 ### The question
 
-What is the thing a human writes and reviews, how does it differ per stage, and what is the source of truth. Three sub-questions that cannot be separated, because the storage choice constrains the format and the stage model constrains both.
+Given an intent and an environment, what decides the verdict, what decides the next action, what gets recorded, how a pass survives a crash, and where the actions actually run. This is one ADR because a tick is one object: the status model is meaningless without knowing what sets it, and the durability model is meaningless without knowing what the actions are.
 
 ### Context
 
-The format must be emittable by a model on the first try, or it has already failed ([003](../research/003-intent-and-autonomic-computing-theory.md) on ontology-first designs needing SHACL validators). It must be diffable, because approval is a merge ([001](../research/001-operator-pattern-foundations.md), [004](../research/004-self-improving-harnesses-and-approval-gates.md)). S0 produced a working format and its clarifying-questions gate needed two iterations before the model stopped asking ([101](../research/101-spike-S0-exemplar-intent.md)). K4 found two defects worth fixing regardless of storage: hashing sorted step-map keys while execution depended on their order, and a schema-valid stage overlay could merge into an incomplete step ([110](../research/110-spike-K4-intent-crd-costing.md)).
+This is where measurement overturned the round-1 design. Round 1 assumed "the LLM is a rare gap-filler" would follow from saying so in the prompt. S1 measured it: a per-decision model planner made 67 calls across 36 ticks (18 feasibility, 31 action, 18 status) while a deterministic step ladder made zero and reached the same outcome on every fixture, including recovering the flaky step and suspending the blocked target without mutation. The model's measured benefit was skipping two already-satisfied steps on one fixture; its feasibility answers caused two unjustified suspensions and missed a real blocker once ([102](../research/102-spike-S1-reconcile-tick.md)). Status agreement was 18 of 18, which is weak evidence because the same model fed both admission and self-report. S2 then tested durability across twelve crash and duplicate-delivery cases ([103](../research/103-spike-S2-crash-resume.md)), S3 tested loop control ([104](../research/104-spike-S3-loop-control.md)), and K1 and K2 ran the same intent through three different executors ([109](../research/109-spike-K1-harness-as-local-executor.md), [108](../research/108-spike-K2-kaos-harness-on-kind.md)).
 
-### Options for the format
+### D1: What is ground truth
 
-#### Option A: YAML document plus a scripts directory
+Either executable checks decide the verdict, or the model's judgement does, or both are treated as oracles and compared. S1 showed the third is a trap: agreement between the model's self-report and the check-derived status looks like corroboration but is not, because the same model supplied the feasibility input that the status consumed, and both agreed on SUSPENDED where DEGRADED was intended.
 
-`intent.yaml` carries a narrative `goal`, `expectations[]` with `id`, `text`, `marker` and check references, `probes[]`, `steps` with explicit order, a `stages` overlay map, a `tools` allowlist and a `budget`. Checks and steps are executable files beside it.
+**Recommendation: checks only.** Executable, unprivileged, printing one JSON line `{ok, reason, evidence}`, split into `achieves` (must fail before, pass after) and `preserves` (must hold throughout) after SWE-bench's FAIL_TO_PASS and PASS_TO_PASS ([012](../research/012-open-question-followups.md)). The model's self-reported status and conditions are recorded as a diagnostic and never as the status.
 
-Pros: models emit it correctly; every field is typed and diffable; path-based policy over the directory is natural ([004](../research/004-self-improving-harnesses-and-approval-gates.md)); it is what S0 built and S1 to S7 exercised.
+### D2: Feasibility, meaning admission control
 
-Cons: two artifact kinds (document and scripts) to keep in sync; YAML's usual sharp edges.
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Model judges feasibility** | Handles blockers nobody anticipated; no probe to write | Source of both wrong suspensions in S1, and it missed a real blocker once; spends a call on every tick |
+| **B. Deterministic probes** | Free, reproducible, auditable; the ladder encoded the blocker coupling correctly where the model did not | Only covers anticipated blockers |
+| **C. Probes first, model only where no probe exists** | Keeps the cheap correct path and leaves an honest place for an opinion | Two paths; needs a rule for what a model opinion may do |
 
-#### Option B: Markdown with YAML frontmatter, SKILL.md-shaped
+**Recommendation: Option C.** A model feasibility opinion is recorded but is never on its own sufficient to suspend a SHALL expectation without a failing probe or check. Blocker coupling (an unwritable home is RELAXABLE when the target is already correct but blocking when it is not) belongs in probe logic, not in prose.
 
-Structured fields in frontmatter, the intent narrative in the body.
+### D3: Planner shape
 
-Pros: matches the marketplace precedent the owner already runs, and both Claude and Codex converged on this shape ([011](../research/011-builder-frameworks-survey.md)); reads beautifully in review.
+The central decision of the project, and the one with the most evidence behind it.
 
-Cons: checks and expectations become prose or fenced blocks, which is exactly the "intent as just a prompt" anti-pattern ([003](../research/003-intent-and-autonomic-computing-theory.md)); nothing to validate at admission; S1's evidence is that the executable half carries the signal.
+#### Option A: Model decides every action (the round-1 assumption)
 
-#### Option C: CRD-first, intent as a Kubernetes object
+Pros: maximum flexibility, handles environments the author never anticipated, one code path.
 
-Pros: admission validation is real and K4 demonstrated it end to end; RBAC and a queue for free.
+Cons: refuted on measurement. 67 calls against zero for identical outcomes, two wrong admission decisions, and the same shape through an external harness cost seven times the tokens for the same verdicts (K1). Every tick becomes a spend event even when nothing is wrong.
 
-Cons: 1.5 MiB object limit and no diff review; couples the format to Option B of ADR-IO-000, which is not recommended for v1.
+#### Option B: Deterministic ladder only, no model
 
-### Options for stages
+Pros: free, fast, fully reproducible; S1 showed it matches the model planner on every anticipated fixture.
 
-#### Option A: Flat overlay map, base plus per-stage deltas, deep-merged
+Cons: cannot repair anything the author did not anticipate, and the seeded `stale-lock` and `wrong-order` fixtures are exactly the class of failure the project exists to handle. Also produces no diagnosis to feed the proposal channel.
 
-Pros: one intent body, no duplicated invariants ([003](../research/003-intent-and-autonomic-computing-theory.md), [007](../research/007-intent-as-spec-tooling-and-durable-loops.md)); K4 round-tripped all six platform-by-stage combinations; trivially explainable.
+#### Option C: Hybrid, ladder first and the model only at a gap boundary
 
-Cons: no notion of promotion between stages; "prod must have passed dev" is not expressible.
+Run the declared steps in order, skipping those whose achieves checks already pass. Consult the model only when a step fails permanently after the retry cap, the ladder is exhausted with achieves checks still failing, or an expectation has no covering step. At the boundary the model sees the failing evidence and an enumerated typed action space and returns one action; the ladder then resumes.
 
-#### Option B: Kargo-shaped promotion graph (Warehouse, Freight, Stage, Promotion)
+Pros: measured to match the ladder on the original fixtures with no planning calls, repair each seeded gap with a single planning call, and terminate the doomed case with `report_blocked` rather than budget exhaustion; roughly a seventh of the tokens of an external harness for identical verdicts (K1). Rarity becomes a property of the algorithm rather than a hope about the prompt.
 
-Pros: the strongest stage precedent found in the whole programme, with explicit upstream dependency and pluggable verification ([012](../research/012-open-question-followups.md)); its Promotion object is also a clean template for the proposal object.
+Cons: two code paths; the gap-boundary trigger set is a new tuning surface; a badly declared ladder can mask a gap the model would have found.
 
-Cons: machinery for a pipeline that does not exist yet; adds a second graph to explain before the first intent has shipped.
+#### Option D: Plan-then-apply, the model proposes a whole plan
 
-#### Option C: One intent per stage
+Pros: one call per tick, and the plan is a reviewable artifact, which is the Terraform shape ([001](../research/001-operator-pattern-foundations.md)).
 
-Pros: nothing to merge; each file is complete.
+Cons: a plan written before observation goes stale at the first surprise, and S3 showed a check flips after nearly every successful step, so it would be re-planned constantly anyway.
 
-Cons: invariants duplicate and diverge, which every standard reviewed warns against.
+**Recommendation: Option C.** The model never emits shell, manifests or command strings; it selects from an enumerated action space with typed arguments, which is the k8sgpt rule generalised ([002](../research/002-agentic-reconciliation-landscape.md)). If a later exemplar in a genuinely under-specified domain shows the ladder cannot be written at all, the balance shifts back toward Option A for that class of intent and the planner becomes a per-intent setting.
 
-### Options for the home
+### D4: Status model
 
-#### Option A: Git, with a merged ref as the reconciled state
+| Option | Pros | Cons |
+|---|---|---|
+| **A. 3GPP TS 28.312 enum plus Kubernetes-shaped conditions** | Borrowed vocabulary with fifteen years behind it; `DEGRADED` versus `FULFILMENT_FAILED` gives drift a precise meaning; `Unknown` is a real state for "the judge could not tell"; S1 exercised the whole enum honestly | Unfamiliar to Kubernetes people; two vocabularies to explain |
+| **B. Conditions only, phase derived** | The Kubernetes community's own conclusion after walking back phase enums ([007](../research/007-intent-as-spec-tooling-and-durable-loops.md)); composes cleanly | Loses the drift distinction that makes the loop's central concept nameable |
+| **C. A bespoke phase enum** | Familiar and simple | The named anti-pattern; Kubernetes tried it and reverted |
 
-Pros: PR review is the approval gate, which is where GitOps and Terraform both put it ([001](../research/001-operator-pattern-foundations.md)); diffs, history, revert and blame are free; no size limit; proposals are branches.
+**Recommendation: Option A.** Two regions with separate write paths, the intent being human-owned and the observed state harness-owned. Drift is specifically the FULFILLED to DEGRADED transition. Conditions are `type`, `status` (True, False, Unknown), CamelCase `reason`, `message`, `lastTransitionTime`, re-stamped only when the boolean flips. Any dashboard phase is derived from conditions, never set. Every tick writes an immutable run record: resolved intent and digest, stage, executor and harness revision, observations, actions with receipts, model calls with token counts, both statuses, conditions, an IntentReport per expectation, and the prompt tax.
 
-Cons: no admission validation (the resolver must do it), no RBAC, no queryable queue.
+### D5: Durability
 
-#### Option B: Kubernetes CR as source of truth
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Status only, stateless** | The actual kubebuilder model; nothing extra to maintain | A tick dying mid-action leaves no record of what it had already done, and side effects are not safely re-runnable without one |
+| **B. Digest-keyed JSON journal** | S2 confirmed it across all twelve cases: every recovered or duplicated trigger reached the same result as its uninterrupted baseline, each install step changed the outcome exactly once, budgets survived restarts, and no recovery needed the model conversation. About 150 lines | Single-writer assumption needs a lock locally and a fencing token out of process |
+| **C. Durable execution engine** | Solves crash recovery, retries and multi-day waits properly; Temporal's versioning survives a self-modifying loop ([002](../research/002-agentic-reconciliation-landscape.md)) | A cluster-scale dependency for a laptop-scale problem; Temporal and controller-runtime do not compose cleanly ([012](../research/012-open-question-followups.md)); S2 showed the journal already covers the failure modes that occur |
 
-Pros: admission validation, RBAC, `kubectl get intents`, audit.
+**Recommendation: Option B.** An entry with an idempotency key before every action and a receipt after; on start the tick re-observes reality and skips only actions with receipts; budgets live in the journal, not in memory. Option C returns only if approval waits prove to need multi-day durable state, and then for the approval path alone, never for the tick.
 
-Cons: no diff review UX, 1.5 MiB limit, and needs the controller from ADR-IO-000 Option B first.
+### D6: Loop control
 
-#### Option C: Hybrid, git authoritative with a projected validated CR carrying status
+S3 tested a BDI-style commitment guard (carry an intention, re-plan only on a named trigger) against stateless re-planning. Both took 12 decisions with two repeats, because a check flips after nearly every successful step and forces reconsideration anyway, so commitment bought nothing measurable. What did work, and each independently: a repeated-action detector turning three identical useless remediations into FULFILMENT_FAILED with a `LoopDetected` condition; permanent-versus-temporary error classification (kopf's split, [011](../research/011-builder-frameworks-survey.md)) terminating doomed runs deterministically; persisted exponential backoff on temporary failures; and a shared token bucket across intents.
 
-Pros: both review and queryability; the projection is one-way and mechanical.
+**Recommendation: ship the four controls that measured well; keep a bounded reconsideration rule as a safety bound but do not claim it as an efficiency gain.** Budgets (actions, model calls, seconds, tokens) each surface as their own condition so the status explains why a tick stopped.
 
-Cons: doubles the state and needs a sync path; premature before either half is proven in use.
+### D7: Execution surface
 
-### Recommendation
+[010](../research/010-harness-executors-for-the-tick.md) tested the candidates hands-on. pi with `--no-builtin-tools` plus a small extension exposes a surface containing exactly the typed actions, and refused a planted `rm -rf /` because it had no shell to run it with. Claude Code restricts by denylist, which genuinely strips tools from the wire but cannot start from empty, so any upgrade can hand the tick a tool nobody remembered to deny. Cost reporting is worse than imprecise: Claude Code billed $0.205 for a two-token reply behind the proxy, and K2's harness reported zero because the provider had no price table.
 
-**Format Option A (YAML plus scripts), stages Option A (flat overlay), home Option A (git)**, with Option C of the home kept as the named upgrade path. Bound the narrative field at 5,000 characters after HolmesGPT rather than leaving it unbounded after kagent ([012](../research/012-open-question-followups.md)). The intent digest is the content hash of the resolved document including the resolved step order and the digests of referenced scripts; every run record, report and proposal binds to it. The resolver validates the resolved document (every ladder step exists, every check has a command) and a failed resolution is an admission failure with a human-readable reason, never a model call.
+| Option | Pros | Cons |
+|---|---|---|
+| **A. In-process loop (plain client, or pydantic-ai)** | The surface is constructed by us and provably complete; pydantic-ai adds a hard in-loop USD limit, tool-call limits and filtered toolsets giving stage-scoped allowlists free; smallest footprint; measured cheapest at 24,399 tokens and about a cent for the five-fixture matrix (K1) | We own the loop, retries and streaming; no workspace isolation of its own |
+| **B. External default-deny harness (pi)** | Real process isolation and a workspace; per-tool progress and per-message usage; MIT; the only external harness that can prove a negative about its surface; matched the in-process planner on all ten K1 ticks | About seven times the tokens and six times the cost for identical verdicts, because every tool call is a model turn re-sending roughly 8,400 tokens and even a no-op tick costs two messages; 201 MB; observed to hang silently on upstream stalls |
+| **C. Coding agent with a denylist** | Excellent agents, already installed, good at open-ended repair | The surface cannot be enumerated from our source, so the safety property is unprovable; cost reporting is fiction behind a proxy; Codex spent 6,194 input tokens on one decision against 120 for the plain loop |
+| **D. KAOS harness Agent over HTTP** | K2 ran a full tick in about five seconds with a verified no-op second tick and per-tool progress, needing no new CRD; gives a pod, a cloned workspace and a session key free; the default-deny variant worked through the existing hook | Needs a cluster, an operator and three unmerged patches; inherits B's token cost; zero cost reporting until a price table is supplied |
 
-What would change this: if two or more real lifecycle stages with a promotion rule appear, revisit stages Option B; if intents start describing cluster state, revisit home Option C.
-
----
-
-## ADR-IO-002: How a tick decides: ground truth and planner shape
-
-**Status**: Proposed. **Date**: 2026-09-20.
-
-### The question
-
-Given an intent and an environment, what decides the verdict, and what decides the next action. This is the ADR the spikes changed most: it is where the round-1 assumption was measured and refuted.
-
-### Context
-
-Round 1 assumed "the LLM is a rare gap-filler" would follow from saying so in the prompt. S1 measured it on the install exemplar: a per-decision model planner made 67 calls (18 feasibility, 31 action, 18 status) across 36 ticks; a deterministic step ladder made zero and reached the same outcome on every fixture, including recovering the flaky step and suspending the blocked target without mutation. The model's measured benefit was skipping two already-satisfied steps on one fixture; its feasibility answers caused two unjustified suspensions and missed a real blocker once ([102](../research/102-spike-S1-reconcile-tick.md)). Status agreement was 18 of 18, but that number is weak evidence because the same model fed both admission and self-report.
-
-### Options
-
-#### Option A: Model decides every action (round-1 assumption)
-
-Pros: maximum flexibility; handles environments the author never anticipated; one code path.
-
-Cons: refuted on measurement. 67 calls against zero for identical outcomes; two wrong admission decisions; and the same shape through an external harness cost seven times the tokens for the same verdicts (K1). It also makes every tick a spend event even when nothing is wrong.
-
-#### Option B: Deterministic ladder only, no model at all
-
-Pros: free, fast, auditable, fully reproducible; S1 showed it matches the model planner on every anticipated fixture.
-
-Cons: cannot repair anything the author did not anticipate. On the deliberately seeded `stale-lock` and `wrong-order` fixtures the ladder alone cannot converge, which is precisely the class of failure the whole project exists to handle. Also produces no diagnosis for the proposal channel.
-
-#### Option C: Hybrid, ladder first and model only at a gap boundary
-
-Run declared steps in order, skipping steps whose achieves checks already pass. Consult the model only when a step fails permanently after the retry cap, the ladder is exhausted with achieves checks still failing, or an expectation has no covering step. At that boundary the model receives the failing evidence and an enumerated typed action space and returns one action; the ladder resumes.
-
-Pros: measured to match the ladder on the original fixtures with no planning calls, repair each seeded gap with a single planning call, and terminate the doomed case with `report_blocked` rather than budget exhaustion. Roughly a seventh of the tokens of an external harness for identical verdicts (K1). Rarity becomes a property of the algorithm instead of a hope about the prompt.
-
-Cons: two code paths; the gap-boundary trigger set is a new tuning surface; a badly declared ladder can hide a gap the model would have caught.
-
-#### Option D: Plan-then-apply, model proposes a full plan and the harness executes it
-
-Pros: one model call per tick; the plan is a reviewable artifact, which is the Terraform shape ([001](../research/001-operator-pattern-foundations.md)).
-
-Cons: a plan written before observation goes stale at the first surprise; S3 showed a check flips after almost every successful step, so a precomputed plan would be re-planned constantly anyway.
-
-### Options for feasibility
-
-Feasibility is admission control: deciding whether to act at all. Either the model judges it (round-1 design, and the source of both wrong suspensions in S1) or deterministic probes judge it (writable home, asset present, endpoint reachable) with the model consulted only for expectations that declare no probe. The second is strictly better wherever a probe can be written, and the cases where it cannot are the honest place for a model opinion, recorded but never sufficient on its own to suspend a SHALL expectation.
-
-### Recommendation
-
-**Option C with deterministic probes.** Checks are the only thing that sets status: executable, unprivileged, printing one JSON line `{ok, reason, evidence}`, split into `achieves` (fail before, pass after) and `preserves` (hold throughout) after SWE-bench's FAIL_TO_PASS and PASS_TO_PASS ([012](../research/012-open-question-followups.md)). The model never emits shell, manifests or command strings; it selects from an enumerated action space with typed arguments, which is the k8sgpt rule generalised ([002](../research/002-agentic-reconciliation-landscape.md)). The model's self-reported status and conditions are recorded as a diagnostic and never as the status.
-
-What would change this: if a second exemplar in a genuinely under-specified domain (the data-knowledge case, where drift is only observable from downstream usage) shows the ladder cannot be written at all, the balance shifts back toward Option A for that class of intent, and the framework would need a per-intent planner setting.
+**Recommendation: a seam, with Option A as the default and B and D as adapters, gated on one criterion: the tick's active tool surface must be enumerable from our own source.** That criterion admits A, B and D and excludes C without further argument, and the surface is hashed into the run record so a change under an unchanged intent becomes a condition. Tokens are recorded as fact; USD is derived from a price table the framework owns, stamped with the table revision, because no harness-reported cost survived contact with a proxy. Use an external harness where its workspace, sandbox or existing deployment is the point, not for the decisions.
 
 ### Consequences
 
-Typed actions alone do not distinguish "unmet desired state" from "failed attempt"; the prompt must say so, and the status derivation must keep admission failure and drift distinct (S1, S3). Model calls per tick becomes a first-class metric on the run record. Blocker coupling (an unwritable home is RELAXABLE when the target is already correct but blocking when it is not) belongs in probe logic, not in prose.
+Typed actions alone do not distinguish "unmet desired state" from "failed attempt"; the prompt must say so and the status derivation must keep admission failure and drift distinct. Model calls per tick is a first-class metric. A `DEGRADED` verdict depends on prior fulfilment for the same target and digest. If a target needs real isolation for untrusted steps, D7 Option B or D becomes the default there and the token cost is the price of the sandbox; the per-tick ephemeral Pod pattern ([012](../research/012-open-question-followups.md)) is the natural extension and is unbuilt.
 
 ---
 
-## ADR-IO-003: Observed state and durability
+## ADR-IO-003: The self-improvement loop
 
 **Status**: Proposed. **Date**: 2026-09-20.
 
 ### The question
 
-What the system records about what it saw and did, and how a tick survives a crash, a duplicate trigger, or a runaway loop.
+How the system proposes changes to its own intent, and what stops it from making itself worse. This is the half nobody has built and the reason the project exists. It is a separate ADR because it is a separate loop: it reads run records asynchronously after ticks settle, and it could be removed entirely without changing how a tick works.
 
 ### Context
 
-The spec/status split is a permission boundary in Kubernetes, not a convention ([001](../research/001-operator-pattern-foundations.md)); KAOS's own status conventions are inconsistent and should not be inherited ([009](../research/009-kaos-as-substrate-and-harness-prs.md)); the telecom standards already define a status machine in which drift has a precise meaning ([003](../research/003-intent-and-autonomic-computing-theory.md)). S2 tested durability directly: twelve cases crashing before an action, after the action but before its receipt, after the receipt, and under concurrent duplicate delivery ([103](../research/103-spike-S2-crash-resume.md)).
+Every self-improvement loop in the literature that works is verifier-shaped, and the ones relying on self-critique regress ([004](../research/004-self-improving-harnesses-and-approval-gates.md)). The owner's marketplace already runs this loop by convention: every skill retrospectively files a report and asks consent before a pull request ([005](../research/005-marketplace-loop-evidence.md)). Two spike results constrain the design hard. S4: a model twice described a weakened check, a node threshold lowered from 22 to 16, as a tightening, with `weakened_checks=false`, in a perfectly valid schema ([105](../research/105-spike-S4-semantic-diff.md)). S5: live proposal quality was 1 of 2 accepted and 1 of 2 durable; the model correctly declined to patch the blocked and doomed environments, but twice misfiled a missing check script as an environment problem, so the one genuinely durable improvement never became a proposal ([106](../research/106-spike-S5-proposal-channel.md)).
 
-### Options for the status model
-
-#### Option A: 3GPP TS 28.312 enum plus Kubernetes-shaped conditions
-
-`ACKNOWLEDGED`, `COMPLIANT`, `FULFILLED`, `DEGRADED`, `SUSPENDED`, `FULFILMENT_FAILED`, `TERMINATED`, with drift defined as the FULFILLED to DEGRADED transition; conditions as `type`, `status` (True, False, Unknown), CamelCase `reason`, `message`, `lastTransitionTime`.
-
-Pros: borrowed vocabulary with fifteen years behind it; `DEGRADED` versus `FULFILMENT_FAILED` gives drift a precise meaning; `Unknown` is a real state for "the judge could not tell"; S1 exercised the whole enum honestly including SUSPENDED and FULFILMENT_FAILED.
-
-Cons: unfamiliar to Kubernetes people; two vocabularies (enum and conditions) to explain.
-
-#### Option B: Conditions only, phase derived
-
-Pros: the Kubernetes community's own conclusion after walking back phase enums ([007](../research/007-intent-as-spec-tooling-and-durable-loops.md)); composes cleanly.
-
-Cons: loses the drift distinction that makes the loop's central concept nameable.
-
-#### Option C: A bespoke phase enum
-
-Rejected on sight: Kubernetes tried and reverted it, and it is the anti-pattern named in 007.
-
-### Options for durability
-
-#### Option A: Status only, stateless controller
-
-Pros: the actual kubebuilder model; nothing extra to maintain; level-triggered loops are stateless by design.
-
-Cons: a tick that dies mid-action leaves no record of what it had already done, and side effects are not safely re-runnable without one.
-
-#### Option B: Digest-keyed JSON journal
-
-An entry with an idempotency key before every action and a receipt after; on start the tick re-observes reality and skips only actions with receipts; budgets live in the journal.
-
-Pros: S2 confirmed it across all twelve cases: every recovered or duplicated trigger reached the same result as its uninterrupted baseline, each install step changed the outcome exactly once, budgets survived restarts, and no recovery path needed the model conversation. About 150 lines.
-
-Cons: single-writer assumption needs a lock locally and a fencing token out of process; the journal is another artifact to reason about.
-
-#### Option C: Durable execution engine (Temporal, DBOS, Restate)
-
-Pros: solves crash recovery, retries and multi-day waits properly; Temporal's versioning story survives a self-modifying loop ([002](../research/002-agentic-reconciliation-landscape.md)).
-
-Cons: a cluster-scale dependency for a laptop-scale problem; Temporal and controller-runtime do not compose cleanly ([012](../research/012-open-question-followups.md)); S2 showed the journal already covers the failure modes that actually occur.
-
-### Options for loop control
-
-S3 tested a BDI-style commitment guard (carry an intention, re-plan only on a named trigger) against stateless re-planning. Both variants took 12 decisions with two repeats, because a check flips after nearly every successful step and forces reconsideration anyway ([104](../research/104-spike-S3-loop-control.md)). What did work: a repeated-action detector turning three identical useless remediations into FULFILMENT_FAILED with a `LoopDetected` condition; permanent-versus-temporary error classification (kopf's split, [011](../research/011-builder-frameworks-survey.md)) terminating doomed runs deterministically; persisted exponential backoff; and a shared token bucket across intents.
-
-### Recommendation
-
-**Status Option A, durability Option B, and the loop controls that measured well.** Two regions with separate write paths: the intent (human-owned) and the observed state (harness-owned). Every tick writes an immutable run record: resolved intent and digest, stage, executor and harness revision, observations, actions with receipts, model calls with token counts, both statuses, conditions, an IntentReport per expectation, and the prompt tax. Any dashboard phase is derived from conditions, never set. Budgets (actions, model calls, seconds, tokens) each surface as their own condition (`BudgetExhausted`, `LoopDetected`) so the status explains why a tick stopped. Keep a bounded reconsideration rule as a safety bound, but do not claim it as an efficiency gain.
-
-What would change this: if approval waits turn out to need multi-day durable state in practice, Option C returns for the approval path only, not for the tick.
-
----
-
-## ADR-IO-004: The execution surface
-
-**Status**: Proposed. **Date**: 2026-09-20.
-
-### The question
-
-Where do checks and steps actually run, and what runs the model's decision loop. These are the same seam, and the answer determines both the safety story and most of the cost.
-
-### Context
-
-[010](../research/010-harness-executors-for-the-tick.md) tested the candidates hands-on rather than from docs. pi with `--no-builtin-tools` plus a small extension exposes a tool surface containing exactly the typed actions, and refused a planted `rm -rf /` because it had no shell to run it with. Claude Code restricts by denylist: `--disallowedTools` genuinely strips tools from the wire, but there is no way to start from empty, so every upgrade can hand the tick a tool nobody remembered to deny. Codex ships a 221 MB binary and a shell that cannot be removed. Cost reporting is worse than imprecise: Claude Code billed $0.205 for a two-token reply behind the proxy, and K2's harness reported zero cost because the custom provider had no price table. The prompt tax spread was 50 times across candidates for the same first decision.
-
-### Options
-
-#### Option A: In-process loop (plain OpenAI client, or pydantic-ai)
-
-Pros: the tool surface is constructed by us and provably complete; pydantic-ai adds a hard in-loop USD cost limit, tool-call limits and filtered toolsets which give stage-scoped action allowlists for free; smallest footprint (about 30 MB); measured cheapest, 24,399 tokens and about a cent for the five-fixture matrix (K1).
-
-Cons: we own the loop, the retries and the streaming; no workspace isolation of its own.
-
-#### Option B: External default-deny harness (pi, builtin tools disabled)
-
-Pros: real process isolation and a workspace; per-tool-call progress events and per-message usage; MIT licensed; the only external harness that can prove a negative about its tool surface; K1 matched the in-process planner on all ten ticks and K2 ran it inside a KAOS pod unchanged.
-
-Cons: about seven times the tokens and six times the cost for identical verdicts, because every tool call is a model turn re-sending roughly 8,400 tokens and even a no-op tick costs two messages; 201 MB of node modules; observed to hang with no output on upstream stalls, so the wall clock belongs in an external deadline.
-
-#### Option C: Coding agent with a denylist (Claude Code, Codex)
-
-Pros: excellent agents, already installed, good at open-ended repair.
-
-Cons: the tool surface cannot be enumerated from our source, so the safety property is unprovable; cost reporting is fiction behind a proxy; Codex's prompt tax was 6,194 input tokens for one decision against 120 for the plain loop.
-
-#### Option D: KAOS harness Agent over HTTP
-
-Pros: K2 ran a full tick in about five seconds with a verified no-op second tick and per-tool progress, with no new CRD; gives a pod, a cloned workspace and a session key for free; the default-deny variant worked through the existing `HARNESS_BIN` hook.
-
-Cons: needs a cluster, an operator and three patches that are not merged yet; inherits Option B's token cost; zero cost reporting until a price table is supplied.
-
-### Recommendation
-
-**A seam, with Option A as the default and Options B and D as adapters.** Formalise one criterion as a gate on any executor: **the tick's active tool surface must be enumerable from our own source**, and it is hashed into the run record so a changed surface under an unchanged intent becomes a condition. That criterion admits A, B and D and excludes C, without further argument. Tokens are recorded as fact; USD is derived from a price table the framework owns and stamped with the table revision, because no harness-reported cost survived contact with a proxy. Use an external harness where its workspace, sandbox or existing deployment is the point, not for the decisions.
-
-What would change this: if a target needs real isolation for untrusted steps, Option B or D becomes the default for that target and the token cost is simply the price of the sandbox. The per-tick ephemeral Pod pattern (kubernetes-sigs/agent-sandbox, Anthropic's self-hosted sandbox, [012](../research/012-open-question-followups.md)) is the natural extension of Option D and is unbuilt.
-
----
-
-## ADR-IO-005: The self-improvement loop
-
-**Status**: Proposed. **Date**: 2026-09-20.
-
-### The question
-
-How the system proposes changes to its own intent, and what stops it from making itself worse. This is the half nobody has built, and the reason the project exists.
-
-### Context
-
-Every self-improvement loop in the literature that works is verifier-shaped; the ones relying on self-critique regress ([004](../research/004-self-improving-harnesses-and-approval-gates.md)). The owner's marketplace already runs the loop by convention: every skill retrospectively files a report and asks consent before a PR ([005](../research/005-marketplace-loop-evidence.md)). Two spike results constrain the design hard. S4: a model twice described a weakened check (a node threshold lowered from 22 to 16) as a tightening, with `weakened_checks=false`, in a perfectly valid schema ([105](../research/105-spike-S4-semantic-diff.md)). S5: live proposal quality was 1 of 2 accepted and 1 of 2 durable, the model correctly declined to patch blocked and doomed environments, but twice misfiled a missing check script as an environment problem so the one genuinely durable improvement never became a proposal ([106](../research/106-spike-S5-proposal-channel.md)).
-
-### Options for the channel
+### D1: The channel
 
 #### Option A: Prose convention, as the marketplace does today
 
-The skill's instructions tell the agent to report and to ask before opening a PR.
+The intent's own instructions tell the agent to report and to ask before opening a pull request.
 
-Pros: zero machinery; demonstrably produced a Windows install path and a rich data knowledge base.
+Pros: zero machinery, and it demonstrably produced a Windows install path and a rich data knowledge base.
 
 Cons: prose is not a safety boundary. The marketplace's own snapshot contains real specification conflicts between INSTALL.md, the healthcheck skill and the dependency bootstrap ([005](../research/005-marketplace-loop-evidence.md)). Nothing prevents a weakened check.
 
 #### Option B: Typed proposal object with deterministic policy
 
-A patch (never a rewrite) bound to the parent intent digest and predecessor identity, with a root-cause fingerprint, a class, evidence references, blast radius, and verification. Policy evaluated at creation and again at apply.
+A patch, never a rewrite, bound to the parent intent digest and predecessor identity, carrying a root-cause fingerprint, a class, evidence references, blast radius and verification. Policy evaluated at creation and again at apply.
 
-Pros: S5 showed the dangerous cases are caught mechanically before a branch exists: deleting a failing check was rejected as weakening, editing a check together with a step was rejected as mixed grading and behaviour, and a self-approved patch was rejected for lacking an independent approver. All by executable and path comparison, no model in the loop.
+Pros: S5 showed the dangerous cases are caught mechanically before a branch exists. Deleting a failing check was rejected as weakening, editing a check together with a step was rejected as mixed grading and behaviour, and a self-approved patch was rejected for lacking an independent approver, all by executable and path comparison with no model in the loop.
 
-Cons: more machinery; the approver identity is an attestation in a CLI, not authentication, and raw git write access bypasses it entirely.
+Cons: more machinery; the approver identity is an attestation in a CLI rather than authentication, and raw git write access bypasses it.
 
 #### Option C: LLM-as-judge decides mergeability
 
 Pros: handles nuance a path policy cannot.
 
-Cons: refuted twice over. S4 is the direct evidence; Reflexion's documented false-positive rate is the literature's. A model may open a proposal; it must never close one.
+Cons: refuted twice over, by S4 directly and by Reflexion's documented false-positive rate in the literature. A model may open a proposal; it must never close one.
 
-### Options for promotion
+**Recommendation: Option B**, with two channels as the marketplace has them: a cheap always-on private report on every qualifying tick, and a consent-gated proposal for the subset that is recurrent or severe.
 
-Either every finding becomes a proposal (which fills the queue with restatements and makes review theatre), or a two-strike rule promotes only on a second independent occurrence of the same fingerprint with a severity escape hatch for `crit` and `high`. S5 collected ten reports across five fingerprints and promoted two, which is the ratio the rule is meant to produce. The marketplace's own formulation is the best anti-spam wording found anywhere: one report per root cause; never report transient failures, your own mistakes, or friction you worked around.
+### D2: The root-cause gate
 
-### Options for verification
+This is the one addition the evidence forced that was not in the round-1 design. S5's misses mattered more than its 1-of-2 acceptance ratio: the model patched a budget exhaustion as if it were a missing directory, and twice classified an intent-owned omission (a missing check script) as an environment problem, so the durable fix never reached the queue.
 
-#### Option A: Golden-case replay as the gate
+The options are no gate (round-1 design, and the source of both misses) or an explicit classification step: the retrospective must first label the root cause as intent-owned, environment-owned or budget-owned, and only intent-owned causes may produce a proposal.
 
-Pros: S7 measured 240 of 240 unchanged replays passing with zero flaky cases, and all 36 deliberately broken revisions caught per case ([107](../research/107-spike-S7-golden-case-replay.md)).
+**Recommendation: the classification step.** It is cheap, it is exactly the judgement the model got wrong twice, and labelling it explicitly makes the error visible in the report instead of silent in the queue.
 
-Cons: strict in both directions. A harmless narrative edit also mismatched in all twelve cases, and a changed step script is `Inconclusive` on tape, because recorded outputs cannot vouch for new code. Both live S5 proposals came back Inconclusive.
+### D3: Promotion
 
-#### Option B: Fresh fixture runs only
+Either every finding becomes a proposal, which fills the queue with restatements and makes review theatre, or a two-strike rule promotes only on a second independent occurrence of the same fingerprint, with a severity escape hatch for `crit` and `high`. S5 collected ten reports across five fingerprints and promoted two, which is the ratio the rule is designed to produce.
 
-Pros: honest about new code; no cassette rot.
+**Recommendation: two strikes plus severity.** Carry the marketplace's own wording, which is the best anti-spam formulation found anywhere: one report per root cause; never report transient failures, your own mistakes, or friction you worked around.
 
-Cons: slow, and gives no regression signal across the corpus.
+### D4: Policy
 
-#### Option C: Both, split by what the patch touches
+Deterministic and non-negotiable, because S4 proved a model's description of a check change cannot be trusted. A patch may not touch both a check and a step or clause. Any check change is human-approved. Weakening or deleting a check is detected by structural comparison of executable fields and requires an explicit override by someone other than the proposer. A stale parent digest is rejected. Apply requires an approver distinct from the proposer. A model explanation may be attached as evidence and is never the authority for any of it.
 
-Replay for proposals that leave executables unchanged; a fresh run on the triggering case for anything that changes a step or check script.
+The alternative considered was accepting a model's claim of strengthening, which S4 refutes, or deciding program equivalence properly, which is out of scope, so the comparison fails closed and some harmless edits will require an override. That is the deliberate trade.
 
-### Recommendation
+### D5: Verification
 
-**Channel Option B, two-strike promotion, verification Option C.** Two channels, straight from the marketplace: a cheap always-on private report on every qualifying tick, and a consent-gated proposal for the subset that is recurrent or severe. Policy is deterministic and non-negotiable: a patch may not touch both a check and a step or clause; any check change is human-approved; weakening or deleting a check is detected by structural comparison of executable fields and needs an explicit override by someone other than the proposer; a stale parent digest is rejected; apply requires an approver distinct from the proposer. A model explanation may be attached as evidence and is never the authority for any of it. Add one step S5 showed is missing: the retrospective must first classify the root cause as intent-owned, environment-owned or budget-owned, and only intent-owned causes may produce a proposal. That is precisely the classification the model got wrong twice.
+| Option | Pros | Cons |
+|---|---|---|
+| **A. Golden-case replay as the gate** | S7 measured 240 of 240 unchanged replays passing with zero flaky cases, and all 36 deliberately broken revisions caught per case ([107](../research/107-spike-S7-golden-case-replay.md)) | Strict in both directions: a harmless narrative edit also mismatched in all twelve cases, and a changed step script is `Inconclusive` on tape because recorded outputs cannot vouch for new code. Both live S5 proposals came back Inconclusive |
+| **B. Fresh fixture runs only** | Honest about new code; no cassette rot | Slow, and no regression signal across the corpus |
+| **C. Both, split by what the patch touches** | Keeps the corpus-wide regression signal where tape is valid and demands fresh evidence where it is not | Two verification paths to implement and explain |
 
-Proposal targets in v1 are intent clauses, checks (add or strengthen), steps, and a Knowledge artifact. The harness's own code is out of scope. A separate Knowledge target as the *default* is not justified by the evidence yet.
+**Recommendation: Option C.** Replay for proposals that leave executables unchanged; a fresh run on the triggering case for anything that changes a step or check script. A replay mismatch on a narrative-only edit is reported as "needs refresh", not as a regression. Cassettes match on normalised request digests, not URLs, avoiding the documented vcrpy trap ([012](../research/012-open-question-followups.md)).
 
-What would change this: if a rerun with the root-cause classification step still yields a minority of durable proposals, the default target moves to Knowledge (record the fact, do not patch the intent) and the proposal channel becomes the exception rather than the rule.
+### D6: Approval identity
+
+The CLI compares names, which is an attestation, not authentication, and S5 noted that anyone with raw git write access bypasses the Python policy entirely. The options are to accept that for v1 and document it, or to require an authenticated identity and branch protection before the loop is usable at all.
+
+**Recommendation: attestation in v1 with the limitation stated plainly; authenticated identity plus branch protection is a precondition for any production use.** The gate that actually holds in v1 is the forge's own branch protection, not our code.
 
 ### Consequences
 
-Approval lives in version-control review, not an in-loop prompt, which is where both GitOps and Terraform put it. A production gate needs an authenticated identity and branch protection, because the CLI check only compares names. Executable-check comparison fails closed on unproved replacements, so some harmless edits will require an override; that is the deliberate trade against accepting a model's claim of strengthening.
+Approval lives in version-control review rather than an in-loop prompt, which is where both GitOps and Terraform put it, and it gives a diffable revertable audit trail for free. Proposal targets in v1 are intent clauses, checks (add or strengthen), steps, and a Knowledge artifact; the harness's own code is out of scope. A separate Knowledge target as the *default* is not justified by the evidence yet: if a rerun with the root-cause gate still yields a minority of durable proposals, the default moves to recording a fact rather than patching the intent, and the proposal channel becomes the exception.
 
 ---
 
 ## Review questions
 
-1. **ADR-IO-002**: one typed action per gap-boundary call, or a short bounded plan per boundary? One action is what was measured; a bounded plan would cut calls further on multi-step repairs.
-2. **ADR-IO-005**: should `knowledge`-class proposals auto-merge in a `dev` stage, or is every class human-gated in v1? Auto-merge is cheaper and is the "docs-only" exemption the research warns against, because in an intent operator the documentation is the program.
-3. **ADR-IO-001**: git-first is recommended, but K4 showed admission validation is real and cheap. Do you want the projected CR in v1 after all?
-4. **ADR-IO-000**: Python library and CLI, no Go in v1. Confirm, or reserve a Go controller for a specific target you have in mind.
-5. **Naming**: `intentop` is a placeholder in the spike repo. The framework needs a name, and "operator" may be the wrong word now that Kubernetes is an adapter.
+1. **ADR-IO-002 D3**: one typed action per gap-boundary call, or a short bounded plan per boundary? One action is what was measured; a bounded plan would cut calls further on multi-step repairs.
+2. **ADR-IO-003 D3**: should `knowledge`-class proposals auto-merge in a `dev` stage, or is every class human-gated in v1? Auto-merge is cheaper and is the "docs-only" exemption the research warns against, because here the documentation is the program.
+3. **ADR-IO-001 D4**: git-first is recommended, but K4 showed admission validation is real and cheap. Do you want the projected CR in v1 after all?
+4. **ADR-IO-001 D1**: Python library and CLI, no Go in v1. Confirm, or reserve a Go controller for a target you have in mind.
+5. **Naming**: `intentop` is a placeholder in the spike repo, and "operator" may be the wrong word now that Kubernetes is an adapter.
